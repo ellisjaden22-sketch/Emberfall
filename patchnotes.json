@@ -1,9 +1,9 @@
 {
- "version": "v1.08",
- "title": "Ember Runs",
- "date": "29 Nov 2026",
- "text": "The Ashen Rift has torn open under Hearthmere. Grab the loot, get out alive.\n\n✨ Ember Runs: talk to Kessa the Riftwarden just south-east of Hearthmere to drop into the Ashen Rift (level 10+). Each run lasts 12 minutes\n✨ Kill rift monsters and open Ember Caches to fill your Rift Bag, then escape through an open extraction portal to keep it. Portals move every 2½ minutes, and in the last minute they all open. If the rift collapses on you, the bag is gone\n✨ Die in the rift and your bag drops where you fell. Anyone can grab it, you too if you hurry back. Other heroes can attack you beyond the landing\n✨ Three depths: the Shallows, the Deep and the Core, each richer and deadlier. Gnash the Rift Stalker hunts the Deep; the Hoardwarden guards the Hoard Strongbox in the Core\n✨ Spend Ember Marks with the Rift Quartermaster on Rare and Epic gear, potions and the titles Riftrunner and Ember Thief\n✨ The Rift Board: the richest escape of the week and a monthly Rift Season. The top 3 of each season win the title Rift Champion and bonus marks\n✨ Quick Run on the start screen: a ready level 10 hero with Rare gear and two companions, straight into an Ember Run. The hero is yours to keep\n✨ Companions can join you in the rift, and five new achievements",
+ "version": "v1.09",
+ "title": "Rift & Craft",
+ "date": "30 Nov 2026",
+ "text": "The Ashen Rift and the professions now feed each other.\n\n✨ Daily Rift Contracts: Kessa has three jobs for you every day (slay monsters in the Deep, open caches, escape with a rich bag…). Each pays Ember Marks and gold; finish all three for +100 marks and an Epic\n✨ Riftglass veins and Rift Lotus grow in the halls of the rift. Like your bag, you keep them only if you escape\n✨ Rift recipes: Riftrunner's Pack (+10 Rift Bag space, Leatherworking or Tailoring), Draught of the Riftwalker (Alchemy), Rift-Spiced Stew (Cooking), the Riftglass Prism gem (Jewelcrafting) and four level 20 Epics: Riftforged Greataxe, Riftstring Longbow, Heart of the Rift and Lotusweave Charm\n• The minimap shows open portals (with an arrow on the edge pointing at the nearest), Ember Caches, dropped bags, the Hoard Strongbox and the landing; outside, the rift gate shows as a swirl\n• The run summary lists the materials you brought out\n• \"Run again\" only works at the rift gate, so it can no longer be used as a free teleport\n• Companions no longer vanish when you fight a rift boss, and dying in the rift always brings you back to Kessa's gate instead of the Scorched Reach (old World Editor changes could move rift monsters out of the rift)\n• Your companions no longer show up as enemies in the rift",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-11-29T21:21:21Z"
+ "time": "2026-11-30T04:36:07Z"
 }
