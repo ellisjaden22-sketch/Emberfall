@@ -1,9 +1,9 @@
 {
- "version": "v1.12",
- "title": "Every prop in the World Editor",
+ "version": "v1.13",
+ "title": "Snappier combat, smoother frames",
  "date": "30 Nov 2026",
- "text": "The scenery the game places by itself can now be seen, moved, turned and removed in the World Editor.\n\n✨ World Editor: 272 more objects are listed and editable: the scattered sights in the wilds (standing stones, abandoned carts, cold campfires, boulders, hunter camps, graveyards, wells, mushroom rings, dead trees, fallen logs, obsidian spires, wildflowers) and the barrels, crates, benches and tables by the houses, including the broken wagon outside Brinehaven\n✨ Drag them, turn them or delete them like any other object. Moving a sight moves everything that belongs to it: its lights, chimney smoke and its name on the map\n• Young adventurers no longer swing at thin air. They only practise when they stop next to a training dummy, and otherwise rest, wave or dance",
+ "text": "Abilities pressed during a charge now land, and the world wastes less effort on monsters nobody is near.\n\n• Press an ability while you're charging and it fires the moment the charge lands, instead of being lost. Charge then Strike now works as a combo\n• Monsters far from every player think 10 times a second instead of every frame. Game logic does about 40% less work and the small stutters from memory clean-up come about a third less often\n✨ Type /bal in chat for a balance readout: your damage per second, damage taken, time per kill, health lost per fight, XP per minute and kills to the next level. Every kill is also written to the browser console",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-11-30T10:44:49Z"
+ "time": "2026-11-30T13:14:51Z"
 }

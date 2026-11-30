@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 112;
+const VERSION = 113;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -1491,14 +1491,14 @@ function mobSeparate(dt){ const C=[]; for(const m of mobs) if(!m.dead&&!m.evade&
       const dd=Math.hypot(dx,dy)||.01, md=((a.t.r||14)+(b.t.r||14))*.85; if(dd>=md) continue;
       const push=Math.min(md-dd,70*dt)*.5, nx=dx/dd*push, ny=dy/dd*push;
       if(!a.t.boss) moveEnt(a,-nx*(b.t.boss?2:1),-ny*(b.t.boss?2:1),a.t.r*.7); if(!b.t.boss) moveEnt(b,nx*(a.t.boss?2:1),ny*(a.t.boss?2:1),b.t.r*.7); } } }
-function hostSim(dt){
+function hostSim(dt){ const DT0=dt;
   const t=now(); const players=alivePlayers(); const pmap={}; for(const p of players) pmap[p.u]=p; vaultHostTick(players,t); try{ raidHostTick(players,t,dt); }catch(e){ console.error(e); } try{ reachHostTick(players,t,dt); }catch(e){ console.error(e); }
   for(let i=hostTels.length-1;i>=0;i--){ const h=hostTels[i]; if(t<h.at) continue; hostTels.splice(i,1);
     if(h.m.dead||h.m.evade) continue;
     if(h.custom){ try{ h.custom(players,h); }catch(e){} if(h.after) h.after(); continue; }
     for(const p of players) if(dist(p.x,p.y,h.x,h.y)<h.r+6) pushMd(p.u,h.dmg*(.9+Math.random()*.2),h.m.id,7);
     if(h.after) h.after(); }
-  for(const m of mobs){
+  for(const m of mobs){ let dt=DT0;
     const mt=m.t;
     if(m.pend&&t>=m.pend.at){ const Pd=m.pend; m.pend=null; const q=pmap[Pd.u]; if(!m.dead&&!m.evade&&!(m.stunU>t)&&q&&dist(q.x,q.y,m.x,m.y)<=mt.rng+34) pushMd(Pd.u,Pd.dmg,m.id,Pd.vis); }
     if(m.pend&&(m.stunU>t||m.dead)) m.pend=null;
@@ -1508,6 +1508,8 @@ function hostSim(dt){
       if(d<8){ m.evade=false; m.hp=m.mhp; m.tag=''; m.enr=false; m.summoned=false; }
       else { const s=mt.spd*1.8*dt/d; m.hd=turnTo(m.hd??m.face??0,Math.atan2(m.sy-m.y,m.sx-m.x),8*dt); m.face=m.hd; m.cs=1; m.x+=(m.sx-m.x)*Math.min(1,s); m.y+=(m.sy-m.y)*Math.min(1,s); }
       continue; }
+    if(PERF.farSleep&&!m.tgt&&!m.tag&&!mt.boss&&m.hp>=m.mhp){ let near=false; const R=PERF.farSleep; for(const p of players){ if(Math.abs(p.x-m.x)<R&&Math.abs(p.y-m.y)<R){ near=true; break; } }
+      if(!near){ m._sdt=(m._sdt||0)+DT0; if(m._sdt<.1) continue; dt=m._sdt; } } m._sdt=0;
     for(const k in m.threat) if(!pmap[k]||(mt.boss&&m.zn&&zoneAtPx(pmap[k].x,pmap[k].y)!==m.zn&&dist(pmap[k].x,pmap[k].y,m.sx,m.sy)>260)) delete m.threat[k];
     for(const p of players){ if(m.threat[p.u]) continue; const ag=(p.l>=m.lv+3&&!mt.elite&&!mt.boss)?0:mt.aggro*(mt.boss?.6:1)*(p.l>m.lv+4?.5:1)*(p.sl===2?0:p.sl?.22:1);
       if(dist(p.x,p.y,m.x,m.y)<ag && !inTown(p.x,p.y)) m.threat[p.u]=1; }
@@ -1706,7 +1708,7 @@ function targetEnt(){
   return null;
 }
 function err(msg){ const el=document.getElementById('errmsg'); el.textContent=msg; clearTimeout(err.t); err.t=setTimeout(()=>el.textContent='',1600); }
-const QWIN=.5;
+const QWIN=.5; var FEEL={dashBuffer:true}, PERF={farSleep:2000};
 function useAbility(i){ if(!me||me.dead) return; const g0=me.gcd, c0=me.cast, k0=JSON.stringify(me.cds); const r=useAbility0(i);
   if(me.gcd!==g0||me.cast!==c0||JSON.stringify(me.cds)!==k0){ if(me.qAb&&me.qAb.i===i) me.qAb=null;
     const te=targetEnt(), ab=typeof i==='object'?i:curAbils()[i]; if(te&&te.hostile&&ab&&(ab.hostile||ab.aoeDmg||ab.melee)){ me.faceLockA=Math.atan2(te.y-me.y,te.x-me.x); me.faceLockU=now()+.45; if(te.kind==='m'&&!me.stealth) me.auto=OPT.autoAtk!==false; } }
@@ -1716,7 +1718,7 @@ function useAbility0(i){
   if(me.c.lvl<ab.lvl) return err(`Learned at level ${ab.lvl}`); if(me.mounted) dismount(); me.emote=null; if(ab.id!=='stealth'&&ab.id!=='vanish'&&ab.id!=='ambush'&&ab.id!=='shadowstep'&&ab.id!=='evasion'&&me.stealth&&!(ab.hostile||ab.aoeDmg)) breakStealth();
   if(ab.execute){ const te=targetEnt(); const lim=me.c.eq.weapon&&me.c.eq.weapon.leg==='barbarian'?.35:.25; if(te&&te.kind==='m'&&te.e.hp/te.e.mhp>lim) return err(`Execute only works on enemies below ${Math.round(lim*100)}% health`); if(te&&te.kind==='p'&&te.e.hp/te.e.mhp>lim) return err(`Execute only works on enemies below ${Math.round(lim*100)}% health`); }
   if(me.cast){ if(me.cast.t0+me.cast.dur-t<QWIN&&!ab.noGcd){ me.qAb={i,at:t}; return; } return err('Already casting'); }
-  if(me.dash) return;
+  if(me.dash){ if(FEEL.dashBuffer) me.qAb={i,at:t}; return; }
   if(!ab.noGcd && me.gcd>t){ if(me.gcd-t<QWIN) me.qAb={i,at:t}; return; }
   if((me.cds[ab.id]||0)>t){ if((me.cds[ab.id]||0)-t<QWIN) { me.qAb={i,at:t}; return; } return err('Not ready yet'); }
   if(ab.stealth&&me.stealth){ breakStealth(); return; }
@@ -6719,6 +6721,49 @@ const NPLAB={prop_wagon:['Broken wagon','🛒'],barrel:['Barrel','🛢️'],barr
 /* make sure the editor's list holds the house props even when this computer never draws them (low graphics) */
 setTimeout(()=>{ try{ if(!(DECOREG||[]).some(e=>e.np)) natProps(); }catch(e){} },0);
 
+/* ---- v1.13 balance readout: /bal shows a small panel, and every kill prints one BAL line to the console (F12).
+   It only watches: it wraps a few functions, passes everything through unchanged, and does nothing while it's off. ---- */
+var BAL={on:false, el:null, hits:[], taken:[], kills:[], xp:0, ft:[], lastF:0};
+function balToggle(){ BAL.on=!BAL.on;
+  if(BAL.on){ BAL.hits=[]; BAL.taken=[]; BAL.kills=[]; BAL.xp=0; BAL.ft=[]; BAL.lastF=0; balPanel().style.display='block'; requestAnimationFrame(balFrame);
+    sysMsg('Balance readout on. Each kill is also written to the browser console (F12) as a BAL line. Type /bal again to hide it.','c-xp');
+    console.log('BAL,cls,lvl,mob,mobLvl,ttk_s,dps,hpLost_pct,stunOnTarget_pct,xp'); }
+  else if(BAL.el) BAL.el.style.display='none'; }
+function balPanel(){ if(BAL.el) return BAL.el; const d=document.createElement('div'); d.id='balHud'; d.className='panel';
+  d.style.cssText='position:fixed;left:8px;top:120px;z-index:60;font:12px/1.45 monospace;padding:8px 10px;min-width:250px;white-space:pre;pointer-events:none';
+  document.body.appendChild(d); BAL.el=d; return d; }
+function balFrame(ts){ if(!BAL.on) return; if(BAL.lastF) { BAL.ft.push(ts-BAL.lastF); if(BAL.ft.length>240) BAL.ft.shift(); } BAL.lastF=ts;
+  // stun uptime on whatever I'm fighting
+  for(const m of mobs){ if(!m._b) continue; if(m.evade||now()-m._b.t0>180){ delete m._b; continue; } m._b.fr++; if(m.stunU>now()) m._b.st++; }
+  requestAnimationFrame(balFrame); }
+function balSum(arr,win){ const t=now(); let s=0; for(let i=arr.length-1;i>=0;i--){ if(t-arr[i][0]>win) break; s+=arr[i][1]; } return s; }
+function balDraw(){ if(!BAL.on||!me) return; const t=now(); BAL.hits=BAL.hits.filter(h=>t-h[0]<12); BAL.taken=BAL.taken.filter(h=>t-h[0]<12);
+  const K=BAL.kills.slice(-5), av=k=>K.length?K.reduce((s,x)=>s+x[k],0)/K.length:0;
+  const need=me.c.lvl<MAXLVL?xpNeed(me.c.lvl)-me.c.xp:0, xpk=av('xp'), mins=(t-(BAL.kills[0]?BAL.kills[0].at-BAL.kills[0].ttk:t))/60;
+  const xpm=mins>.2?BAL.xp/mins:0; const ft=BAL.ft.slice().sort((a,b)=>a-b), p95=ft.length?ft[Math.floor(ft.length*.95)]:0, mx=ft.length?ft[ft.length-1]:0;
+  BAL.el.textContent=
+    `BALANCE · ${me.c.cls} L${me.c.lvl}\n`+
+    `DPS (10s)    ${Math.round(balSum(BAL.hits,10)/10)}    taken/s ${Math.round(balSum(BAL.taken,10)/10)}\n`+
+    `Last ${K.length} kills: TTK ${av('ttk').toFixed(1)}s · HP lost ${Math.round(av('hpLost'))}%\n`+
+    `             stun on target ${Math.round(av('stun'))}% · ${Math.round(xpk)} xp/kill\n`+
+    `XP/min ${Math.round(xpm)} · ${need>0?(xpk?Math.ceil(need/xpk)+' kills':'?')+(xpm?' / '+(need/xpm).toFixed(1)+' min':'')+' to level':'max level'}\n`+
+    `Frame p95 ${p95.toFixed(1)}ms · worst ${mx.toFixed(0)}ms`+(performance.memory?` · heap ${Math.round(performance.memory.usedJSHeapSize/1048576)}MB`:''); }
+setInterval(balDraw,500);
+setTimeout(()=>{
+  const pa=pushAct; pushAct=function(kind,tgt,amt){ if(BAL.on&&kind===0&&me){ const m=mobById[tgt]; const a=+amt||0; BAL.hits.push([now(),a]);
+      if(m){ if(!m._b) m._b={t0:now(),dmg:0,hp0:me.hp,min:me.hp,st:0,fr:0}; m._b.dmg+=a; } }
+    return pa.apply(this,arguments); };
+  const td=takeDamage; takeDamage=function(){ const h0=me?me.hp:0; const r=td.apply(this,arguments);
+    if(BAL.on&&me){ const lost=h0-me.hp; if(lost>0) BAL.taken.push([now(),lost]); for(const m of mobs) if(m._b) m._b.min=Math.min(m._b.min,me.hp); }
+    return r; };
+  const gx=gainXp; gainXp=function(n){ if(BAL.on) BAL.xp+=n; return gx.apply(this,arguments); };
+  const od=onMobDeath; onMobDeath=function(m){ const x0=BAL.xp; const r=od.apply(this,arguments);
+    if(m&&m._b){ const b=m._b; delete m._b; if(BAL.on&&me){ const ttk=Math.max(.1,now()-b.t0), k={at:now(),ttk,dps:b.dmg/ttk,hpLost:Math.max(0,(b.hp0-b.min)/me.mhp*100),stun:b.fr?b.st/b.fr*100:0,xp:BAL.xp-x0};
+      BAL.kills.push(k); if(BAL.kills.length>200) BAL.kills.shift();
+      console.log(['BAL',me.c.cls,me.c.lvl,m.t.key,m.lv,ttk.toFixed(1),Math.round(k.dps),Math.round(k.hpLost),Math.round(k.stun),k.xp].join(',')); } }
+    return r; };
+},0);
+
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
   if(q.type==='kill'&&q.n>=3) q.n=Math.ceil(q.n*1.5); else if(q.type==='gather'&&q.n>=3) q.n=Math.ceil(q.n*1.6);
@@ -6815,7 +6860,7 @@ function joinParty(name,quiet){ name=clean(name).trim().toLowerCase().replace(/[
 function sendChat(raw){
   let txt=clean(raw).trim(); if(!txt) return;
   if(/^-[eod]$/i.test(txt)) return vaultCmd(txt[1].toLowerCase());
-  if(txt[0]==='/'){ const [cmd,...rest]=txt.slice(1).split(' '); const arg=rest.join(' ').trim();
+  if(txt[0]==='/'){ const [cmd,...rest]=txt.slice(1).split(' '); const arg=rest.join(' ').trim(); if(cmd==='bal') return balToggle();
     if(cmd==='p'||cmd==='party'&&!arg){ if(cmd==='party') return partyDlg(); if(!me.party) return sysMsg('You are not in a party. Use /party name','c-err'); return sayChat(arg,1); }
     if(cmd==='color'||cmd==='colour'||cmd==='namecolor'||cmd==='namecolour'){ const a=String(arg||'').trim().toLowerCase();
       if(!a){ const el=document.createElement('div'); el.className='c-sys'; el.append('Name colours (type /color <name or number>, /color off for your class colour): ');
@@ -9600,7 +9645,7 @@ function update(dt){
     if(!me.dead){
       updateCast(); updateAuto(dt);
       if(me.leap) updateLeap(t); updatePet(dt,t);
-      if(me.qAb){ const q=me.qAb, ab=typeof q.i==='object'?q.i:curAbils()[q.i]; if(ab&&!me.cast&&(ab.noGcd||me.gcd<=t)&&(me.cds[ab.id]||0)<=t){ me.qAb=null; useAbility(q.i); } else if(t-q.at>QWIN+.6) me.qAb=null; }
+      if(me.qAb){ const q=me.qAb, ab=typeof q.i==='object'?q.i:curAbils()[q.i]; if(ab&&!me.cast&&!me.dash&&(ab.noGcd||me.gcd<=t)&&(me.cds[ab.id]||0)<=t){ me.qAb=null; useAbility(q.i); } else if(t-q.at>QWIN+.6) me.qAb=null; }
       const cl=CLS[me.c.cls], ic=inCombat();
       if(cl.res==='energy') me.res=Math.min(100,me.res+12*(1+TAL('res'))*dt); else if(cl.res==='mana') me.res=Math.min(me.mres,me.res+me.mres*(t-me.lastSpend>5?.035:.012)*(1+TAL('res'))*dt);
       else if(!ic) me.res=Math.max(0,me.res-3*dt);
