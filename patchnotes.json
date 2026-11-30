@@ -1,9 +1,9 @@
 {
- "version": "v1.14",
- "title": "Weapons carried properly",
+ "version": "v1.15",
+ "title": "The Bulwark, rebuilt",
  "date": "30 Nov 2026",
- "text": "The Celestus and the Bard hold their swords point-up, and the Bulwark carries his spear level at his side.\n\n• The Celestus and the Bard now hold their swords point-up at their side, standing and running, instead of letting the blade hang to the ground or trail behind\n• The Bulwark carries his spear level at his side, point forward, instead of upright or slanting through his shield\n• Attacks are unchanged: the carry fades out the instant you swing and back in afterwards. On a mount, swimming, emoting or dead, weapons hang as before",
+ "text": "Feet that plant, blows that land, horses that gallop instead of skate.\n\n• The Bulwark's feet stay planted: each step holds where it lands, heel to toe, while the hips turn above it. Starting, stopping, turning on the spot, sneaking and backing up included\n• The Bulwark's feet no longer scrape along the ground or sink into it, and his splayed right foot points forward\n• The Bulwark's spear no longer snaps at the start and end of a blow. Every blow peaks the moment the hit lands, the follow-through no longer outruns the strike, and a blow that cuts into another blends smoothly\n• Weapons no longer flip during attacks for every hero: big wrist turns came out wrong, so a blade could point backwards for a few frames\n• The Black Stallion and the Pig plant their hooves instead of skating, take quicker steps at a gallop, and lift each hoof clear. Celestara's hooves keep clear of the ground\n• Riders sit in the saddle instead of inside their mount, on every steed. The Bulwark rides astride with his legs around the barrel, and Celestara's saddle now sits on her back, behind her wings\n✨ Mounting and dismounting: a short hop up into the saddle, and a step down with your mount still there",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-11-30T14:33:11Z"
+ "time": "2026-11-30T19:16:50Z"
 }

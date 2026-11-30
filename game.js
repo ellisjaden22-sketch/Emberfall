@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 114;
+const VERSION = 115;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -2382,7 +2382,8 @@ function atkCh(keys,name,u){ const at=(i)=>{ const p=keys[i][1][name]; return p=
     t0=t1; v0=v1; e=ee; }
   return 0; }
 function heroAtk95(o,k,v,p,mv,add,AK,cls){ const V=((cls&&ATK95C[cls])||ATK95[k]||ATK95.blade)[v%3]; if(!V) return {dy:0,fw:0}; const K=V.k, B=AK.b||1, step=1-.75*mv;
-  const ch=n=>atkCh(K,n,clamp(p+(ATK_GRP[n]||0),0,1));
+  const ch0=n=>atkCh(K,n,clamp(p+(ATK_GRP[n]||0),0,1)), IX=cls?rigAtkX(o,cls,K,p):null;
+  const ch=!IX?ch0:n=>{ const a=atkCh(IX.K,n,clamp(IX.p+(ATK_GRP[n]||0),0,1)), b=ch0(n); if(Array.isArray(a)||Array.isArray(b)){ const A2=Array.isArray(a)?a:[a||0,0,0], B2=Array.isArray(b)?b:[b||0,0,0]; return [A2[0]+(B2[0]-A2[0])*IX.k,A2[1]+(B2[1]-A2[1])*IX.k,A2[2]+(B2[2]-A2[2])*IX.k]; } return (a||0)+((b||0)-(a||0))*IX.k; };
   const hy=ch('hy')*B, sy=ch('sy')*B, cy=ch('cy')*B, cx=ch('cx')*B, rx=ch('rx'), lg=ch('lg')*step, cr=ch('cr');
   add('pelvis',0,1,0,hy); add('spine',0,1,0,sy+cy*.35); add('chest',0,1,0,cy*.65); add('chest',1,0,0,cx*.7); add('spine',1,0,0,cx*.3); add('root',1,0,0,rx+.04*Math.max(0,lg));
   add('head',0,1,0,-(hy+sy+cy)*.75); add('head',1,0,0,-cx*.5);
@@ -2391,7 +2392,7 @@ function heroAtk95(o,k,v,p,mv,add,AK,cls){ const V=((cls&&ATK95C[cls])||ATK95[k]
     if(f) add('farm'+s,1,0,0,f); if(Array.isArray(h)){ add('hand'+s,1,0,0,h[0]); add('hand'+s,0,0,1,h[1]); } }
   /* where the weapon should point (model space: +x the hero's left, +y up, +z ahead); the wrist is solved to match after the pose */
   const st=o.an||{}, aw=FT_sm(p/.12)*(1-FT_sm((p-.82)/.18)), wd=ch('wd'), wl=ch('wl');
-  st._aim=aw>.001&&(Array.isArray(wd)||Array.isArray(wl))?{w:aw,R:Array.isArray(wd)&&Math.hypot(...wd)>.01?wd:null,L:Array.isArray(wl)&&Math.hypot(...wl)>.01?wl:null}:null;
+  st._aim=aw>.001&&(Array.isArray(wd)||Array.isArray(wl))?{w:aw,R:Array.isArray(wd)&&Math.hypot(...wd)>.01?wd:null,L:Array.isArray(wl)&&Math.hypot(...wl)>.01?wl:null}:null; if(cls&&HRIG[cls]&&HRIG[cls].carry) rigAtkAim(cls,p,st);
   /* footwork: weight rocks back for the wind-up, the lead foot steps in on the blow; heavy blows sink the hips */
   let dy=0, fw=0;
   if(lg>0){ add('thighL',1,0,0,-.34*lg); add('shinL',1,0,0,.42*lg); add('thighR',1,0,0,.24*lg); add('shinR',1,0,0,.14*lg); dy-=.05*lg; fw+=.22*lg; }
@@ -2429,7 +2430,7 @@ function heroAim(o,cls,A,M){ const st=o.an||{}, aim=st._aim, W=M.meta&&M.meta.we
     const Gh=glob(hi), Gp=glob(B[hi].p), d=AQ.rot(Gh,d0); let t=want.map(v=>v); const lt=Math.hypot(...t); t=t.map(v=>v/lt);
     let tt=[d[0]+(t[0]-d[0])*aim.w,d[1]+(t[1]-d[1])*aim.w,d[2]+(t[2]-d[2])*aim.w]; const ll=Math.hypot(...tt); if(ll<1e-4) continue; tt=tt.map(v=>v/ll);
     const ax=[d[1]*tt[2]-d[2]*tt[1],d[2]*tt[0]-d[0]*tt[2],d[0]*tt[1]-d[1]*tt[0]], sn=Math.hypot(...ax), cs=d[0]*tt[0]+d[1]*tt[1]+d[2]*tt[2]; if(sn<1e-5) continue;
-    const ang=Math.atan2(sn,cs), al=AQ.rot(AQ.inv(Gp),ax); (R['hand'+s]||(R['hand'+s]=[])).push([al[0],al[1],al[2],ang]); } }
+    const ang=Math.atan2(sn,cs), al=AQ.rot(AQ.inv(Gp),ax), la=Math.hypot(al[0],al[1],al[2])||1; (R['hand'+s]||(R['hand'+s]=[])).push([al[0]/la,al[1]/la,al[2]/la,ang]); } }   /* v1.15: the axis must be unit length (SK.pose does not normalise it); before, large wrist turns came out wrong and weapons flipped */
 
 /* the Barbarian charges: when running he leans into it and carries the mace low and forward, ready to swing, while the free arm pumps */
 function heroCarry95(o,cls,A){ if(cls==='bard'||cls==='mender') return heroSword95(o,cls,A); if(cls==='warden') return heroSpear114(o,cls,A); const st=o.an||{}; if(cls!=='barbarian'||o.ride||o.swim||o.dead>=0||o.air||o.swing>=0||o.emote){ if(st._aim&&st._aim.run) st._aim=null; return; }
@@ -2478,7 +2479,7 @@ function skAnimHero0(o,cls){ const t=now(), R={}, AK=HARMK[cls]||{}, add=(n,x,y,
   st._hDv=null;
   const EM=o.emote&&o.emote.k, et=o.emote?t-(o.emote.t0||0):0;
   /* ---------- the legs and body ---------- */
-  if(o.ride){ add('thighL',1,0,0,-1.25); add('thighL',0,0,1,.42); add('thighR',1,0,0,-1.25); add('thighR',0,0,1,-.42); add('shinL',1,0,0,1.3); add('shinR',1,0,0,1.3);
+  if(o.ride){ const RP=rigRidePose(cls,o.rm), rw=o.rw??1; add('thighL',1,0,0,(RP.th??-1.25)*rw); add('thighL',0,0,1,(RP.ab??.42)*rw); add('thighR',1,0,0,(RP.th??-1.25)*rw); add('thighR',0,0,1,-(RP.ab??.42)*rw); add('shinL',1,0,0,(RP.kn??1.3)*rw); add('shinR',1,0,0,(RP.kn??1.3)*rw); if(RP.kz){ add('shinL',0,0,1,-RP.kz*rw); add('shinR',0,0,1,RP.kz*rw); }
     const rm=o.rmv||0; add('spine',1,0,0,.06*rm*Math.sin(ph*2)); add('chest',1,0,0,.05+(o.pitch||0)*.5); add('head',1,0,0,-.04*rm*Math.sin(ph*2));
     arms(-.55-.05*rm*Math.sin(ph*2),-.75,-.55-.05*rm*Math.sin(ph*2),-.75); wing(-.15,.05*Math.sin(t*1.3)); }
   else if(o.swim){ const sw=t*(3.2+2.5*mv); add('root',1,0,0,(o.pitch||0)); add('thighL',1,0,0,.35*Math.sin(sw*1.6)*(.3+mv)); add('thighR',1,0,0,-.35*Math.sin(sw*1.6)*(.3+mv)); add('head',1,0,0,-.5*mv);
@@ -2495,8 +2496,8 @@ function skAnimHero0(o,cls){ const t=now(), R={}, AK=HARMK[cls]||{}, add=(n,x,y,
     /* a real gait. Each leg has a stance phase (foot planted, sweeping back at ground speed, so it never slides) and a swing phase
        (knee folding up, foot reaching forward). The stride angle matches how far the walk cycle advances per metre (3.6 rad a tile),
        running shortens the stance, adds a flight phase, folds the knees much higher and pumps the arms at the elbow. */
-    const TAU=Math.PI*2, duty=.62-.24*run, cyc=1.4+1.6*run, Lg=.88*(o.big||1);
-    { let dW=ph-(st._hW??ph); if(Math.abs(dW)>3) dW=0; st._hW=ph; st._gp=(st._gp||0)+dW*(TAU/3.6)/cyc; }   /* our own phase: one cycle per stride length (walkP grows 3.6 rad a metre) */
+    const TAU=Math.PI*2, duty=.62-.24*run, cyc=1.4+1.6*run, Lg=((HRIG[cls]&&HRIG[cls].Lg)||.88)*(o.big||1);
+    { let dW=ph-(st._hW??ph); if(Math.abs(dW)>3) dW=0; st._hW=ph; st._gp=(st._gp||0)+dW*(TAU/3.6)/cyc; if(HRIG[cls]&&HRIG[cls].plant&&mv<.02) st._gp=TAU*.31; }   /* v1.15: standing, the stride waits at mid-stance (the left foot under the hips) so the first step is a clean swing of the right */   /* our own phase: one cycle per stride length (walkP grows 3.6 rad a metre) */
     const P0=((st._gp/TAU)%1+1)%1+0, A0=Math.asin(Math.min(.78,duty*cyc/(2*Lg)))*clamp(mv*2.2,0,1), sA=Math.sin(A0);
     const sst=u=>u*u*(3-2*u);
     const leg=p=>{ if(p<duty){ const u=p/duty; return {st:1,u,th:Math.asin((1-2*u)*sA),kn:.07+(.08+.3*run)*Math.sin(Math.PI*u)}; }
@@ -2639,7 +2640,7 @@ function feetInfo(M){ if(M._feet!==undefined) return M._feet; const B=M.B, has=n
     F[s]={a:A, hinge:[d[2],0,-d[0]], lt:Math.hypot(T[0]-K[0],T[1]-K[1],T[2]-K[2]), ls:Math.hypot(K[0]-A[0],K[1]-A[1],K[2]-A[2])}; }
   return M._feet=F; }
 const FT_sm=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x); };
-function heroFeet(o,cls,A,M,scH,S){ const F=feetInfo(M); if(!F) return; const R=A.R, st=o.an||{}, t=now();
+function heroFeet(o,cls,A,M,scH,S){ const F=feetInfo(M); if(!F) return; const R=A.R, st=o.an||{}, t=now(), RG=HRIG[cls]||{};
   const add=(n,x,y,z,a)=>{ if(a&&isFinite(a)) (R[n]||(R[n]=[])).push([x,y,z,a]); };
   const sumX=n=>{ let a=0; for(const q of R[n]||[]) if(q[0]===1&&!q[1]&&!q[2]) a+=q[3]; return a; };
   const dt=clamp(t-(st._ftT||t),0,.1); st._ftT=t; const ease=(k,v,r)=>{ st[k]=(st[k]??v)+(v-(st[k]??v))*Math.min(1,dt*r); return st[k]; };
@@ -2681,7 +2682,7 @@ function heroFeet(o,cls,A,M,scH,S){ const F=feetInfo(M); if(!F) return; const R=
         art[s]+=g*(-.3*(1-run)*strike+.12*run*strike+(.36+.32*run)*off); toe[s]+=-g*(.36+.32*run)*off*.95; }
       else { const w=(p-duty)/(1-duty), lift=1-FT_sm(w/.35);
         art[s]+=g*((.46+.3*run)*lift-.14*Math.sin(Math.PI*w)-.22*(1-run)*FT_sm((w-.7)/.3)+.06*run*FT_sm((w-.7)/.3)); toe[s]+=-g*.28*(1-FT_sm(w/.25));
-        flatK[s]=1-.45*g*Math.sin(Math.PI*w); } }
+        flatK[s]=1-(RG.hang??.45)*g*Math.sin(Math.PI*w); art[s]-=g*(RG.toeUp||0)*Math.sin(Math.PI*w); } }
     /* lunging blows: the back heel comes up and the weight goes onto the ball of the foot */
     if(o.swing>=0){ const h=Math.sin(Math.PI*clamp((o.swing-.28)/.55,0,1))*(1-mv*.75); art.R+=.42*h; toe.R-=.4*h; }
     /* the combat stance sits a touch onto the balls of the feet */
@@ -2704,8 +2705,14 @@ function heroFeet(o,cls,A,M,scH,S){ const F=feetInfo(M); if(!F) return; const R=
     if(bs==='ground'&&mv>.3) for(const s of ['L','R']){ const p=s==='L'?P0:(P0+.5)%1; if(pp[s]!=null&&pp[s]>=duty&&p<duty&&p<.5) land(s,false); pp[s]=p; }
     else { pp.L=pp.R=null; }
     if(bs==='ground'&&st._ftAir){ land('L',true); land('R',true); } st._ftAir=bs==='air'; st._ftPP=pp; }catch(e){}
-  for(const s of ['L','R']){ const chain=sumX('root')+sumX('pelvis')+sumX('thigh'+s)+sumX('shin'+s), hx=F[s].hinge;
+  for(const s of ['L','R']){ const chain=sumX('root')+sumX('pelvis')+sumX('thigh'+s)+sumX('shin'+s), yw=(RG.yaw&&RG.yaw[s])||0;
+    let hx=F[s].hinge; if(yw){ add('foot'+s,0,1,0,yw); const d=AQ.rot(AQ.ax(0,1,0,yw),[-hx[2],0,hx[0]]); hx=[d[2],0,-d[0]]; }
     add('foot'+s,1,0,0,-chain*flatK[s]); add('foot'+s,hx[0],0,hx[2],clamp(art[s],-.8,1.4)); add('toe'+s,hx[0],0,hx[2],clamp(toe[s],-1.2,.4)); }
+  /* v1.15: planted feet stay where they landed, the soles never go into the ground, and a swinging foot clears it */
+  if(RG.plant&&bs==='ground'&&!(typeof CAM==='object'&&CAM&&CAM.tx!=null&&Math.hypot(o.x-CAM.tx,o.z-CAM.tz)>30)){ const need={}; const cf=Math.cos(face), sf=Math.sin(face), h0=typeof standY==='function'?standY(o.x*TS,o.z*TS):0;
+    for(const s of ['L','R']){ const a=F[s].a, gx=o.x+cf*a[2]*S+sf*a[0]*S, gz=o.z+sf*a[2]*S-cf*a[0]*S, gr=typeof standY==='function'?clamp(standY(gx*TS,gz*TS)-h0,-.45,.45):0;
+      const p=s==='L'?P0:(P0+.5)%1, u=p<duty?-1:(p-duty)/(1-duty), cl=u<0?0:(RG.clear||0)*Math.min(1,g*2.5)*Math.pow(Math.sin(Math.PI*u),.7); const tk=st._ftTk||0, tq=(st._ftTp||0)/.6*Math.PI, tl=tk>.01?Math.max(0,(s==='L'?1:-1)*Math.sin(tq))*tk:0; need[s]=gr+Math.max(cl,(RG.clear||0)*tl); }
+    try{ rigPlant(o,cls,A,M,F,scH,S,need,st,P0,duty,g); }catch(e){ if(!rigPlant._e){ rigPlant._e=1; console.warn('rig',e); } } }
 }
 /* ---------- the upper body: eyes on the target, arms with a little weight to them ---------- */
 function heroBody95(o,cls,A){ const R=A.R, st=o.an||{}, t=now(); if(o.dead>=0||o.swim) return;
@@ -4374,12 +4381,12 @@ function buildScene(dt){
     if(isMe&&HSU>t&&me.swingT&&t-me.swingT<.5){ me.swingT+=dt; st._swT0=me.swingT; }
     if(st.swingT!==st._swT0){ st._swT0=st.swingT; st.swingN=(st.swingN||0)+1; } const castF=isMe?!!me.cast:!!(o.b&4); if(castF) st._wasCast=1; else if(st._wasCast){ st._wasCast=0; st.relT=t; }
     const sw=(t-(st.swingT||0))/.5; const spin=false; const castCol=C3(CLS[cls].col);
-    const mt=dead?0:((isMe?me.mounted:o.mt)||0); const swim=!mt&&!onDock(x,y)&&deepWaterAt(x,y);
+    const mt0=dead?0:((isMe?me.mounted:o.mt)||0), MTR=rigMountT(st,mt0,t), mt=MTR.m; const swim=!mt&&!onDock(x,y)&&deepWaterAt(x,y);
     const Y0=smoothY(st,standY(x,y),dt)+(isMe?(me.jumpH||0):0), face=isMe?(st.rf=me.face):smoothFace(st,o.f), emo=isMe?me.emote:o.emote;
-    if(mt) horseGait(st); const SMv=mt?steedMotion(st._hph||0,st.mvS||0,!!(MOUNTS[mt]&&MOUNTS[mt].celestial),st._gait):null;
+    if(mt) horseGait(st); const SMv=mt?steedMotion(st._hph||0,st.mvS||0,!!(MOUNTS[mt]&&MOUNTS[mt].celestial),st._gait,mt):null;
     if(mt) drawHorse({x:x/TS,y:Y0,z:y/TS,face,mv:st.mvS||0,walk:st._hph||0,gait:st._gait,m:mt,an:st});
     HALPHA=(isMe?me.stealth:o.sl)?(isMe?.4:.22):1;
-    const HO=({x:x/TS,y:Y0,z:y/TS,face:face+(spin?(t-st.spinT)*26:0),mv:mt?0:(st.mvS||0),walk:st.walkP||0,swing:sw>=0&&sw<1?sw:-1,lift:mt?((MOUNTS[mt]&&MOUNTS[mt].lift)??.72)+SMv.y:(swim?.3*(st.mvS||0):0),pitch:mt?SMv.p:(swim?-1.08*(st.mvS||0):0),rmv:mt?(st.mvS||0):0,ride:!!mt,swim,emote:emo,an:st,swv:(st.swingN||0)%3,rel:(t-(st.relT||-9))/.38,rdy:isMe?(t-me.lastCombat<4?1:0):(t-(o.swingT||0)<4?1:0),stl:isMe?!!me.stealth:!!o.sl,air:isMe?(me.jumpH||0)>.08:0,vy:isMe?(me.jumpV||0)/6.2:0,
+    const HO=({x:x/TS-(mt?Math.cos(face)*rigSeatBack(mt)*MTR.w:0),y:Y0,z:y/TS-(mt?Math.sin(face)*rigSeatBack(mt)*MTR.w:0),face:face+(spin?(t-st.spinT)*26:0),mv:mt?0:(st.mvS||0),walk:st.walkP||0,swing:sw>=0&&sw<1?sw:-1,lift:mt?(rigSeatLift(cls,mt)+SMv.y)*MTR.w+MTR.hop:(swim?.3*(st.mvS||0):0),pitch:mt?SMv.p*MTR.w:(swim?-1.08*(st.mvS||0):0),rmv:mt?(st.mvS||0):0,ride:!!mt,rw:MTR.w,rm:mt,swim,emote:emo,an:st,swv:(st.swingN||0)%3,rel:(t-(st.relT||-9))/.38,rdy:isMe?(t-me.lastCombat<4?1:0):(t-(o.swingT||0)<4?1:0),stl:isMe?!!me.stealth:!!o.sl,air:isMe?(me.jumpH||0)>.08:0,vy:isMe?(me.jumpV||0)/6.2:0,
       cast:isMe?!!me.cast:!!(o.b&4),castCol,hit:t-(st.hurtT||-9)<.22,dead:dead?t-st.deadAt:-1,L:playerLook(cls,u,isMe?myGearVis():o.gv),skin:SKIN[hashU(u)%SKIN.length],hair:HAIR[hashU(u)%HAIR.length],big:(isMe?me.avatarU>t:(o.b&64))?1.25:1,wr:isMe?(me.c.eq.weapon?me.c.eq.weapon.rar:0):(o.wr||0)}); if(!skDrawHero(HO,cls)) drawHumanoid(HO);
     HALPHA=1;
     { const au=isMe?(gm.aura&&isGM):o.au; if(au&&!dead) drawAura(x/TS,Y0,y/TS,t,'#ffb03a');
@@ -5052,14 +5059,14 @@ function addLandmarks(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,r
 }
 /* ---------- mount ---------- */
 /* ---------- v17: mounts rebuilt with real anatomy and a four-beat gallop ---------- */
-function steedMotion(walk,mv,cel,g){ g=g??1; const t=now(), ph=walk*.45, b=.35+.65*g; return {ph, y:.1*mv*b*(.5+.5*Math.sin((g<.5?ph*2:ph)+1.0))+(cel?.1+Math.sin(t*2)*.05:0), p:.065*mv*b*Math.sin(ph+2.6)}; }
+function steedMotion(walk,mv,cel,g,m){ g=g??1; const t=now(), ph=walk*.45, b=.35+.65*g, _dr=(m&&typeof SRIG==='object'&&SRIG[m]&&SRIG[m].plant)?rigDrop(m,mv,g):0; return {ph, y:-_dr+.1*mv*b*(.5+.5*Math.sin((g<.5?ph*2:ph)+1.0))+(cel?.1+Math.sin(t*2)*.05:0), p:.065*mv*b*Math.sin(ph+2.6)}; }
 function drawCelestial(o){ return drawHorse(o); }
 const STEED_LEATHER=[.3,.17,.08], STEED_METAL=[.56,.6,.68]; LEATHERS.add(STEED_LEATHER); METALS.add(STEED_METAL);
 /* v84: the Black Stallion (formerly the Chestnut Steed) and Celestara, the Celestial Steed, are sculpted models with their own legs,
    neck, head and tail (and Celestara's wings). Models: Black Stallion by Pigcraft, Celestara by Ar3Designer, both Sketchfab, CC BY 4.0. Gallop timing follows the classic steed (steedMotion), so the rider moves with it. */
 const SKSTEED={1:{f:'stallion',h:2.36,eyes:1},4:{f:'celestara',h:2.75,wings:1,cel:1},7:{f:'piggy',h:1.75,pig:1,ownSaddle:1}};
 function skAnimSteed(o,S){ S=S||{}; const t=now(), R={}, add=(n,x,y,z,a)=>{ if(a) (R[n]||(R[n]=[])).push([x,y,z,a]); }, mv=o.mv||0, idle=1-mv, free=!!o.free;
-  const SM=steedMotion(o.walk||0,mv,!!S.cel,horseG(o)), ph=SM.ph;
+  const SM=steedMotion(o.walk||0,mv,!!S.cel,horseG(o),o.m), ph=SM.ph;
   /* transverse gallop: hind-right, hind-left, fore-right, fore-left, like the classic steed */
   const HG=horseG(o), GA=.62+.38*HG, GL=.55+.45*HG; for(const [k,fr,of] of [['FL',1,gaitOf(.54,.25,HG)],['FR',1,gaitOf(.42,.75,HG)],['HL',0,gaitOf(.12,0,HG)],['HR',0,gaitOf(0,.5,HG)]]){ const th=ph-of*6.283, A1=Math.sin(th)*(fr?.62:.5)*(S.pig?.75:1)*mv*GA, lift=Math.max(0,Math.cos(th))*mv*GL;
     add('up'+k,1,0,0,-A1+(fr?-.03:.04)*mv);
@@ -5079,12 +5086,12 @@ function skAnimSteed(o,S){ S=S||{}; const t=now(), R={}, add=(n,x,y,z,a)=>{ if(a
   if(S.wings){ const wb=Math.sin(t*(1.4+mv*4.5)+(o.x||0)), a=(.08+.3*mv)*wb-.06*idle; add('wingL',0,0,1,a); add('wingR',0,0,1,-a); add('wingL',0,1,0,-.1*mv); add('wingR',0,1,0,.1*mv); }
   return {R,SM}; }
 function skDrawSteed(o){ const S=SKSTEED[o.m]; if(!S||OPT.heroModels===false||GFX.q==='low') return false; const M=skGet(S.f); if(!M) return false;
-  const A=skAnimSteed(o,S), SM=A.SM;
+  const A=skAnimSteed(o,S), SM=A.SM; try{ rigSteed(o,S,A,M,SM); }catch(e){ if(!rigSteed._e){ rigSteed._e=1; console.warn('steed rig',e); } }
   mreset(); mtr(o.x,o.y+SM.y,o.z); mry(-o.face); mry(Math.PI/2); msc(S.h/M.H);
   SKQ.push({M,m:Float32Array.from(CUR),j:SK.pose(M,[],A.R,null).slice(),e:0,a:typeof HALPHA==='number'?HALPHA:1});
   if(o.an===me&&(o.mv||0)>.3){ const hb=Math.floor(SM.ph/1.5708); if(me._hb!==hb){ me._hb=hb; try{ snd('hoof',null,null,.55); }catch(e){} } }
   /* saddle and blanket for the rider (riderless stable horses go bare) */
-  if(!o.free&&!S.ownSaddle){ mreset(); mtr(o.x,o.y+SM.y,o.z); mry(-o.face); mrz(-SM.p*.8);
+  if(!o.free&&!S.ownSaddle){ mreset(); mtr(o.x-Math.cos(o.face||0)*rigSeatBack(o.m),o.y+SM.y+rigSaddleUp(o.m),o.z-Math.sin(o.face||0)*rigSeatBack(o.m)); mry(-o.face); mrz(-SM.p*.8);
     P(GEO.box,.66,.05,.6,[.32,.05,.06],0,-.06,1.6,0); P(GEO.box,.62,.02,.62,[.78,.62,.3],0,-.06,1.585,0);
     P(GEO.sph,.36,.12,.3,STEED_LEATHER,0,-.05,1.67,0); P(GEO.sph,.12,.12,.16,STEED_LEATHER,0,.16,1.73,0); P(GEO.sph,.14,.1,.26,STEED_LEATHER,0,-.27,1.71,0);
     for(const s of [-1,1]){ P(GEO.box,.03,.42,.035,STEED_LEATHER,0,-.05,1.38,s*.33); P(GEO.box,.1,.035,.06,STEED_METAL,0,-.05,1.16,s*.34); } }
@@ -6678,7 +6685,7 @@ function horseG(o){ if(typeof o.gait==='number') return o.gait; return (o.mv||0)
 function horseGait(st){ const t=now(); if(st._hgT===t) return; st._hgT=t; const w=st.walkP||0; let dW=st._hlw==null?0:w-st._hlw; st._hlw=w; if(Math.abs(dW)>3) dW=0;
   const g=clamp(((st.spdS||0)-3.4)/2.6,0,1); st._gait=st._gait==null?g:st._gait+(g-st._gait)*.12;
   /* a walk takes short steps: the legs cycle about twice as often per tile as in the gallop */
-  st._hph=(st._hph==null?w:st._hph)+dW*(2.3-1.3*st._gait); }
+  st._hph=(st._hph==null?w:st._hph)+dW*(2.3-1.3*st._gait)*(typeof rigCad==='function'?rigCad(st._gait):1); }
 /* ---------- a weighty thump under every landed melee hit ---------- */
 { const _snd=snd; snd=function(k,x,y,mul){ if(k!=='weight') return _snd.apply(this,arguments); try{ if(!AUD.on||!AUD.ctx) return; const [v,pan]=x==null?[1,0]:sfxSpatial(x,y); const vol=v*(mul||1); if(vol<.02) return; const t=AUD.ctx.currentTime+.005, D=sOut(vol,pan);
     sOsc(t,'sine',96+Math.random()*14,42,.16,.55,D,.004); sNz(t,.09,'lowpass',420,110,.8,.42,D,.002); }catch(e){} }; }
@@ -6771,6 +6778,187 @@ setTimeout(()=>{
       console.log(['BAL',me.c.cls,me.c.lvl,m.t.key,m.lv,ttk.toFixed(1),Math.round(k.dps),Math.round(k.hpLost),Math.round(k.stun),k.xp].join(',')); } }
     return r; };
 },0);
+
+/* ======================================================================================================
+   v1.15 hero rigs, hero by hero. HRIG holds each hero's tuning; heroes without an entry keep the old behaviour.
+   - hang / toeUp: how much the foot hangs and how far the toes come up through the swing (clearance)
+   - clear: the least height (world) a swinging sole keeps above the ground in mid-swing
+   - plant: the foot-ground constraint. Each frame the soles are found from the real bone chain (heel, ball and toe tip
+     of the model) and, if a sole would go below the ground (or under the swing clearance), the knee bends just enough
+   - Lg: the stride angle's leg length, matched to the model so a planted foot moves back at ground speed
+   - yaw: turns a splayed foot in at the ankle (radians, + = toward the hero's left)
+   ====================================================================================================== */
+var HRIG={ warden:{hang:.15,toeUp:.16,clear:.07,plant:1,Lg:.74,yaw:{L:0,R:.6}} };
+/* sole points of each model, in model units: a ring around the sole relative to the ankle (foot bone), and the toe's underside relative to the toe bone */
+var SOLEPTS={ warden:{"L":{"foot":[[0.2174,-0.1225,0.146],[0.2294,-0.1178,0.1674],[0.0503,-0.1151,0.2085],[-0.0194,-0.1176,-0.0864],[0.0031,-0.1179,-0.1312],[0.0916,-0.1162,-0.1724],[0.1548,-0.1184,-0.1485]],"toe":[[0.177,-0.038,-0.0006],[0.1776,-0.0341,0.0191],[0.1104,-0.0211,0.0959],[0.0129,-0.0328,0.0341],[0.0279,-0.0362,0.0194]]},"R":{"foot":[[0.0507,-0.1174,-0.0841],[0.0349,-0.1192,-0.0154],[-0.1576,-0.1177,0.1486],[-0.3052,-0.1166,0.0201],[-0.2972,-0.1177,0.0087],[-0.0519,-0.122,-0.1712],[0.0225,-0.1182,-0.1418]],"toe":[[-0.0016,-0.0345,0.0133],[-0.0146,-0.036,0.0201],[-0.0405,-0.0344,0.0339],[-0.1602,-0.0217,0.0209],[-0.1669,-0.0332,-0.0665],[-0.1455,-0.0369,-0.109],[-0.0561,-0.0369,-0.0637],[-0.015,-0.0383,0.0043]]}} };
+/* model-space forward kinematics over the layered rotations (the same composition SK.pose uses for bind-aligned rigs) */
+function rigFK(M,R){ const B=M.B, n=B.length, G=new Array(n), P=new Array(n);
+  for(let i=0;i<n;i++){ let w=[0,0,0,1]; for(const q of R[B[i].n]||[]) w=AQ.mul(AQ.ax(q[0],q[1],q[2],q[3]),w);
+    const p=B[i].p; if(p<0){ G[i]=w; P[i]=B[i].t.slice(); } else { G[i]=AQ.mul(G[p],w); const r=AQ.rot(G[p],B[i].t); P[i]=[P[p][0]+r[0],P[p][1]+r[1],P[p][2]+r[2]]; } }
+  return {G,P}; }
+function rigSoleY(M,FK,cls,s){ const SP=SOLEPTS[cls]&&SOLEPTS[cls][s]; if(!SP) return null; const f=rigBone(M,'foot'+s), t=rigBone(M,'toe'+s); let y=1e9;
+  for(const p of SP.foot){ const r=AQ.rot(FK.G[f],p); y=Math.min(y,FK.P[f][1]+r[1]); }
+  for(const p of SP.toe){ const r=AQ.rot(FK.G[t],p); y=Math.min(y,FK.P[t][1]+r[1]); } return y; }
+function rigBone(M,n){ const fi=M._fi||(M._fi={}); return fi[n]??(fi[n]=M.B.findIndex(b=>b.n===n)); }
+/* the foot constraints, run at the very end of heroFeet.
+   Planted feet roll without sliding: the lowest point of the sole (heel, then the flat foot, then the ball and toes) is
+   pinned where it touched the ground; when another point becomes the lowest it takes over the pin from where it is, the
+   way a real foot rolls. The thigh turns (forward and sideways) to keep the pinned point in place and the foot turns back.
+   need[s]: the least sole height (world, relative to the hero's own ground); legs only ever shorten for it */
+function rigSolePts(M,FK,cls,s){ const SP=SOLEPTS[cls][s], f=rigBone(M,'foot'+s), t=rigBone(M,'toe'+s), out=[];
+  for(const p of SP.foot){ const r=AQ.rot(FK.G[f],p); out.push([FK.P[f][0]+r[0],FK.P[f][1]+r[1],FK.P[f][2]+r[2]]); }
+  for(const p of SP.toe){ const r=AQ.rot(FK.G[t],p); out.push([FK.P[t][0]+r[0],FK.P[t][1]+r[1],FK.P[t][2]+r[2]]); } return out; }
+var RIG_ROLL=.005;
+/* is ring point j toward the front of the foot (the ball or the toes)? */
+function rigFront(M,cls,s,j){ const SP=SOLEPTS[cls][s], nf=SP.foot.length; if(j>=nf) return true; const d=(M.meta.feet&&M.meta.feet[s]&&M.meta.feet[s].dir)||[0,0,1], p=SP.foot[j]; return p[0]*d[0]+p[2]*d[2]>.05; }
+function rigHB(M,cls,s){ const k='_hb'+s; if(M[k]) return M[k]; const SP=SOLEPTS[cls][s], d=(M.meta.feet&&M.meta.feet[s]&&M.meta.feet[s].dir)||[0,0,1];
+  let h=0,b=0; SP.foot.forEach((p,i)=>{ const f=p[0]*d[0]+p[2]*d[2]; if(f<SP.foot[h][0]*d[0]+SP.foot[h][2]*d[2]) h=i; if(f>SP.foot[b][0]*d[0]+SP.foot[b][2]*d[2]) b=i; }); return M[k]={heel:h,ball:b}; }
+function rigLift(cls,A,M,F,scH,S,need,n){ const R=A.R, add=(nm,x,y,z,a)=>{ if(a&&isFinite(a)) (R[nm]||(R[nm]=[])).push([x,y,z,a]); };
+  for(let it=0;it<n;it++){ const FK=rigFK(M,R); let any=0;
+    for(const s of ['L','R']){ const sy=rigSoleY(M,FK,cls,s); if(sy==null) continue; const h=(A.dy||0)*scH+S*sy, e=(need[s]-h)/S; if(e<.0015) continue; any=1;
+      const sumX=nm=>{ let a=0; for(const q of R[nm]||[]) if(q[0]===1&&!q[1]&&!q[2]) a+=q[3]; return a; };
+      const a=F[s].lt, b=F[s].ls, k0=clamp(sumX('shin'+s),0,2.6), L0=Math.sqrt(a*a+b*b+2*a*b*Math.cos(k0)), L1=Math.max(Math.abs(a-b)+.05,L0-e*1.05);
+      const k1=Math.acos(clamp((L1*L1-a*a-b*b)/(2*a*b),-1,1)), dk=Math.max(0,k1-k0); if(dk<1e-4) continue;
+      const dt=-dk*b/(a+b); add('shin'+s,1,0,0,dk); add('thigh'+s,1,0,0,dt); add('foot'+s,1,0,0,-(dk+dt)); }
+    if(!any) break; } }
+/* Planted feet roll without sliding: one point of the sole that is touching the ground is pinned where it touched, and the
+   foot keeps its heading. When that point lifts (the foot rolling heel to ball, or a toe-first landing settling onto the heel)
+   the lowest point takes over the pin from where it is, the way a real foot rolls.
+   The thigh turns (forward and sideways) to keep the pinned point in place, and the foot turns back by as much. */
+function rigPlant(o,cls,A,M,F,scH,S,need,st,P0,duty,g){ const R=A.R, add=(n,x,y,z,a)=>{ if(a&&isFinite(a)) (R[n]||(R[n]=[])).push([x,y,z,a]); };
+  if(!SOLEPTS[cls]) return;
+  rigLift(cls,A,M,F,scH,S,need,2);
+  const lk=st._rigLk||(st._rigLk={L:null,R:null}), face=o.face||0, cf=Math.cos(face), sf=Math.sin(face), FW=(A.fw||0)*scH, X=o.x+cf*FW, Z=o.z+sf*FW;
+  const toW=p=>[X+S*(cf*p[2]+sf*p[0]), Z+S*(sf*p[2]-cf*p[0])], toM=(wx,wz)=>{ const dx=wx-X, dz=wz-Z; return [(sf*dx-cf*dz)/S,(cf*dx+sf*dz)/S]; };
+  const pin={L:null,R:null};
+  /* the world heading of a sole: from its heel to the ball of the foot */
+  const fyaw=(FK,s)=>{ const HB=rigHB(M,cls,s), pts=rigSolePts(M,FK,cls,s), h=pts[HB.heel], b=pts[HB.ball], v=[b[0]-h[0],0,b[2]-h[2]]; return Math.atan2(sf*v[2]-cf*v[0], cf*v[2]+sf*v[0]); };
+  { const FK=rigFK(M,R);
+    const turning=(st._ftTk||0)>.05;
+    for(const s of ['L','R']){ const p=s==='L'?P0:(P0+.5)%1; if(!(turning||(o.mv||0)<.05||(p<duty&&g>.02))||st._rigOff||o.swing>=0||o.emote){ lk[s]=null; continue; }
+      const u=p/duty, pts=rigSolePts(M,FK,cls,s), HB=rigHB(M,cls,s);
+      let lo=0; for(let k=1;k<pts.length;k++) if(pts[k][1]<pts[lo][1]) lo=k;
+      if(!lk[s]){ if((A.dy||0)*scH+S*pts[lo][1]-need[s]>.012) continue; const w=toW(pts[lo]); lk[s]={j:lo,wx:w[0],wz:w[1],yw:fyaw(FK,s)}; continue; }   /* pinned from the moment it touches */
+      /* the pin stays on a point that is touching the ground: once its point lifts, the lowest point takes over */
+      if(lo!==lk[s].j&&(pts[lk[s].j][1]-pts[lo][1])*S>RIG_ROLL){ const pv=st._rigPv&&st._rigPv[s], w=pv&&pv[lo]?pv[lo]:toW(pts[lo]); lk[s]={j:lo,wx:w[0],wz:w[1],yw:lk[s].yw}; }   /* the new point stays where it was drawn last frame */
+      const m=toM(lk[s].wx,lk[s].wz), c=pts[lk[s].j]; if(Math.hypot(m[0]-c[0],m[1]-c[2])>.4){ lk[s]=null; continue; }
+      const hgt=(A.dy||0)*scH+S*c[1]-need[s]; pin[s]={j:lk[s].j,x:m[0],z:m[1],w:1-FT_sm((hgt-.012)/.03),yw:lk[s].yw}; } }
+  /* a planted foot keeps its heading while the hips turn above it (the turn is taken at the ankle) */
+  const keepYaw=()=>{ for(const s of ['L','R']){ const L=pin[s]; if(!L||L.yw==null) continue; const FK=rigFK(M,R); let d=L.yw-fyaw(FK,s); d=Math.atan2(Math.sin(d),Math.cos(d)); if(Math.abs(d)>.002) add('foot'+s,0,1,0,clamp(-d*L.w,-.5,.5)); } };
+  /* once the heel is up, the toes stay flat on the ground and the foot rolls over them */
+  const keepToes=()=>{ for(const s of ['L','R']){ const L=pin[s]; if(!L||!rigFront(M,cls,s,L.j)) continue; const ti=rigBone(M,'toe'+s), d=(M.meta.feet&&M.meta.feet[s]&&M.meta.feet[s].dir)||[0,0,1];
+    const pitch=()=>{ const v=AQ.rot(rigFK(M,R).G[ti],[d[0],0,d[2]]); return Math.atan2(v[1],Math.hypot(v[0],v[2])); };
+    const hx=[d[2],0,-d[0]]; let p0=pitch(); if(Math.abs(p0)<.01) continue; add('toe'+s,hx[0],0,hx[2],p0*L.w); const p1=pitch(); if(Math.abs(p1)>Math.abs(p0)){ R['toe'+s].pop(); add('toe'+s,hx[0],0,hx[2],-p0*L.w); } } };
+  for(let round=0;round<3;round++){ keepYaw(); keepToes();
+    for(let it=0;it<2;it++){ let any=0; const FK=rigFK(M,R);
+      for(const s of ['L','R']){ const L=pin[s]; if(!L) continue; const c=rigSolePts(M,FK,cls,s)[L.j], hp=FK.P[rigBone(M,'thigh'+s)], Lv=Math.max(.2,hp[1]-c[1]);
+        const dz=(L.z-c[2])*L.w, dx=(L.x-c[0])*L.w; if(Math.abs(dz)+Math.abs(dx)<.001) continue; any=1;
+        const ax=clamp(-dz/Lv,-.35,.35), az=clamp(dx/Lv,-.35,.35); add('thigh'+s,1,0,0,ax); add('foot'+s,1,0,0,-ax); add('thigh'+s,0,0,1,az); add('foot'+s,0,0,1,-az); }
+      if(!any) break; }
+    rigLift(cls,A,M,F,scH,S,need,1); }
+  keepYaw();
+  /* remember where every sole point ended up this frame (world), for the next hand-over */
+  { const FK=rigFK(M,R), pv=st._rigPv||(st._rigPv={}); for(const s of ['L','R']) pv[s]=rigSolePts(M,FK,cls,s).map(toW); } }
+/* ---------- attacks ----------
+   - the weapon never snaps: a hero who carries his weapon (HRIG.carry, a model-space direction) blends the weapon from the carry
+     into the blow over the first part of the swing (atkIn) and back to the carry over the recovery; a blow that does not aim the
+     weapon (the Bulwark's shield bash) keeps it in the carry the whole time
+   - atkT retimes a hero's blows (key times up to the follow-through are scaled, the recovery takes the time saved), so the weapon
+     is at its fastest when the hit lands (0.15 s into the 0.5 s swing)
+   - atkInE: the easing of the wind-up ('s' starts from rest instead of at full speed)
+   - atkRec: how long the recovery takes back to the carry, as a share of the swing (the old blows snapped back at the end) */
+function rigRetime(V,F,inE){ return V.map((b,vi)=>{ const f=Array.isArray(F)?F[vi]:F; return {k:b.k.map(([t,pose,e],i)=>[t<=.62?+(t*f).toFixed(4):t,JSON.parse(JSON.stringify(pose)),i===0&&inE?inE:e]), tr:b.tr?[+(b.tr[0]*f).toFixed(3),+(b.tr[1]*f).toFixed(3)]:null, L:b.L}; }); }
+function rigAtkAim(cls,p,st){ const RG=HRIG[cls]; if(!RG||!RG.carry) return; const c=RG.carry, a=st._aim, wd=a&&a.R?a.R:null;
+  const kin=FT_sm(p/(RG.atkIn||.12)), kout=FT_sm((p-(1-(RG.atkRec||.18)))/(RG.atkRec||.18));
+  const mix=(x,y,k)=>{ const v=[x[0]+(y[0]-x[0])*k,x[1]+(y[1]-x[1])*k,x[2]+(y[2]-x[2])*k], l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
+  const cw=RG.carryW||.95;
+  if(!wd){ st._aim={w:cw,R:c,L:a&&a.L||null}; return; }
+  const R=mix(mix(c,wd,kin),c,kout); st._aim={w:Math.max(a.w,cw),R,L:a.L||null}; }   /* full aim weight throughout: only the direction blends */
+HRIG.warden.carry=SPEAR_LEVEL; HRIG.warden.atkIn=.14; HRIG.warden.atkRec=.3; HRIG.warden.atkT=[.82,.78,.62]; HRIG.warden.atkInE='s';
+ATK95C.warden=rigRetime(ATK95.spear,HRIG.warden.atkT,HRIG.warden.atkInE);
+/* a blow that cuts into another (a new swing before the last one finished) crossfades from where the last one was cut, over 0.09 s */
+function rigAtkX(o,cls,K,p){ const st=o.an||{}, RG=HRIG[cls]; if(!RG||!RG.atkBlend) return null; const t=now();
+  if(st._axP!=null&&p<st._axP-.08&&st._axP<.95&&st._axKs) st._ax={K:st._axKs,p:st._axP,t0:t};
+  st._axP=p; st._axKs=K; const X=st._ax; if(!X) return null; const k=FT_sm((t-X.t0)/.09); if(k>=1){ st._ax=null; return null; } return {K:X.K,p:X.p,k}; }
+HRIG.warden.atkBlend=1;
+
+/* ---------- mounts: hooves that plant ----------
+   The steeds' legs swing through a fixed arc, so on the ground a hoof skated along with the horse. Now each hoof that touches the
+   ground is pinned there until it lifts (the upper leg turns to hold it, the lower leg folds to keep it out of the ground), and a
+   swinging hoof is lifted clear. Celestara flies, so her hooves only keep clear of the ground. HOOFPTS: a ring around each hoof's
+   underside, in model units, relative to the lower-leg bone. */
+var HOOFPTS={"stallion":{"FL":[[0.033,-0.181,0.0252],[0.0147,-0.1823,0.057],[0.0039,-0.1833,0.0565],[-0.0118,-0.171,0.0169],[0.0001,-0.171,-0.0125],[0.0261,-0.1706,-0.0094]],"FR":[[0.0133,-0.1712,0.0195],[0.0094,-0.182,0.0426],[-0.0275,-0.181,0.0419],[-0.031,-0.1711,0.0101],[-0.023,-0.1708,-0.0167],[0.0046,-0.1702,-0.0168]],"HL":[[0.0385,-0.2078,0.0447],[0.0263,-0.2156,0.085],[0.0063,-0.216,0.0846],[-0.0042,-0.2081,0.0453],[0.0029,-0.2071,0.0193],[0.0337,-0.2078,0.0218]],"HR":[[0.0035,-0.2084,0.0453],[-0.0113,-0.2157,0.0866],[-0.0256,-0.2152,0.0864],[-0.0397,-0.209,0.0455],[-0.0332,-0.2076,0.022],[-0.0027,-0.2068,0.0208]]},"celestara":{"FL":[[0.0669,-0.1797,-0.1637],[-0.0069,-0.1714,-0.0578],[-0.0069,-0.1714,-0.0578],[-0.1095,-0.1848,-0.1705],[-0.0973,-0.1883,-0.1882],[0.0514,-0.1857,-0.2014]],"FR":[[0.1293,-0.5527,0.1077],[0.0764,-0.5791,0.223],[-0.0408,-0.5775,0.2239],[-0.0667,-0.5684,0.1323],[-0.0186,-0.5722,0.0365],[0.0978,-0.5532,0.0326]],"HL":[[0.1391,-0.5603,0.2278],[0.1046,-0.5538,0.3168],[0.0124,-0.5637,0.3164],[-0.0115,-0.57,0.2635],[0.0188,-0.5517,0.1117],[0.109,-0.557,0.1357]],"HR":[[0.0989,-0.6507,0.1211],[0.0531,-0.6332,0.2061],[-0.0337,-0.6135,0.2032],[-0.0736,-0.633,0.1268],[-0.0194,-0.6365,0.0101],[0.0614,-0.6155,0.0121]]},"piggy":{"FL":[[0.6277,-0.6027,0.2264],[0.4623,-0.6822,0.5868],[-0.1719,-0.7173,0.5741],[-0.3361,-0.6469,0.3395],[-0.3103,-0.6526,0.1437],[0.4422,-0.6202,-0.0311]],"FR":[[0.2945,-0.6463,0.1828],[0.1406,-0.7141,0.4195],[-0.4971,-0.6869,0.4392],[-0.6588,-0.6058,0.0757],[-0.4734,-0.6206,-0.1849],[0.2725,-0.6485,-0.0069]],"HL":[[0.5159,-0.6893,0.3284],[0.4006,-0.8192,0.5938],[-0.2167,-0.8075,0.5679],[-0.3495,-0.7515,0.279],[-0.1432,-0.6887,-0.0532],[0.3753,-0.6831,-0.0591]],"HR":[[0.3441,-0.7497,0.2792],[0.218,-0.8055,0.567],[-0.3992,-0.8241,0.5957],[-0.5203,-0.7308,0.2125],[-0.3722,-0.6847,-0.0611],[0.147,-0.69,-0.0548]]}};
+var SRIG={1:{plant:1,clear:.14},7:{plant:1,clear:.12},4:{plant:0,clear:.08}};
+function rigSteed(o,S,A,M,SM){ const cfg=SRIG[o.m], HP=HOOFPTS[S.f]; if(!cfg||!HP) return;   /* no distance cut-off: the body is lowered for the stride at any distance, so the legs must always be solved */
+  const R=A.R, add=(n,x,y,z,a)=>{ if(a&&isFinite(a)) (R[n]||(R[n]=[])).push([x,y,z,a]); };
+  const Ss=S.h/M.H, face=o.face||0, cf=Math.cos(face), sf=Math.sin(face), Y0=o.y+(SM.y||0);
+  const toW=p=>[o.x+Ss*(cf*p[2]+sf*p[0]), Y0+Ss*p[1], o.z+Ss*(sf*p[2]-cf*p[0])], toMxz=(wx,wz)=>{ const dx=wx-o.x, dz=wz-o.z; return [(sf*dx-cf*dz)/Ss,(cf*dx+sf*dz)/Ss]; };
+  const st=o.an||o, mv=o.mv||0, HG=horseG(o), ph=SM.ph, LG=['FL','FR','HL','HR'];
+  const hoof=k=>{ const FK=rigFK(M,R), li=rigBone(M,'lo'+k); let lo=null; for(const p of HP[k]){ const r=AQ.rot(FK.G[li],p), q=[FK.P[li][0]+r[0],FK.P[li][1]+r[1],FK.P[li][2]+r[2]]; if(!lo||q[1]<lo[1]) lo=q; } return lo; };
+  const gnd=(mx,mz)=>{ const wx=o.x+Ss*(cf*mz+sf*mx), wz=o.z+Ss*(sf*mz-cf*mx); return (standY(wx*TS,wz*TS)-Y0)/Ss; };   /* the ground under a model point, in model y */
+  /* two-bone leg solved exactly in the side plane: given the shoulder/hip joint and the hoof target (model y,z), the upper and lower
+     leg directions follow from the bone lengths, with the knee forward of the line (the way the steeds fold their legs) */
+  const IK=rigSteedIK(M,HP);
+  const pitchOf=q=>{ const v=AQ.rot(q,[0,-1,0]); return Math.atan2(v[2],-v[1]); };   /* the forward angle a parent frame turns a hanging bone */
+  const place=(k,ty,tz)=>{ const I=IK[k]; delete R['up'+k]; delete R['lo'+k]; const FK=rigFK(M,R), P=FK.P[I.ui];
+    let dy=ty-P[1], dz=tz-P[2], d=Math.hypot(dy,dz); const dm=Math.max(Math.abs(I.a-I.b)+1e-3,Math.min(I.a+I.b-1e-3,d)); if(d<1e-6){ dz=1e-6; d=1e-6; }
+    const ang=Math.atan2(dz,-dy), al=Math.acos(clamp((I.a*I.a+dm*dm-I.b*I.b)/(2*I.a*dm),-1,1)), up=k[0]==='F'?ang+al:ang-al*RIG_HOCK;   /* the front knee forward of the line, the hind hock behind it */
+    const kn=[P[1]-I.a*Math.cos(up),P[2]+I.a*Math.sin(up)], lo=Math.atan2((P[2]+dz*dm/d)-kn[1],-((P[1]+dy*dm/d)-kn[0]));
+    const gb=pitchOf(FK.G[rigBone(M,'body')]);
+    add('up'+k,1,0,0,-(up-gb-I.aa)); const FK2=rigFK(M,R), gu=pitchOf(FK2.G[I.ui]); add('lo'+k,1,0,0,-(lo-gu-I.ab));
+    /* the tilt of the hoof can put another part of its rim lowest: lift the target by that much (once) */
+    if(!place._in){ const q=hoof(k), dip=q[1]-ty; if(dip<-.002){ place._in=1; try{ place(k,ty-dip,tz); } finally{ place._in=0; } } } };
+  if(!cfg.plant){ /* a flying steed: the hooves only keep clear of the ground */
+    for(const k of LG){ const h=hoof(k), g=gnd(h[0],h[2]), need=cfg.clear/Ss; if(h[1]-g<need) place(k,g+need,h[2]); } return; }
+  /* the stride: tiles per cycle from the gait clock (horseGait), and the share of it each hoof spends on the ground */
+  const rate=3.6*.45*(2.3-1.3*(st._gait||HG||0))*rigCad(st._gait||HG||0), Lc=Math.PI*2/rate, D=.62-.22*HG, lk=st._hfLk||(st._hfLk={}), nb=st._hfNb||(st._hfNb={});
+  const OF={FL:gaitOf(.54,.25,HG),FR:gaitOf(.42,.75,HG),HL:gaitOf(.12,0,HG),HR:gaitOf(0,.5,HG)};
+  if(mv<.05){ for(const k of LG){ lk[k]=null; } return; }   /* standing: the steed's own idle (cocked hoof, pawing) */
+  for(const k of LG){ const h=hoof(k); nb[k]=IK[k].nb;   /* the hoof's neutral spot under the body (the model's rest pose) */
+    const f=((((ph-OF[k]*6.2832)/(Math.PI*2))+.25)%1+1)%1;   /* 0 = touch-down; stance until D, then swing */
+    if(f<D){ if(!lk[k]||lk[k].sw){ const last=st._hfLast&&st._hfLast[k]; let w; if(last&&lk[k]) w=last; else { const fw=Math.max(0,D/2-f)*Lc/Ss; w=toW([nb[k][0],0,nb[k][1]+fw*mv]); } lk[k]={wx:w[0],wz:w[2],sw:false}; }   /* pinned where it came down */
+      const m=toMxz(lk[k].wx,lk[k].wz); place(k,gnd(m[0],m[1]),m[1]); }
+    else { const u=(f-D)/(1-D); if(!lk[k]||!lk[k].sw){ const w=(st._hfLast&&st._hfLast[k])||toW(h); lk[k]={sw:true,sx:w[0],sz:w[2]}; }   /* the swing starts from where the hoof was drawn */
+      /* landing spot: the neutral spot when the hoof comes down, plus half a stance ahead of it */
+      const ahead=((1-u)*(1-D)*Lc+D*Lc/2)/Ss*mv, land=[nb[k][0],nb[k][1]+ahead], s0=toMxz(lk[k].sx,lk[k].sz), e=FT_sm(u);
+      const tz=s0[1]+(land[1]-s0[1])*e, tx=s0[0]+(land[0]-s0[0])*e, ty=gnd(tx,tz)+cfg.clear/Ss*Math.min(1,mv*2)*Math.pow(Math.sin(Math.PI*u),.8); place(k,ty,tz); } }
+  const last=st._hfLast||(st._hfLast={}); for(const k of LG) last[k]=toW(hoof(k)); }
+
+function rigSteedIK(M,HP){ if(M._hfIK) return M._hfIK; const FK0=rigFK(M,{}), o2={};
+  for(const k of ['FL','FR','HL','HR']){ const ui=rigBone(M,'up'+k), li=rigBone(M,'lo'+k); let lo=null, lj=0;
+    HP[k].forEach((p,j)=>{ const q=[FK0.P[li][0]+p[0],FK0.P[li][1]+p[1],FK0.P[li][2]+p[2]]; if(!lo||q[1]<lo[1]){ lo=q; lj=j; } });
+    const va=[0,FK0.P[li][1]-FK0.P[ui][1],FK0.P[li][2]-FK0.P[ui][2]], vb=[0,lo[1]-FK0.P[li][1],lo[2]-FK0.P[li][2]];
+    o2[k]={ui,li,j:lj,a:Math.hypot(va[1],va[2]),b:Math.hypot(vb[1],vb[2]),aa:Math.atan2(va[2],-va[1]),ab:Math.atan2(vb[2],-vb[1]),nb:[lo[0],lo[2]],hip:FK0.P[ui][1]}; }
+  return M._hfIK=o2; }
+/* quicker steps as the gait speeds up (shorter strides), so the legs can carry the steed's speed */
+var RIG_CAD=.5, RIG_REACH=.92, RIG_HOCK=-1;
+function rigCad(g){ return 1+RIG_CAD*(g||0); }
+/* how far a planting steed lowers its body while moving, so its legs reach the ends of each stride (world units) */
+function rigDrop(m,mv,g){ const S=SKSTEED[m], HP=S&&HOOFPTS[S.f], M=S&&SKM[S.f]&&SKM[S.f].M; if(!HP||!M||mv<=0) return 0; const IK=rigSteedIK(M,HP), Ss=S.h/M.H;
+  const rate=3.6*.45*(2.3-1.3*(g||0))*rigCad(g), Lc=Math.PI*2/rate, D=.62-.22*(g||0), half=D*Lc/2; let drop=0;
+  for(const k in IK){ const I=IK[k], leg=(I.a+I.b)*Ss*RIG_REACH, hip=I.hip*Ss; drop=Math.max(drop,hip-Math.sqrt(Math.max(0,leg*leg-half*half))); }
+  return Math.min(drop,.3*IK.FL.hip*Ss)*clamp(mv,0,1); }
+/* ---------- riders ----------
+   SADDLE: the height of the seat on each sculpted steed (world, above the ground at rest; Celestara is taller than the stallion and
+   her saddle is now drawn on her back instead of inside her). SEATD: how far each hero's seat (the crotch, over the steed's spine)
+   sits above the hero's origin in the riding pose. The rider is lifted so the one rests on the other. */
+var SADDLE={1:1.69,4:1.95,7:1.55}, SEATBACK={4:.8};   /* Celestara's folded wings rise behind her shoulders: her rider sits further back, on her clear back */
+var SEATD={warden:.528,mender:.749,barbarian:.622,arcanist:.505,assassin:.233,hunter:.362,bard:.347};
+HRIG.warden.ride={th:-.45,ab:.6,kn:.4,kz:.3,seat:.477, 7:{th:-.3,ab:.85,kn:.2,kz:.3,seat:.524}, 4:{th:-.3,ab:.6,kn:.6,kz:.3,seat:.506}};   /* the Bulwark rides astride: thighs down and around the barrel, shins along its sides (wider on the pig, further back on Celestara) */
+function rigRidePose(cls,m){ const R=HRIG[cls]&&HRIG[cls].ride; if(!R) return {}; return (m&&R[m])||R; }
+function rigSeatBack(m){ return SEATBACK[m]||0; }
+function rigSeatLift(cls,m){ const RP=rigRidePose(cls,m), sd=RP&&RP.seat!=null?RP.seat:SEATD[cls];
+  if(SADDLE[m]!=null&&sd!=null) return SADDLE[m]-sd;
+  const base=(MOUNTS[m]&&MOUNTS[m].lift)??.72; return base+(SEATD[cls]!=null&&sd!=null?SEATD[cls]-sd:0); }   /* the drawn (classic) steeds keep their old seat */
+function rigSaddleUp(m){ return SADDLE[m]!=null?SADDLE[m]-SADDLE[1]:0; }
+/* mounting and dismounting: a short hop up into the saddle as the riding pose blends in, and a step down with the steed still there.
+   Returns the steed to draw (the old one while getting off), the riding weight w (0 standing .. 1 seated) and the hop height. */
+function rigMountT(st,mt,t){ if(st._rmW===undefined){ st._rmW=mt?1:0; st._rmM=mt; st._rmT=t; return {m:mt,w:st._rmW,hop:0}; }
+  const dt=clamp(t-(st._rmT||t),0,.1); st._rmT=t; if(mt) st._rmM=mt;
+  const goal=mt?1:0, moving=(st.mvS||0)>.25, rate=goal>st._rmW?1/.38:1/(moving?.14:.32);
+  const w0=st._rmW; st._rmW=goal>w0?Math.min(1,w0+dt*rate):Math.max(0,w0-dt*rate);
+  const m=st._rmW>0?(mt||st._rmM):0, e=FT_sm(st._rmW), up=goal>w0||(goal===1&&w0===1);
+  return {m, w:e, hop:st._rmW>0&&st._rmW<1?Math.sin(Math.PI*st._rmW)*(up?.22:.12):0}; }
 
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
