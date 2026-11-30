@@ -1,9 +1,9 @@
 {
- "version": "v1.13",
- "title": "Snappier combat, smoother frames",
+ "version": "v1.14",
+ "title": "Weapons carried properly",
  "date": "30 Nov 2026",
- "text": "Abilities pressed during a charge now land, and the world wastes less effort on monsters nobody is near.\n\n• Press an ability while you're charging and it fires the moment the charge lands, instead of being lost. Charge then Strike now works as a combo\n• Monsters far from every player think 10 times a second instead of every frame. Game logic does about 40% less work and the small stutters from memory clean-up come about a third less often\n✨ Type /bal in chat for a balance readout: your damage per second, damage taken, time per kill, health lost per fight, XP per minute and kills to the next level. Every kill is also written to the browser console",
+ "text": "The Celestus and the Bard hold their swords point-up, and the Bulwark carries his spear level at his side.\n\n• The Celestus and the Bard now hold their swords point-up at their side, standing and running, instead of letting the blade hang to the ground or trail behind\n• The Bulwark carries his spear level at his side, point forward, instead of upright or slanting through his shield\n• Attacks are unchanged: the carry fades out the instant you swing and back in afterwards. On a mount, swimming, emoting or dead, weapons hang as before",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-11-30T13:14:51Z"
+ "time": "2026-11-30T14:33:11Z"
 }

@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 113;
+const VERSION = 114;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -2432,7 +2432,7 @@ function heroAim(o,cls,A,M){ const st=o.an||{}, aim=st._aim, W=M.meta&&M.meta.we
     const ang=Math.atan2(sn,cs), al=AQ.rot(AQ.inv(Gp),ax); (R['hand'+s]||(R['hand'+s]=[])).push([al[0],al[1],al[2],ang]); } }
 
 /* the Barbarian charges: when running he leans into it and carries the mace low and forward, ready to swing, while the free arm pumps */
-function heroCarry95(o,cls,A){ if(cls==='bard'||cls==='mender') return heroSword95(o,cls,A); const st=o.an||{}; if(cls!=='barbarian'||o.ride||o.swim||o.dead>=0||o.air||o.swing>=0||o.emote){ if(st._aim&&st._aim.run) st._aim=null; return; }
+function heroCarry95(o,cls,A){ if(cls==='bard'||cls==='mender') return heroSword95(o,cls,A); if(cls==='warden') return heroSpear114(o,cls,A); const st=o.an||{}; if(cls!=='barbarian'||o.ride||o.swim||o.dead>=0||o.air||o.swing>=0||o.emote){ if(st._aim&&st._aim.run) st._aim=null; return; }
   const R=A.R, t=now(), dt=clamp(t-(st._cyT||t),0,.1); st._cyT=t; const mv=clamp(st._hMv??(o.mv||0),0,1), run=clamp((mv-.5)/.4,0,1);
   const k=st._cyK=(st._cyK??0)+(run-(st._cyK??0))*Math.min(1,dt*6); if(k<.01){ if(st._aim&&st._aim.run) st._aim=null; return; }
   const add=(n,x,y,z,a)=>{ if(a) (R[n]||(R[n]=[])).push([x,y,z,a]); }, sw=Math.sin((st._gp||0));
@@ -2443,10 +2443,18 @@ function heroCarry95(o,cls,A){ if(cls==='bard'||cls==='mender') return heroSword
   st._aim={w:.85*k,R:[.25,-.55,.8],L:null,run:1}; }
 
 /* the long swords of the Bard and the Celestus trail back and down while moving, so the point no longer drags through the ground */
-function heroSword95(o,cls,A){ const st=o.an||{}; if(o.ride||o.swim||o.dead>=0||o.swing>=0||o.emote){ if(st._aim&&st._aim.run) st._aim=null; return; }
-  const t=now(), dt=clamp(t-(st._cyT||t),0,.1); st._cyT=t; const mv=clamp(st._hMv??(o.mv||0),0,1);
+function heroSword95(o,cls,A){ const st=o.an||{}, t=now(), dt=clamp(t-(st._cyT||t),0,.1); st._cyT=t;
+  const carry=!(o.ride||o.swim||o.dead>=0||o.swing>=0||o.emote);
+  st._swU=(st._swU??0)+((carry?1:0)-(st._swU??0))*Math.min(1,dt*(carry?8:25)); const u=st._swU;
+  if(u>.01){ const R=A.R; (R.handR||(R.handR=[])).push([1,0,0,SWORD_REST[0]*u],[0,0,1,SWORD_REST[1]*u]); }
+  if(!carry){ if(st._aim&&st._aim.run) st._aim=null; return; }
+  const mv=clamp(st._hMv??(o.mv||0),0,1);
   const k=st._cyK=(st._cyK??0)+(clamp(mv*1.6,0,1)-(st._cyK??0))*Math.min(1,dt*6); if(k<.01){ if(st._aim&&st._aim.run) st._aim=null; return; }
-  st._aim={w:.9*k,R:[-.25,-.55,-.8],L:null,run:1}; }
+  st._aim={w:.95*k,R:SWORD_RUN,L:null,run:1}; }
+/* v1.14 weapon carry (model space: x = the hero's left, y = up, z = forward) */
+var SWORD_REST=[-2.7,.4], SWORD_RUN=[-.15,1,-.28], SPEAR_LEVEL=[-.06,0,1];
+/* the Bulwark carries his spear level at his side, point forward, standing and running */
+function heroSpear114(o,cls,A){ const st=o.an||{}; if(o.ride||o.swim||o.dead>=0||o.swing>=0||o.emote){ if(st._aim&&st._aim.run) st._aim=null; return; } st._aim={w:.95,R:SPEAR_LEVEL,L:null,run:1}; }
 
 function skAnimHero0(o,cls){ const t=now(), R={}, AK=HARMK[cls]||{}, add=(n,x,y,z,a)=>{ if(AK[n]!=null) a*=AK[n]; if(a) (R[n]||(R[n]=[])).push([x,y,z,a]); }, st=o.an||{}, Y=HSTY[cls]||{k:'gun'}, two=Y.k==='two';
   /* per-hero smoothing */
