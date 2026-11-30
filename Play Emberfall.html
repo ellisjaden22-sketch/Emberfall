@@ -439,7 +439,7 @@ body.touch canvas{touch-action:none}
   <div class="lg-bg"></div><div class="embers" id="embers"></div>
   <svg class="lg-hills" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300 L0 190 L120 150 L210 175 L330 105 L420 140 L520 80 L600 120 L700 95 L790 150 L900 70 L980 110 L1080 60 L1170 120 L1280 90 L1380 140 L1470 110 L1600 160 L1600 300Z" fill="rgba(10,6,4,.75)"/><path d="M0 300 L0 240 L160 215 L300 235 L460 200 L640 230 L760 210 L820 150 L830 128 L842 150 L852 132 L866 150 L880 210 L1040 225 L1200 205 L1380 235 L1600 215 L1600 300Z" fill="#070403"/></svg>
   <div class="lg-wrap">
-    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.11</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
+    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.12</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
     <div id="realmBox" class="hidden"><div class="rbt">Join a realm</div><div class="rbr"><input id="realmIn" placeholder="Realm address, e.g. myrealm.onrender.com or 192.168.1.20:8080" spellcheck="false"><button id="realmGo" class="gold">Join</button><button id="realmSolo">Play solo</button></div></div>
     <div id="dlBar" class="hidden"><span>Get the game app:</span><a href="/downloads/Emberfall-Windows.zip" class="dlb" download>⊞ Windows</a><a href="/downloads/Emberfall-Mac.zip" class="dlb" download> Mac</a><a href="/downloads/Emberfall-Linux.zip" class="dlb" download>🐧 Linux</a><a href="#" class="dlb" id="dlMobile">📱 iPhone · iPad · Android</a><small>or just play right here in your browser</small></div>
     <div class="lg-cols">
@@ -562,7 +562,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 111;
+const VERSION = 112;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -3619,7 +3619,7 @@ function occMark(d,b){ if(!OCC) OCC=new Float32Array(MW*OCC_R*MH*OCC_R); const p
   if(y1-y0<.6||x1-x0<.2||z1-z0<.2) return;   /* flat things (paths, rugs, water) and thin poles never block */
   const W=MW*OCC_R; for(let gz=Math.max(0,Math.ceil(z0*OCC_R-.5));gz<=Math.min(MH*OCC_R-1,Math.floor(z1*OCC_R-.5));gz++) for(let gx=Math.max(0,Math.ceil(x0*OCC_R-.5));gx<=Math.min(W-1,Math.floor(x1*OCC_R-.5));gx++){ const k=gz*W+gx; if(OCC[k]<y1) OCC[k]=y1; } }
 const SCH=new Map(), SCS=32;
-function gAdd(dst,src,x,y,z,ry,sx,sy,sz,col,e,rz,rx){ if(dst===STATIC_D){ const kx=Math.floor((x+OFX)/SCS), kz=Math.floor((z+OFY)/SCS), key=kx*1000+kz; let c=SCH.get(key); if(!c){ c={d:G0(),cx:(kx+.5)*SCS,cz:(kz+.5)*SCS}; SCH.set(key,c); } const b0=c.d.p.length/3; gAdd0(c.d,src,x,y,z,ry,sx,sy,sz,col,e,rz,rx); try{ occMark(c.d,b0); }catch(_){} return dst; } return gAdd0(dst,src,x,y,z,ry,sx,sy,sz,col,e,rz,rx); }
+function gAdd(dst,src,x,y,z,ry,sx,sy,sz,col,e,rz,rx){ if(DECOXF){ const q=decoXf(x,y,z,ry||0); if(!q) return dst; x=q[0]; y=q[1]; z=q[2]; ry=q[3]; } if(dst===STATIC_D){ const kx=Math.floor((x+OFX)/SCS), kz=Math.floor((z+OFY)/SCS), key=kx*1000+kz; let c=SCH.get(key); if(!c){ c={d:G0(),cx:(kx+.5)*SCS,cz:(kz+.5)*SCS}; SCH.set(key,c); } const b0=c.d.p.length/3; gAdd0(c.d,src,x,y,z,ry,sx,sy,sz,col,e,rz,rx); try{ occMark(c.d,b0); }catch(_){} return dst; } return gAdd0(dst,src,x,y,z,ry,sx,sy,sz,col,e,rz,rx); }
 function gAdd0(dst,src,x,y,z,ry,sx,sy,sz,col,e,rz,rx){ x+=OFX; z+=OFY; const b=dst.p.length/3; const cy=Math.cos(ry||0),sy2=Math.sin(ry||0), cz=Math.cos(rz||0),szz=Math.sin(rz||0), cx=Math.cos(rx||0), sxx=Math.sin(rx||0);
   const rot=(vx,vy,vz)=>{ let a=vx*cz-vy*szz, b2=vx*szz+vy*cz; vx=a; vy=b2; a=vy*cx-vz*sxx; b2=vy*sxx+vz*cx; vy=a; vz=b2; return [vx*cy+vz*sy2, vy, -vx*sy2+vz*cy]; };
   for(let i=0;i<src.p.length;i+=3){ const p=rot(src.p[i]*sx,src.p[i+1]*sy,src.p[i+2]*sz); let n=rot(src.n[i]/sx,src.n[i+1]/sy,src.n[i+2]/sz); const l=Math.hypot(n[0],n[1],n[2])||1;
@@ -5310,19 +5310,19 @@ function addWilds(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0
       for(let i=0;i<3;i++) box(x+.35,y0+1.9-i*.32,z,.8,.2,.05,[.5,.36,.2],i*1.1+R()*.4); box(x,y0+2.45,z,.16,.16,.16,dark); break; } } }
   // scattered sights in the open
   const place=(n,fn,zones)=>{ let c=0; for(let tries=0;tries<n*60&&c<n;tries++){ const tx=4+Math.floor(R()*(MW-8)), ty=4+Math.floor(R()*(OWH-10)); if(!okT(tx,ty)) continue; const z=zmap[ty*MW+tx]; if(zones&&!zones.includes(z)) continue;
-      let clear=true; for(let dy=-2;dy<=2&&clear;dy++)for(let dx=-2;dx<=2;dx++) if(!okT(tx+dx,ty+dy)) { clear=false; break; } if(!clear||!farFromNPC(tx,ty,8)||!levelAt(tx+.5,ty+.5,2)||wallDist(tx,ty)<4) continue; fn(tx+.5,ty+.5,z,R); c++; } };
+      let clear=true; for(let dy=-2;dy<=2&&clear;dy++)for(let dx=-2;dx<=2;dx++) if(!okT(tx+dx,ty+dy)) { clear=false; break; } if(!clear||!farFromNPC(tx,ty,8)||!levelAt(tx+.5,ty+.5,2)||wallDist(tx,ty)<4) continue; decoRun(tx+.5,ty+.5,()=>fn(tx+.5,ty+.5,z,R)); c++; } };
   // standing stones
-  place(13,(x,z,zn,R)=>{ const n=5+Math.floor(R()*3); for(let i=0;i<n;i++){ const a=i/n*6.283, px=x+Math.cos(a)*2.4, pz=z+Math.sin(a)*2.4, y0=hgt(px,pz), h=1.2+R()*1.2; box(px,y0+h/2-.1,pz,.55,h,.4,zn==='frost'?[.7,.72,.76]:stoneC,-a+R()*.3); }
+  DECOL="standing stones"; place(13,(x,z,zn,R)=>{ const n=5+Math.floor(R()*3); for(let i=0;i<n;i++){ const a=i/n*6.283, px=x+Math.cos(a)*2.4, pz=z+Math.sin(a)*2.4, y0=hgt(px,pz), h=1.2+R()*1.2; box(px,y0+h/2-.1,pz,.55,h,.4,zn==='frost'?[.7,.72,.76]:stoneC,-a+R()*.3); }
     if(R()<.5){ const y0=hgt(x,z); box(x,y0+.2,z,1.1,.4,.7,stoneC.map(v=>v*.85)); box(x,y0+.45,z,.3,.06,.3,[.4,.8,1],0,1.4); STAT_LIGHTS.push({x,y:y0+.8,z,r:5,c:[.4,.8,1.3]}); } },['meadow','forest','ruins','frost','swamp']);
   // abandoned carts
-  place(12,(x,z,zn,R)=>{ const y0=hgt(x,z), ry=R()*6.28; box(x,y0+.75,z,2,.12,1.1,[.42,.28,.15],ry); for(const s of [-1,1]) box(x+Math.cos(ry)*0,y0+.95,z+s*.0,2,.4,.06,[.36,.24,.12],ry);
+  DECOL="abandoned carts"; place(12,(x,z,zn,R)=>{ const y0=hgt(x,z), ry=R()*6.28; box(x,y0+.75,z,2,.12,1.1,[.42,.28,.15],ry); for(const s of [-1,1]) box(x+Math.cos(ry)*0,y0+.95,z+s*.0,2,.4,.06,[.36,.24,.12],ry);
     for(const s of [-1,1]){ const wx=x-Math.sin(ry)*s*.6, wz=z-Math.cos(ry)*s*.6; gAdd(d,RC,wx,y0+.42,wz,ry,.42,.08,.42,[.3,.2,.1],0,Math.PI/2); } box(x+Math.cos(ry)*1.1,y0+.6,z-Math.sin(ry)*1.1,1.2,.08,.08,wood,ry+.2);
     for(let i=0;i<3;i++) box(x+(R()-.5),y0+1.0+i*.25,z+(R()-.5)*.6,.5,.35,.4,[.6,.5,.32],R()); },['meadow','forest','ruins','swamp']);
   // cold campfires and bedrolls
-  place(18,(x,z,zn,R)=>{ const y0=hgt(x,z); for(let i=0;i<7;i++){ const a=i/7*6.283; gAdd(d,RBL,x+Math.cos(a)*.5,y0+.06,z+Math.sin(a)*.5,0,.26,.18,.26,[.42,.4,.37]); } gAdd(d,RC,x,y0+.02,z,0,.4,.05,.4,[.12,.1,.08]);
+  DECOL="cold campfires and bedrolls"; place(18,(x,z,zn,R)=>{ const y0=hgt(x,z); for(let i=0;i<7;i++){ const a=i/7*6.283; gAdd(d,RBL,x+Math.cos(a)*.5,y0+.06,z+Math.sin(a)*.5,0,.26,.18,.26,[.42,.4,.37]); } gAdd(d,RC,x,y0+.02,z,0,.4,.05,.4,[.12,.1,.08]);
     for(let i=0;i<2;i++){ const a=R()*6.28; box(x+Math.cos(a)*1.5,y0+.08,z+Math.sin(a)*1.5,1.6,.12,.6,[.45,.3,.25],a); } },['meadow','forest','frost','ruins','ash']);
   // boulder fields
-  place(48,(x,z,zn,R)=>{ const n=2+Math.floor(R()*4); for(let i=0;i<n;i++){ const px=x+(R()-.5)*3, pz=z+(R()-.5)*3, y0=hgt(px,pz), s=.5+R()*1.1; gAdd(d,RBL,px,y0+s*.3,pz,R()*6,s*1.2,s*.8,s,zn==='ash'?[.3,.26,.24]:zn==='frost'?[.72,.74,.78]:[.5,.48,.45]); } });
+  DECOL="boulder fields"; place(48,(x,z,zn,R)=>{ const n=2+Math.floor(R()*4); for(let i=0;i<n;i++){ const px=x+(R()-.5)*3, pz=z+(R()-.5)*3, y0=hgt(px,pz), s=.5+R()*1.1; gAdd(d,RBL,px,y0+s*.3,pz,R()*6,s*1.2,s*.8,s,zn==='ash'?[.3,.26,.24]:zn==='frost'?[.72,.74,.78]:[.5,.48,.45]); } });
 }
 function addEditorProps(d,LIST){ const PL=LIST||(WE&&Array.isArray(WE.props)?WE.props:null); if(!PL) return; const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0,sx,sy,sz,col,e);
   const wood=[.34,.22,.12], dark=[.2,.13,.08], stone=[.55,.53,.5], iron=[.16,.16,.18];
@@ -5362,7 +5362,7 @@ function addWilds2(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||
   const okT=(tx,ty)=>{ const t=tAt(tx,ty); return !SOLID.has(t)&&t!==T.WATER&&t!==T.LAVA&&t!==T.PATH&&t!==T.BRIDGE&&t!==T.ICE&&ty>3&&ty<OWH-4&&tx>3&&tx<MW-4&&Math.hypot(tx-TOWN.x,ty-TOWN.y)>TOWN.r+6; };
   const farFrom=(x,z,r)=>!NPCS.some(n=>Math.hypot(n.x/TS-x,n.y/TS-z)<r)&&!POIS.some(p=>Math.hypot(p.x-x,p.y-z)<(p.r||4)+r*.6)&&!NODES.some(n=>Math.hypot(n.tx-x,n.ty-z)<2)&&Math.hypot(x-LAIR.x,z-LAIR.y)>12;
   const place=(n,fn,zones,cr,sep)=>{ cr=cr||2; let c=0; for(let tries=0;tries<n*90&&c<n;tries++){ const tx=5+Math.floor(R()*(MW-10)), ty=5+Math.floor(R()*(OWH-10)); if(!okT(tx,ty)) continue; const z=zmap[ty*MW+tx]; if(zones&&!zones.includes(z)) continue;
-      let clear=true; for(let dy=-cr;dy<=cr&&clear;dy++)for(let dx=-cr;dx<=cr;dx++) if(!okT(tx+dx,ty+dy)){ clear=false; break; } if(!clear||!farFrom(tx,ty,sep||8)||!levelAt(tx+.5,ty+.5,cr)||wallDist(tx,ty)<Math.min(3,cr+1)) continue; fn(tx+.5,ty+.5,z,R); c++; } return c; };
+      let clear=true; for(let dy=-cr;dy<=cr&&clear;dy++)for(let dx=-cr;dx<=cr;dx++) if(!okT(tx+dx,ty+dy)){ clear=false; break; } if(!clear||!farFrom(tx,ty,sep||8)||!levelAt(tx+.5,ty+.5,cr)||wallDist(tx,ty)<Math.min(3,cr+1)) continue; decoRun(tx+.5,ty+.5,()=>fn(tx+.5,ty+.5,z,R)); c++; } return c; };
   const NAMES={farm:['Oldfield Farm','Barrow Croft','Hollin Farmstead','Wheatwhistle Farm','Greywater Croft','Sunnybrook Farm'],hunt:["Hunter's Rest",'Stag Hollow Camp','Fernwatch Camp','Bramble Lodge','Wolfsbane Camp'],
     shrine:['Shrine of the Dawn','Wayfarer Shrine','Moonwell Shrine','Shrine of Embers','Frostlight Shrine','Shrine of Tides'],grave:['Gloamfen Barrows','The Forgotten Graves','Hollow Yard'],tower:['Old Watch','Broken Beacon','The Lonely Spire','Raven Tower'],
     ice:['Shiverglass Field','The Frozen Teeth','Rimeheart Hollow'],ash:['Ashfang Spires','The Ember Vents','Cindermaw'],well:['Wishing Well',"Shepherd's Well"],ruin:['Fallen Colonnade','Gate of Kings','Sunken Plaza']};
@@ -5371,7 +5371,7 @@ function addWilds2(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||
   const fire=(x,z,big)=>{ const y0=hgt(x,z); for(let i=0;i<8;i++){ const a=i/8*6.283; gAdd(d,RBL,x+Math.cos(a)*.55,y0+.07,z+Math.sin(a)*.55,0,.27,.2,.27,[.42,.4,.37]); }
     for(let i=0;i<3;i++) box(x,y0+.14,z,.9,.12,.12,[.3,.18,.1],i*1.05); gAdd(d,RS,x,y0+.18,z,0,.5,.3,.5,[1,.48,.12],2.6); STAT_LIGHTS.push({x,y:y0+.7,z,r:big?10:8,c:[1.45,.62,.22],fire:true}); };
   // --- farmsteads: a cottage with a lit window and a smoking chimney, crop rows, a fence, hay bales and a scarecrow
-  place(6,(x,z,zn,R)=>{ const ry=Math.floor(R()*4)*Math.PI/2, L=rot(x,z,ry); const [hx,hz]=L(-2.4,-1.6), y0=hgt(hx,hz);
+  DECOL="farmsteads"; place(6,(x,z,zn,R)=>{ const ry=Math.floor(R()*4)*Math.PI/2, L=rot(x,z,ry); const [hx,hz]=L(-2.4,-1.6), y0=hgt(hx,hz);
     box(hx,y0+1.05,hz,3.2,2.1,2.4,plaster,ry); for(const [a,b] of [[-1.5,-1.1],[1.5,-1.1],[-1.5,1.1],[1.5,1.1]]){ const [px,pz]=rot(hx,hz,ry)(a,b); box(px,y0+1.05,pz,.18,2.15,.18,dark,ry); }
     gAdd(d,RP,hx,y0+2.1,hz,ry+Math.PI/2,2.9,1.5,3.7,roofC); { const [cx,cz]=rot(hx,hz,ry)(1,.6); box(cx,y0+3.1,cz,.45,1.4,.45,[.45,.42,.4],ry); CHIMNEYS.push({x:cx,y:y0+3.9,z:cz}); }
     { const [wx,wz]=rot(hx,hz,ry)(0,1.22); box(wx,y0+1.25,wz,.55,.5,.06,[1,.8,.45],ry,1.4); box(wx,y0+.9,wz-0,.9,.06,.06,dark,ry); STAT_LIGHTS.push({x:wx,y:y0+1.3,z:wz,r:6,c:[1.1,.72,.36],night:true,lamp:true}); }
@@ -5383,48 +5383,48 @@ function addWilds2(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||
     { const [sx,sz]=L(3,4.6), y1=hgt(sx,sz); gAdd(d,RC,sx,y1,sz,0,.09,1.9,.09,wood); box(sx,y1+1.45,sz,1.3,.09,.09,wood,ry); box(sx,y1+1.35,sz,.5,.7,.3,[.55,.3,.2],ry); gAdd(d,RS,sx,y1+1.95,sz,0,.36,.36,.36,straw); gAdd(d,RCN,sx,y1+2.05,sz,0,.55,.45,.55,[.3,.24,.14]); }
     poi('farm',x,z,7); },['meadow','lake','forest'],4,16);
   // --- hunter camps: tents, a crackling campfire, a drying rack with hides, log seats
-  place(6,(x,z,zn,R)=>{ const ry=R()*6.28, L=rot(x,z,ry); fire(x,z,true);
+  DECOL="hunter camps"; place(6,(x,z,zn,R)=>{ const ry=R()*6.28, L=rot(x,z,ry); fire(x,z,true);
     for(const [a,b,c] of [[-2.2,-.8,[.62,.55,.42]],[1.8,-1.6,[.5,.42,.3]]]){ const [tx,tz]=L(a,b), y1=hgt(tx,tz); gAdd(d,RP,tx,y1-.05,tz,ry+a,2.2,1.6,2.8,c); box(tx,y1+.75,tz,.08,1.5,.08,dark); }
     for(let k=0;k<3;k++){ const a=ry+k*2.1+.6, lx=x+Math.cos(a)*1.6, lz=z+Math.sin(a)*1.6; gAdd(d,RC,lx,hgt(lx,lz)+.22,lz,a,.4,1.3,.4,[.36,.24,.14],0,Math.PI/2); }
     { const [rx,rz]=L(0,2.6), y1=hgt(rx,rz); for(const s of [-1,1]){ const [px,pz]=rot(rx,rz,ry)(s*1,0); gAdd(d,RC,px,y1,pz,0,.1,1.7,.1,wood); } box(rx,y1+1.65,rz,2.2,.08,.08,wood,ry); box(rx,y1+1.2,rz,.7,.8,.04,[.62,.44,.3],ry+.05); box(rx+.4,y1+1.15,rz,.6,.7,.04,[.5,.36,.24],ry-.1); }
     poi('hunt',x,z,6); },['forest','swamp','frost','meadow'],2,14);
   // --- shrines: a stone dais with four pillars around a glowing orb
-  place(6,(x,z,zn,R)=>{ const y0=hgt(x,z), oc=zn==='ash'?[1,.5,.15]:zn==='frost'?[.6,.9,1.3]:zn==='swamp'?[.5,1,.6]:[1,.85,.45];
+  DECOL="shrines"; place(6,(x,z,zn,R)=>{ const y0=hgt(x,z), oc=zn==='ash'?[1,.5,.15]:zn==='frost'?[.6,.9,1.3]:zn==='swamp'?[.5,1,.6]:[1,.85,.45];
     box(x,y0+.15,z,3,.3,3,stoneC.map(v=>v*.85)); box(x,y0+.42,z,2.2,.25,2.2,stoneC); for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ gAdd(d,RC,x+a*.95,y0+.5,z+b*.95,0,.32,1.9,.32,stoneC); box(x+a*.95,y0+2.45,z+b*.95,.45,.12,.45,stoneC.map(v=>v*.9)); }
     gAdd(d,RC,x,y0+.5,z,0,.5,.7,.5,stoneC.map(v=>v*.8)); gAdd(d,RS,x,y0+1.55,z,0,.5,.5,.5,oc,1.8); STAT_LIGHTS.push({x,y:y0+1.6,z,r:9,c:oc.map(v=>v*1.2)}); poi('shrine',x,z,5); },['meadow','forest','ruins','frost','ash','lake'],3,24);
   // --- graveyards: crooked headstones inside an iron fence, with a pale lantern
-  place(3,(x,z,zn,R)=>{ const ry=R()*.6;
+  DECOL="graveyards"; place(3,(x,z,zn,R)=>{ const ry=R()*.6;
     for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++){ if(R()<.2) continue; const [gx,gz]=rot(x,z,ry)(i*1.1,j*1.3), y1=hgt(gx,gz), tilt=(R()-.5)*.25; gAdd(d,RB,gx,y1+.35,gz,ry+(R()-.5)*.2,.55,.7,.13,[.5,.5,.5].map(v=>v*(.8+R()*.3)),0,tilt); gAdd(d,RS,gx,y1+.7,gz,ry,.55,.25,.13,[.5,.5,.5],0); box(gx,y1+.04,gz+.5,.5,.08,.8,[.25,.22,.16],ry); }
     for(let k=0;k<26;k++){ const t=k/26*6.283, px=x+Math.cos(t)*4.2, pz=z+Math.sin(t)*3.2; gAdd(d,RC,px,hgt(px,pz),pz,0,.07,1.1,.07,[.15,.15,.17]); }
     { const y0=hgt(x+3,z); gAdd(d,RC,x+3,y0,z,0,.1,2.2,.1,[.15,.15,.17]); box(x+3,y0+2.1,z,.3,.38,.3,[.6,1,.7],0,1.6); STAT_LIGHTS.push({x:x+3,y:y0+2.1,z,r:7,c:[.5,1.1,.7],night:true}); }
     poi('grave',x,z,6); },['swamp','ruins'],2,16);
   // --- wells
-  place(5,(x,z,zn,R)=>{ const y0=hgt(x,z); gAdd(d,RC,x,y0,z,0,1.6,.85,1.6,stoneC); gAdd(d,RC,x,y0+.8,z,0,1.3,.03,1.3,[.08,.14,.18],0); for(const s of [-1,1]) gAdd(d,RC,x+s*.75,y0+.8,z,0,.12,1.5,.12,wood);
+  DECOL="wells"; place(5,(x,z,zn,R)=>{ const y0=hgt(x,z); gAdd(d,RC,x,y0,z,0,1.6,.85,1.6,stoneC); gAdd(d,RC,x,y0+.8,z,0,1.3,.03,1.3,[.08,.14,.18],0); for(const s of [-1,1]) gAdd(d,RC,x+s*.75,y0+.8,z,0,.12,1.5,.12,wood);
     gAdd(d,RP,x,y0+2.2,z,Math.PI/2,1.5,.7,2,roofC); box(x,y0+1.9,z,1.6,.08,.08,dark); gAdd(d,RC,x,y0+1.25,z,0,.32,.35,.32,[.4,.27,.14]); poi('well',x,z,3); },['meadow','forest','lake'],2,18);
   // --- ruined watchtowers on high ground
-  place(4,(x,z,zn,R)=>{ const y0=hgt(x,z), h=4.5+R()*2.5; gAdd(d,RC,x,y0,z,0,3.2,h,3.2,stoneC.map(v=>v*.9)); for(let k=0;k<10;k++){ if(R()<.35) continue; const a=k/10*6.283; box(x+Math.cos(a)*1.45,y0+h+.3,z+Math.sin(a)*1.45,.6,.6,.45,stoneC,-a); }
+  DECOL="ruined watchtowers on high ground"; place(4,(x,z,zn,R)=>{ const y0=hgt(x,z), h=4.5+R()*2.5; gAdd(d,RC,x,y0,z,0,3.2,h,3.2,stoneC.map(v=>v*.9)); for(let k=0;k<10;k++){ if(R()<.35) continue; const a=k/10*6.283; box(x+Math.cos(a)*1.45,y0+h+.3,z+Math.sin(a)*1.45,.6,.6,.45,stoneC,-a); }
     box(x+1.62,y0+.8,z,.1,1.6,.9,[.15,.1,.06]); for(let k=0;k<6;k++){ const a=R()*6.28, r=2+R()*2; gAdd(d,RBL,x+Math.cos(a)*r,hgt(x+Math.cos(a)*r,z+Math.sin(a)*r)+.15,z+Math.sin(a)*r,R()*6,.6,.4,.5,stoneC); }
     if(R()<.6){ box(x,y0+h+.15,z,.5,.3,.5,[1,.55,.15],0,2.4); STAT_LIGHTS.push({x,y:y0+h+.7,z,r:12,c:[1.4,.6,.2],fire:true}); } poi('tower',x,z,5); },['meadow','forest','ruins','frost'],3,30);
   // --- glowing mushroom rings
-  place(14,(x,z,zn,R)=>{ const col=R()<.5?[.3,.95,.85]:[.75,.45,1]; const n=8+Math.floor(R()*5); for(let i=0;i<n;i++){ const a=i/n*6.283+R()*.2, r=1.4+R()*.3, px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r, y1=hgt(px,pz), s=.6+R()*.8;
+  DECOL="glowing mushroom rings"; place(14,(x,z,zn,R)=>{ const col=R()<.5?[.3,.95,.85]:[.75,.45,1]; const n=8+Math.floor(R()*5); for(let i=0;i<n;i++){ const a=i/n*6.283+R()*.2, r=1.4+R()*.3, px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r, y1=hgt(px,pz), s=.6+R()*.8;
       gAdd(d,RC,px,y1,pz,0,.1*s,.35*s,.1*s,[.85,.82,.72]); gAdd(d,RS,px,y1+.35*s,pz,0,.38*s,.16*s,.38*s,col,1.1); } STAT_LIGHTS.push({x,y:hgt(x,z)+.5,z,r:6,c:col.map(v=>v*.9),night:true}); },['forest','swamp'],2,10);
   // --- dead trees and fallen logs
-  place(40,(x,z,zn,R)=>{ const y0=hgt(x,z), h=2.6+R()*2.6, c=zn==='ash'?[.12,.1,.09]:zn==='frost'?[.42,.4,.4]:[.24,.21,.17]; gAdd(d,RFR,x,y0-.1,z,R()*6,.45,h,.45,c);
+  DECOL="dead trees and fallen logs"; place(40,(x,z,zn,R)=>{ const y0=hgt(x,z), h=2.6+R()*2.6, c=zn==='ash'?[.12,.1,.09]:zn==='frost'?[.42,.4,.4]:[.24,.21,.17]; gAdd(d,RFR,x,y0-.1,z,R()*6,.45,h,.45,c);
     for(let k=0;k<3;k++){ const a=R()*6.28, by=y0+h*(.5+R()*.4); gAdd(d,RB,x+Math.cos(a)*.55,by,z+Math.sin(a)*.55,-a,1.3,.1,.1,c,0,.5+R()*.4); } },['swamp','ash','frost','ruins'],1,4);
-  place(36,(x,z,zn,R)=>{ const y0=hgt(x,z), a=R()*6.28, L2=2+R()*2; gAdd(d,RC,x,y0+.26,z,a,.5,L2,.5,[.36,.25,.15],0,Math.PI/2); gAdd(d,RC,x+Math.cos(a)*L2*.5,y0+.26,z-Math.sin(a)*L2*.5,a,.48,.04,.48,[.62,.5,.32],0,Math.PI/2);
+  DECOL="fallen logs"; place(36,(x,z,zn,R)=>{ const y0=hgt(x,z), a=R()*6.28, L2=2+R()*2; gAdd(d,RC,x,y0+.26,z,a,.5,L2,.5,[.36,.25,.15],0,Math.PI/2); gAdd(d,RC,x+Math.cos(a)*L2*.5,y0+.26,z-Math.sin(a)*L2*.5,a,.48,.04,.48,[.62,.5,.32],0,Math.PI/2);
     if(R()<.5) gAdd(d,RBL,x,y0+.55,z,R()*6,.5,.3,.5,[.3,.5,.2]); },['forest','meadow','swamp'],1,4);
   // --- ice crystal fields in the frost
-  place(16,(x,z,zn,R)=>{ const n=4+Math.floor(R()*4); for(let i=0;i<n;i++){ const px=x+(R()-.5)*2.4, pz=z+(R()-.5)*2.4, y1=hgt(px,pz), h=1+R()*2.6; gAdd(d,RB,px,y1+h*.4,pz,R()*6,.45,h,.45,[.6,.88,1],.55,(R()-.5)*.5,(R()-.5)*.5); }
+  DECOL="ice crystal fields in the frost"; place(16,(x,z,zn,R)=>{ const n=4+Math.floor(R()*4); for(let i=0;i<n;i++){ const px=x+(R()-.5)*2.4, pz=z+(R()-.5)*2.4, y1=hgt(px,pz), h=1+R()*2.6; gAdd(d,RB,px,y1+h*.4,pz,R()*6,.45,h,.45,[.6,.88,1],.55,(R()-.5)*.5,(R()-.5)*.5); }
     if(R()<.5) STAT_LIGHTS.push({x,y:hgt(x,z)+1.4,z,r:7,c:[.5,.85,1.3]}); if(R()<.3) poi('ice',x,z,5); },['frost'],2,10);
   // --- obsidian spires and glowing vents in the caldera
-  place(18,(x,z,zn,R)=>{ const n=2+Math.floor(R()*3); for(let i=0;i<n;i++){ const px=x+(R()-.5)*2.6, pz=z+(R()-.5)*2.6, y1=hgt(px,pz), h=2+R()*4; gAdd(d,RCN,px,y1-.1,pz,R()*6,.9+R()*.6,h,.9+R()*.6,[.1,.08,.1]); box(px,y1+h*.35,pz,.08,h*.5,.6,[1,.4,.08],R()*6,1.6); }
+  DECOL="obsidian spires and glowing vents in the caldera"; place(18,(x,z,zn,R)=>{ const n=2+Math.floor(R()*3); for(let i=0;i<n;i++){ const px=x+(R()-.5)*2.6, pz=z+(R()-.5)*2.6, y1=hgt(px,pz), h=2+R()*4; gAdd(d,RCN,px,y1-.1,pz,R()*6,.9+R()*.6,h,.9+R()*.6,[.1,.08,.1]); box(px,y1+h*.35,pz,.08,h*.5,.6,[1,.4,.08],R()*6,1.6); }
     if(R()<.6){ const y1=hgt(x,z); gAdd(d,RC,x,y1-.05,z,0,1.2,.12,1.2,[1,.45,.1],2.2); STAT_LIGHTS.push({x,y:y1+.6,z,r:8,c:[1.5,.55,.15],fire:true}); } if(R()<.25) poi('ash',x,z,5); },['ash'],2,10);
   // --- broken colonnades and arches in the ruins
-  place(14,(x,z,zn,R)=>{ const ry=R()*3.14, L=rot(x,z,ry); for(let k=-2;k<=2;k++){ const [px,pz]=L(k*1.4,0), y1=hgt(px,pz), h=R()<.4?.6+R():2.4+R()*1.8; gAdd(d,RC,px,y1,pz,0,.62,h,.62,[.7,.66,.58]); if(h>2.2&&R()<.5) box(px,y1+h+.1,pz,.8,.2,.8,[.66,.62,.55]); }
+  DECOL="broken colonnades and arches in the ruins"; place(14,(x,z,zn,R)=>{ const ry=R()*3.14, L=rot(x,z,ry); for(let k=-2;k<=2;k++){ const [px,pz]=L(k*1.4,0), y1=hgt(px,pz), h=R()<.4?.6+R():2.4+R()*1.8; gAdd(d,RC,px,y1,pz,0,.62,h,.62,[.7,.66,.58]); if(h>2.2&&R()<.5) box(px,y1+h+.1,pz,.8,.2,.8,[.66,.62,.55]); }
     if(R()<.5){ const [ax,az]=L(0,0), y1=hgt(ax,az); box(ax,y1+4.6,az,4.4,.4,.7,[.66,.62,.55],ry); } for(let k=0;k<3;k++){ const [px,pz]=L((R()-.5)*6,1.2+R()); gAdd(d,RC,px,hgt(px,pz)+.3,pz,ry+R(),.6,1.6,.6,[.66,.62,.55],0,Math.PI/2); }
     if(R()<.25) poi('ruin',x,z,5); },['ruins'],3,12);
   // --- wildflower meadows and berry bushes
-  place(60,(x,z,zn,R)=>{ const cols=[[.95,.85,.3],[.9,.4,.55],[.6,.55,.95],[1,1,1]]; const c=cols[Math.floor(R()*cols.length)]; for(let i=0;i<9;i++){ const px=x+(R()-.5)*2.6, pz=z+(R()-.5)*2.6; gAdd(d,RS,px,hgt(px,pz)+.12,pz,0,.16,.12,.16,c,.25); }
+  DECOL="wildflower meadows and berry bushes"; place(60,(x,z,zn,R)=>{ const cols=[[.95,.85,.3],[.9,.4,.55],[.6,.55,.95],[1,1,1]]; const c=cols[Math.floor(R()*cols.length)]; for(let i=0;i<9;i++){ const px=x+(R()-.5)*2.6, pz=z+(R()-.5)*2.6; gAdd(d,RS,px,hgt(px,pz)+.12,pz,0,.16,.12,.16,c,.25); }
     if(R()<.5){ const y1=hgt(x+1,z); gAdd(d,RBL,x+1,y1+.35,z,R()*6,.9,.6,.8,[.22,.42,.16]); for(let k=0;k<6;k++) gAdd(d,RS,x+1+(R()-.5)*.8,y1+.4+R()*.3,z+(R()-.5)*.6,0,.1,.1,.1,[.8,.1,.15],.4); } },['meadow','lake','forest'],1,3);
 }
 function addArena(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0,sx,sy,sz,col,e);
@@ -7203,8 +7203,11 @@ function advLvl(D){ if(!D.grow) return D.l; return Math.min(MAXLVL,D.l+Math.max(
   for(const A of ADV.list){ const o=A.o; if(!o) continue; const L=advLvl(A.D);
     if(o.l!==L){ const up=o.l&&L>o.l; o.l=L; o.wr=Math.min(3,Math.floor(L/6)); o.ar=Math.min(3,Math.floor(L/7));
       if(up&&dist(o.x,o.y,me.x,me.y)<900){ try{ const [X,Y,Z]=ph3(o.x,o.y,1); burst3(X,Y,Z,'#ffd36a',40,3,{glow:true,up:1.5}); sfx('level'); }catch(e){} o.emote={k:'cheer',t0:t}; chatLine(`✨ ${o.n} reached level ${L}!`,'c-xp'); } }
-    /* the young ones practise their swings at every stop */
-    if(A.D.spar&&!o.moving&&(!o.emote||o.emote.k!=='wave')&&t-(o.swingT||0)>1.1+Math.random()*.6){ o.swingT=t; o.emote=null; } } }; }
+    /* the young ones walk over to a training dummy at their stop and practise on it (never on thin air) */
+    if(A.D.spar){ const S=advState(A); if(S.P.k==='dwell'){ const P=S.P; A.dum=A.dum||{}; let D=A.dum[S.i]; if(D===undefined){ let best=null,bd=700; for(const m of mobs){ if(!m.t.dummy||m.dead) continue; const d=dist(m.sx,m.sy,P.x,P.y); if(d<bd){ bd=d; best=m; } } D=A.dum[S.i]=best; }
+        if(D&&S.u<P.dur-4){ const ang=(advHash(A.D.n)%628)/100, sx=D.sx+Math.cos(ang)*38, sy=D.sy+Math.sin(ang)*38, k=clamp(S.u/2.5,0,1), back=clamp((P.dur-4-S.u)/2.5,0,1), w=Math.min(k,back);
+          o.x=o.rx=P.x+(sx-P.x)*w; o.y=o.ry=P.y+(sy-P.y)*w; o.moving=w>0&&w<1; o.f=w<1?Math.atan2(sy-P.y,sx-P.x)*(k<1?1:-1):Math.atan2(D.sy-sy,D.sx-sx); if(k<1&&back>=1) o.f=Math.atan2(sy-P.y,sx-P.x); else if(back<1) o.f=Math.atan2(P.y-sy,P.x-sx);
+          if(w>=1&&t-(o.swingT||0)>1.1+Math.random()*.6){ o.swingT=t; o.emote=null; D.hit=t; } } } } } }; }
 
 /* ---------- v1.11 mounts steer like animals, not like hovering plates ---------- */
 setTimeout(()=>{ try{ MOVE_TUNE.stopMount=6.5; }catch(e){} },0);
@@ -7225,6 +7228,52 @@ function horseGait(st){ const t=now(); if(st._hgT===t) return; st._hgT=t; const 
 /* ---------- a weighty thump under every landed melee hit ---------- */
 { const _snd=snd; snd=function(k,x,y,mul){ if(k!=='weight') return _snd.apply(this,arguments); try{ if(!AUD.on||!AUD.ctx) return; const [v,pan]=x==null?[1,0]:sfxSpatial(x,y); const vol=v*(mul||1); if(vol<.02) return; const t=AUD.ctx.currentTime+.005, D=sOut(vol,pan);
     sOsc(t,'sine',96+Math.random()*14,42,.16,.55,D,.004); sNz(t,.09,'lowpass',420,110,.8,.42,D,.002); }catch(e){} }; }
+
+/* =====================================================================
+   v1.12: every piece of scenery the game places by itself can be seen, moved, turned and removed in the World Editor.
+   - The scattered sights in the wilds (standing stones, abandoned carts, cold campfires, boulders, farmsteads, hunter
+     camps, shrines, graveyards, wells, watchtowers, mushroom rings, dead trees and logs, ice crystals, obsidian spires,
+     ruined colonnades, wildflowers) are built inside decoRun(): it gives each one a permanent id and, when the World
+     Editor has moved, turned or removed it, transforms (or drops) everything the builder adds for it: geometry, lights,
+     chimney smoke and its landmark name.
+   - The 3D props by the houses and the harbour (barrels, crates, benches, the wagon outside Brinehaven…) get ids too.
+   Everything uses the World Editor kind "deco". These run while the world is being built, so they use var and
+   function declarations, which exist before this part of the script has run.
+   ===================================================================== */
+var DECOREG, DECOXF, DECOL, DECOSEQ;
+function decoLabel(raw){ /* the table lives inside the function: this runs while the world is built, before the rest of this file */
+  const DECOLAB={'standing stones':['Standing stones','🗿'],'abandoned carts':['Abandoned cart','🛒'],'cold campfires and bedrolls':['Cold campfire','🔥'],'boulder fields':['Boulders','🪨'],
+  'farmsteads':['Farmstead','🏡'],'hunter camps':['Hunter camp','⛺'],'shrines':['Shrine','⛩️'],'graveyards':['Graveyard','🪦'],'wells':['Well','🪣'],'ruined watchtowers':['Ruined watchtower','🗼'],
+  'glowing mushroom rings':['Mushroom ring','🍄'],'dead trees and fallen logs':['Dead tree','🌲'],'fallen logs':['Fallen log','🪵'],'ice crystal fields':['Ice crystals','💎'],
+  'obsidian spires':['Obsidian spire','🌋'],'broken colonnades and arches':['Ruined colonnade','🏛️'],'wildflower meadows and berry bushes':['Wildflowers','🌼']};
+  const k=String(raw||'').toLowerCase(); for(const key in DECOLAB) if(k.startsWith(key)) return DECOLAB[key]; return [raw||'Scenery','🪵']; }
+function decoReg(id,x,z,label,g,rad,extra){ DECOREG=DECOREG||[]; const e={id,x:+x.toFixed(2),z:+z.toFixed(2),label,g,rad:+(rad||1.5).toFixed(1),...(extra||{})}; DECOREG.push(e); return e; }
+/* one scattered sight: build it as usual, but through the editor's move / turn / remove */
+function decoRun(x,z,build){ DECOSEQ=(DECOSEQ||0)+1; const id='sc'+DECOSEQ, [label,g]=decoLabel(DECOL); let ov; try{ ov=baseOv('deco',id); }catch(e){}
+  const B={x0:x,x1:x,z0:z,z1:z}; DECOXF={ox:x,oz:z,nx:x,nz:z,rot:0,del:ov===0,B,move:Array.isArray(ov)};
+  if(Array.isArray(ov)){ DECOXF.nx=+ov[0]; DECOXF.nz=+ov[1]; DECOXF.rot=+(ov[2]||0); }
+  const sl=STAT_LIGHTS.push, ch=CHIMNEYS.push, po=POIS.push, X=DECOXF;
+  const mv=o=>{ const q=decoPt(X,o.x,o.z!=null?o.z:o.y); return q; };
+  STAT_LIGHTS.push=function(L){ if(X.del) return this.length; if(X.move){ const q=mv(L); L.y+=hgt(q[0],q[1])-hgt(L.x,L.z); L.x=q[0]; L.z=q[1]; } return sl.call(this,L); };
+  CHIMNEYS.push=function(C){ if(X.del) return this.length; if(X.move&&C&&typeof C.x==='number'){ const q=decoPt(X,C.x,C.z); if(typeof C.y==='number') C.y+=hgt(q[0],q[1])-hgt(C.x,C.z); C.x=q[0]; C.z=q[1]; } return ch.call(this,C); };
+  POIS.push=function(P){ if(X.del) return this.length; if(X.move&&P){ const q=decoPt(X,P.x,P.y); P.x=Math.round(q[0]); P.y=Math.round(q[1]); } return po.call(this,P); };
+  try{ build(); } finally{ STAT_LIGHTS.push=sl; CHIMNEYS.push=ch; POIS.push=po; DECOXF=null; }
+  const rad=Math.max(1.2,Math.min(9,Math.max(B.x1-B.x0,B.z1-B.z0)/2+.6)); decoReg(id,x,z,label,g,rad,{cx:(B.x0+B.x1)/2-x,cz:(B.z0+B.z1)/2-z,raw:DECOL}); }
+function decoPt(X,x,z){ const dx=x-X.ox, dz=z-X.oz, c=Math.cos(X.rot), s=Math.sin(X.rot); return [X.nx+dx*c+dz*s, X.nz-dx*s+dz*c]; }
+/* called from gAdd for every piece of geometry while a sight is being built */
+function decoXf(x,y,z,ry){ const X=DECOXF; if(X.B){ if(x<X.B.x0) X.B.x0=x; if(x>X.B.x1) X.B.x1=x; if(z<X.B.z0) X.B.z0=z; if(z>X.B.z1) X.B.z1=z; }
+  if(X.del) return null; if(!X.move) return [x,y,z,ry]; const q=decoPt(X,x,z); return [q[0], y+hgt(q[0],q[1])-hgt(x,z), q[1], ry+X.rot]; }
+
+/* ---------- the 3D props by the houses and the harbour ---------- */
+const NPLAB={prop_wagon:['Broken wagon','🛒'],barrel:['Barrel','🛢️'],barrel_apples:['Apple barrel','🍎'],crate_wooden:['Crate','📦'],crate_metal:['Iron-bound crate','📦'],farmcrate_apple:['Apple crate','🍎'],farmcrate_carrot:['Carrot crate','🥕'],
+  bench:['Bench','🪑'],bucket_wooden_1:['Bucket','🪣'],bag:['Sack','💰'],pot_1:['Pot','🏺'],prop_crate:['Crate','📦'],chest_wood:['Chest','🧰'],barrel_holder:['Barrel rack','🛢️'],stool:['Stool','🪑'],table_large:['Table','🪑']};
+{ const _np=natProps; let reg=false; natProps=function(){ const out=_np(); const keep=[];
+  out.forEach((e,i)=>{ const id='np'+i, m=e[1]&&e[1][0], L=NPLAB[m]||[m||'Prop','📦']; if(!reg) decoReg(id,e[2],e[4],L[0],L[1],m==='prop_wagon'?2.2:m==='table_large'||m==='bench'?1.2:.7,{yaw:+(e[5]||0).toFixed(3),np:1});
+    let ov; try{ ov=baseOv('deco',id); }catch(_){} if(ov===0) return; if(Array.isArray(ov)){ e=e.slice(); e[2]=+ov[0]; e[4]=+ov[1]; e[3]=hgt(e[2],e[4]); if(ov[2]!=null) e[5]=(e[5]||0)+(+ov[2]); }
+    keep.push(e); });
+  reg=true; return keep; }; }
+/* make sure the editor's list holds the house props even when this computer never draws them (low graphics) */
+setTimeout(()=>{ try{ if(!(DECOREG||[]).some(e=>e.np)) natProps(); }catch(e){} },0);
 
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;

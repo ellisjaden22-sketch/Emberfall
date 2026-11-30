@@ -1,9 +1,9 @@
 {
- "version": "v1.11",
- "title": "Group frames, horses that walk, hits that land",
+ "version": "v1.12",
+ "title": "Every prop in the World Editor",
  "date": "30 Nov 2026",
- "text": "Better feedback on every hit, horses that move like horses, and a clearer view of your group.\n\n✨ Group frames show every member's mana, rage or energy under their health, for players and companions alike. Hover a frame for exact numbers\n✨ Companions appear in the damage meter (marked AI) with their damage and healing, so you can compare yourself with them. The meter opens when you hire one\n✨ Companions now use their class's resource: rage builds as they fight and is spent on Execute and Shield Wall, energy refills quickly and pays for Eviscerate and Volley, mana pays for heals and spells\n✨ Six more wandering adventurers, from fresh level 2s practising their swings outside Hearthmere to seasoned travellers. They all level up as the days go by, and cheer when they do\n• Mounts now always move the way they face: no more sliding sideways when turning or strafing, a slower pace into sharp turns, and a slow walk when backing up\n• Horses walk with a proper four-beat gait at low speed and blend into the gallop as they speed up; the rider bobs in time with the stride, and a horse turning on the spot steps round instead of spinning\n• Every melee hit now lands with weight: a short hit-pause, a small camera kick, a low impact thump and a stronger flinch. Critical hits hit harder still\n• The separate companion panel is gone: companions sit in the group frames with everyone else",
+ "text": "The scenery the game places by itself can now be seen, moved, turned and removed in the World Editor.\n\n✨ World Editor: 272 more objects are listed and editable: the scattered sights in the wilds (standing stones, abandoned carts, cold campfires, boulders, hunter camps, graveyards, wells, mushroom rings, dead trees, fallen logs, obsidian spires, wildflowers) and the barrels, crates, benches and tables by the houses, including the broken wagon outside Brinehaven\n✨ Drag them, turn them or delete them like any other object. Moving a sight moves everything that belongs to it: its lights, chimney smoke and its name on the map\n• Young adventurers no longer swing at thin air. They only practise when they stop next to a training dummy, and otherwise rest, wave or dance",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-11-30T09:13:22Z"
+ "time": "2026-11-30T10:44:49Z"
 }

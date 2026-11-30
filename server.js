@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
-const SERVER_VERSION='v1.11';
+const SERVER_VERSION='v1.12';
 // The newest desktop app (launcher) build. Raise it when a new app is released and the app tells players to download it.
 const LAUNCHER_VERSION = 2;
 const STARTED = Date.now();
@@ -163,7 +163,7 @@ const pubTries = new Map();
 function readBody(req, max, cb) { let b = [], n = 0, done = false; req.on('data', x => { if (done) return; n += x.length; if (n > max) { done = true; cb(null); req.destroy(); } else b.push(x); }); req.on('end', () => { if (!done) { done = true; cb(Buffer.concat(b).toString('utf8')); } }); req.on('error', () => { if (!done) { done = true; cb(null); } }); }
 // moves and removals of the world's own objects: { kind: { id: 0 | [x, y, r?, s?] } }
 function cleanBase(b) { const out = {}; if (!b || typeof b !== 'object') return out;
-  for (const k of ['npc', 'mob', 'poi', 'lamp', 'dlamp', 'stall', 'crate', 'fire', 'south']) { const o = b[k]; if (!o || typeof o !== 'object') continue; const m = {}; let n = 0;
+  for (const k of ['npc', 'mob', 'poi', 'lamp', 'dlamp', 'stall', 'crate', 'fire', 'south', 'deco']) { const o = b[k]; if (!o || typeof o !== 'object') continue; const m = {}; let n = 0;
     for (const id of Object.keys(o)) { if (n++ > 4000 || !/^[\w-]{1,40}$/.test(id)) continue; const v = o[id];
       if (v === 0) m[id] = 0; else if (Array.isArray(v) && v.length >= 2) m[id] = v.slice(0, 4).map(x => Math.round((+x || 0) * 100) / 100); }
     if (Object.keys(m).length) out[k] = m; }
