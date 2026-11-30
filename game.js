@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 109;
+const VERSION = 110;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -85,20 +85,26 @@ const VAULT={OX:8,OY:OWH+3,range:60,gate:{x:(99.5+(VGO[0]|0))*TS,y:(48.75+(VGO[1
 /* ---------- v57: Cinderhold raid, columns RX0..MW of the underground rows ---------- */
 const RX0=158;
 /* ---------- v1.08: the Ashen Rift (Ember Runs), a long burning fissure in the free rows below Cinderhold ---------- */
-const RIFT={x0:162,x1:333,y0:OWH+71,y1:OWH+95,runT:720,chan:5,minLv:10,cap:30,rot:150,
-  halls:[{x:167,rx:6,ry:5},{x:192,rx:7,ry:5},{x:216,rx:7,ry:6},{x:240,rx:8,ry:6},{x:264,rx:7,ry:5},{x:288,rx:7,ry:6},{x:310,rx:7,ry:5},{x:327,rx:6,ry:7}],
-  lava:[222,278], depthName:['the Shallows','the Deep','the Core'], land:null, gate:null, portals:[], caches:[], box:null};
-RIFT.cy=x=>{ const c=OWH+83+5.5*Math.sin(x*.057)+2.5*Math.sin(x*.131+1.3); return Math.max(RIFT.y0+5,Math.min(RIFT.y1-5,c)); };
-RIFT.hw=x=>3.2+1.3*Math.sin(x*.091+2)+.6*Math.sin(x*.27);
+const RIFT={x0:233,x1:333,y0:OWH+71,y1:OWH+95,runT:720,chan:5,minLv:10,cap:30,rot:150,
+  halls:[{x:238,rx:4,ry:5},{x:251,rx:5,ry:5},{x:264,rx:5,ry:6},{x:277,rx:5,ry:6},{x:290,rx:5,ry:5},{x:303,rx:5,ry:6},{x:316,rx:5,ry:5},{x:328,rx:5,ry:7}],
+  lava:[270,296], depthName:['the Shallows','the Deep','the Core'], land:null, gate:null, portals:[], caches:[], box:null};
+RIFT.cy=x=>{ const c=OWH+83+4.5*Math.sin(x*.06)+2*Math.sin(x*.13+1.3); return Math.max(RIFT.y0+5,Math.min(RIFT.y1-5,c)); };
+RIFT.hw=x=>3.6+1*Math.sin(x*.091+2)+.4*Math.sin(x*.27);
 RIFT.hy=h=>Math.round(RIFT.cy(h.x));
 const riftDepthX=tx=>tx<RIFT.lava[0]?0:tx<RIFT.lava[1]?1:2;
-const inRift=(px,py)=>py>=(OWH+68)*TS&&px>=RX0*TS&&px<336*TS;
+/* the rift sits east of Cinderhold's deep western chamber (which reaches row 90 and column 228) */
+const inRift=(px,py)=>py>=(OWH+68)*TS&&px>=231*TS&&px<336*TS;
 function carveRift(){ const H=(x,y)=>{ let h=(x*374761393+y*668265263)^0x5bd1e995; h=Math.imul(h^h>>>13,1274126177); return ((h^h>>>16)>>>0)/4294967296; };
-  const floor=(x,y)=>{ if(y<RIFT.y0||y>RIFT.y1||x<RIFT.x0||x>RIFT.x1) return; const n=H(x,y); setT(x,y,n<.16?T.DFLOOR:n<.2?T.RUIN:T.ASH); };
+  /* never carve within two tiles of anything already there, so the rift can never open into Cinderhold */
+  const mine=new Set(), clear=(x,y)=>{ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){ const k=(x+dx)+','+(y+dy); if(!mine.has(k)&&tAt(x+dx,y+dy)!==T.VOID) return false; } return true; };
+  const floor=(x,y)=>{ if(y<RIFT.y0||y>RIFT.y1||x<RIFT.x0||x>RIFT.x1) return; const k=x+','+y; if(!mine.has(k)&&!clear(x,y)) return; mine.add(k); const n=H(x,y); setT(x,y,n<.16?T.DFLOOR:n<.2?T.RUIN:T.ASH); };
   for(let x=RIFT.x0;x<=RIFT.x1;x++){ const c=RIFT.cy(x), w=RIFT.hw(x); for(let y=Math.floor(c-w);y<=Math.ceil(c+w);y++) if(Math.abs(y-c)<=w) floor(x,y); }
   for(const h of RIFT.halls){ const cy=RIFT.hy(h); for(let y=cy-h.ry;y<=cy+h.ry;y++)for(let x=h.x-h.rx;x<=h.x+h.rx;x++){ const e=((x-h.x)/h.rx)**2+((y-cy)/h.ry)**2+(H(x,y)-.5)*.18; if(e<=1) floor(x,y); } }
-  /* rivers of lava between the depths, each with one narrow bridge */
-  for(const lx of RIFT.lava){ const c=Math.round(RIFT.cy(lx)); for(let x=lx-1;x<=lx+1;x++) for(let y=RIFT.y0;y<=RIFT.y1;y++){ const t=tAt(x,y); if(t===T.ASH||t===T.DFLOOR||t===T.RUIN) setT(x,y,Math.abs(y-c)<=1?T.BRIDGE:T.LAVA); } }
+  /* a guaranteed path, three tiles wide, from each hall to the next */
+  const spine=[]; for(let i=0;i<RIFT.halls.length-1;i++){ const a=RIFT.halls[i], b=RIFT.halls[i+1], ay=RIFT.hy(a), by=RIFT.hy(b), n=Math.max(1,b.x-a.x);
+    for(let k=0;k<=n;k++){ const x=a.x+k, y=Math.round(ay+(by-ay)*k/n); spine[x]=y; for(let dy=-1;dy<=1;dy++) floor(x,y+dy); } }
+  /* rivers of lava between the depths, each bridged where the path and the canyon cross */
+  for(const lx of RIFT.lava){ const c=Math.round(RIFT.cy(lx)); for(let x=lx-1;x<=lx+1;x++) for(let y=RIFT.y0;y<=RIFT.y1;y++){ const t=tAt(x,y); if(t===T.ASH||t===T.DFLOOR||t===T.RUIN) setT(x,y,Math.abs(y-c)<=1||(spine[x]!=null&&Math.abs(y-spine[x])<=1)?T.BRIDGE:T.LAVA); } }
   /* small lava pools and pillars in the halls (never in the middle, never on the landing) */
   RIFT.halls.forEach((h,i)=>{ if(!i) return; const cy=RIFT.hy(h);
     for(const [ox,oy] of [[-h.rx+2,-h.ry+2],[h.rx-2,h.ry-2]]){ const px=h.x+ox, py=cy+oy; for(let y=py-1;y<=py;y++)for(let x=px-1;x<=px;x++){ const t=tAt(x,y); if(t===T.ASH||t===T.DFLOOR||t===T.RUIN) setT(x,y,T.LAVA); } }
@@ -173,7 +179,7 @@ function carveCoast(){ const P=PORT, C=COAST;
 }
 
 const RAID={gate:{x:170.5*TS,y:23.2*TS},range:140,start:{x:(RX0+8.5)*TS,y:(OWH+13.5)*TS},exit:{x:170.5*TS,y:26.4*TS},doors:[],boss:{},emptySince:0,hint:false};
-const inRaid=(px,py)=>py>=OWH*TS&&py<(OWH+68)*TS&&px>=RX0*TS&&px<336*TS;   /* v89: Emberclash Fields lies east of column 336 */
+const inRaid=(px,py)=>py>=OWH*TS&&px>=RX0*TS&&px<336*TS&&!inRift(px,py);   /* v89: Emberclash Fields lies east of column 336 */
 function carveRaid(){ const O=(x,y,t)=>setT(RX0+x,OWH+y,t);
   const rect=(x0,y0,x1,y1,t)=>{ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) O(x,y,t??T.DFLOOR); };
   const circ=(cx,cy,r,t)=>{ for(let y=Math.floor(cy-r);y<=Math.ceil(cy+r);y++)for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) if(Math.hypot(x-cx,y-cy)<=r) O(x,y,t??T.DFLOOR); };
@@ -1089,7 +1095,7 @@ MOBT.push({...MOBT.find(m=>m.key==='boar'),lv:[2,3],n:4,south:true},{...MOBT.fin
   const used=[], spots=(halls,n,ring)=>{ const out=[]; for(let k=0;k<n;k++){ const h=H[halls[k%halls.length]], cy=RIFT.hy(h);
       for(let tr=0;tr<300;tr++){ const a=Rr()*6.283, r=(ring?ring[0]+Rr()*(ring[1]-ring[0]):.35+Rr()*.5), x=Math.round(h.x+Math.cos(a)*h.rx*r), y=Math.round(cy+Math.sin(a)*h.ry*r);
         if(!ok(x,y)||Math.hypot(x-h.x,y-cy)<2.5||used.some(([ux,uy])=>Math.hypot(ux-x,uy-y)<2.6)) continue; used.push([x,y]); out.push([x,y]); break; } } return out; };
-  const D={zone:'rift',resp:90};
+  const D={zone:'rift',resp:90,leash:1400};   /* v1.10: rift monsters chase further, and the two bosses (leash 1e9) never reset while anyone is still fighting them */
   const L=[
     {...D,rift:1,key:'riftlooter',look:'cultist',name:'Ashbound Looter',lv:[10,12],hp:300,hpL:22,dmg:16,dmgL:1.8,spd:74,rng:220,as:2.4,aggro:190,r:13,col:'#8a3a1a',ranged:true,proj:2,light:'#ff7a1a',spots:spots([1,2],5)},
     {...D,rift:1,key:'rifthound',look:'wolf',name:'Cinder Hound',lv:[10,12],hp:330,hpL:22,dmg:17,dmgL:1.8,spd:104,rng:34,as:1.6,aggro:170,r:14,col:'#5a3424',spots:spots([1,2],5)},
@@ -1097,8 +1103,8 @@ MOBT.push({...MOBT.find(m=>m.key==='boar'),lv:[2,3],n:4,south:true},{...MOBT.fin
     {...D,rift:2,key:'riftshade',look:'wraith',name:'Rift Shade',lv:[14,16],hp:520,hpL:28,dmg:22,dmgL:2.1,spd:88,rng:40,as:1.9,aggro:170,r:14,col:'#ff7a4a',fly:true,light:'#ff9a5a',sp:{k:'drain',cd:8},spots:spots([3,4],5)},
     {...D,rift:3,key:'riftbrute',look:'crusher',name:'Riftforged Brute',lv:[18,20],hp:760,hpL:34,dmg:27,dmgL:2.2,spd:72,rng:44,as:2.1,aggro:160,r:19,col:'#3a1a10',light:'#ff7a2a',sp:{k:'leap',cd:12,r:80,delay:1.1,mul:1.2},spots:spots([5,6,7],6)},
     {...D,rift:3,key:'riftember',look:'cinderwisp',name:'Unstable Ember',lv:[18,20],hp:560,hpL:30,dmg:26,dmgL:2.2,spd:90,rng:210,as:2.2,aggro:190,r:13,col:'#ffb02a',fly:true,ranged:true,proj:2,light:'#ffc040',spots:spots([5,6],5)},
-    {...D,rift:2,key:'riftstalker',look:'fangmaw',name:'Gnash the Rift Stalker',lv:[16,16],hp:3600,hpL:0,dmg:34,dmgL:0,spd:100,rng:40,as:1.6,aggro:190,r:18,col:'#3a1a12',elite:true,resp:240,sp:{k:'leap',cd:8,r:70,delay:1.1,mul:1.5},spots:spots([4],1,[.2,.45])},
-    {...D,rift:3,key:'hoardwarden',look:'crusher',name:'The Hoardwarden',lv:[20,20],hp:9000,hpL:0,dmg:40,dmgL:0,spd:70,rng:52,as:2.2,aggro:210,r:24,col:'#2a1208',elite:true,resp:300,light:'#ffb040',sp:{k:'slam',cd:9,r:120,delay:1.5,mul:1.4},spots:spots([7],1,[.15,.4])}];
+    {...D,rift:2,key:'riftstalker',look:'fangmaw',name:'Gnash the Rift Stalker',lv:[16,16],hp:3600,hpL:0,dmg:34,dmgL:0,spd:100,rng:40,as:1.6,aggro:190,r:18,col:'#3a1a12',elite:true,resp:240,leash:1e9,sp:{k:'leap',cd:8,r:70,delay:1.1,mul:1.5},spots:spots([4],1,[.2,.45])},
+    {...D,rift:3,key:'hoardwarden',look:'crusher',name:'The Hoardwarden',lv:[20,20],hp:9000,hpL:0,dmg:40,dmgL:0,spd:70,rng:52,as:2.2,aggro:210,r:24,col:'#2a1208',elite:true,resp:300,leash:1e9,light:'#ffb040',sp:{k:'slam',cd:9,r:120,delay:1.5,mul:1.4},spots:spots([7],1,[.15,.4])}];
   let id=mobs.reduce((a,m)=>Math.max(a,m.id),0)+1;
   for(const mt of L){ mt.n=mt.spots.length; MOBT.push(mt); const ti=MOBT.length-1;
     for(const [tx,ty] of mt.spots){ const x=tx*TS+16, y=ty*TS+16, lv=mt.lv[0]+Math.floor(Rr()*(mt.lv[1]-mt.lv[0]+1)), mhp=Math.round((mt.hp+mt.hpL*(lv-1))*1.3);
@@ -1203,7 +1209,7 @@ function peerList(){ if(!room) return []; try{return room.peers()}catch(e){retur
 function SOLO_WHY(){ if(location.protocol==='file:') return 'You are playing solo. To play online, enter the realm address your host gave you on the start screen (or run the server: see README).';
   if(typeof makeWsRoom==='function') return 'Could not reach the realm server, so you are playing solo. Check the realm address on the start screen (or that server.js is running), then try again.';
   return 'Multiplayer is not available in this view, so you are playing solo. Open the game from its own link in a web browser (signed in to Claude) to play with others.'; }
-function countOnline(){ let n=me?1:0; for(const o of others.values()) if(seenO(o)) n++; return n; }
+function countOnline(){ let n=me?1:0; for(const o of others.values()) if(seenO(o)&&!o.ai) n++; return n; }
 function updateRealm(){
   const el=document.getElementById('realmStatus');
   let n=0; for(const p of peerList()) if(!p.sameTab && p.presence && p.presence.v===VERSION) n++;
@@ -1384,7 +1390,7 @@ function applySnapshot(w){
    ===================================================================== */
 function alivePlayers(){
   const arr=[]; if(me&&!me.dead&&!gm.invis) arr.push({u:MY_U,x:me.x,y:me.y,l:me.c.lvl,sl:me.stealth?(me.stepHide>now()?2:1):0,c:me.c.cls});
-  for(const o of others.values()) if(!o.d&&!o.iv) arr.push({u:o.u,x:o.x,y:o.y,l:o.l,sl:o.sl,c:o.c});
+  for(const o of others.values()) if(!o.d&&!o.iv&&!o.adv) arr.push({u:o.u,x:o.x,y:o.y,l:o.l,sl:o.sl,c:o.c});
   return arr;
 }
 function hostApplyAct(u,cls,a){
@@ -4697,6 +4703,7 @@ function pickAt(mx,my,btn){ TOUCHPICK=TOUCHPICK_(); let best=null,bd=60;
   if(!best&&near2) best=near2;
   if(PICKDRY) return best;
   if(best&&best.kind==='achest'){ achestUse(); return; }
+  if(best&&best.kind==='p'){ const ao=othersByU.get(best.id); if(ao&&ao.adv){ me.target={kind:'p',id:ao.u}; advTalk(ao); return; } }
   if(best&&best.kind==='rift'){ if(dist(me.x,me.y,best.o.x,best.o.y)<95) riftUse(best); else err('Too far away'); return; }
   if(best&&best.kind==='obj'){ aliveUse(best.o); return; }
   if(best&&best.kind==='node'){ const n=best.n; if(dist(me.x,me.y,n.x,n.y)<95) startGather(n); else err('Too far away'); return; }
@@ -6269,6 +6276,9 @@ function riftTick(dt){ if(!me) return; riftSetup(); const t=now(), inR=inRift(me
     if(me.dead||!inR||moved||hurt||gone){ RRUN.chan=null; if(!me.dead&&inR) err(hurt?'Interrupted!':gone?'The portal closed! Find the next one.':'You moved away.'); }
     else if(t-C.t0>=C.dur) riftChanDone(C); }
   for(const [id,B] of RBAGS) if(Date.now()-B.t>300000) RBAGS.delete(id);
+  /* rift monsters forget anyone who has left the rift, so a boss resets only when its whole group has died or gone */
+  if(amHost&&(!riftTick.thrT||t-riftTick.thrT>1)){ riftTick.thrT=t; const P=new Map(alivePlayers().map(p=>[p.u,p]));
+    for(const m of mobs){ if(!m.t.rift||m.dead||!m.threat) continue; for(const u of Object.keys(m.threat)){ const p=P.get(u); if(!p||!inRift(p.x,p.y)){ delete m.threat[u]; if(m.tgt===u) m.tgt=''; } } } }
   if(riftSrv()&&(!riftTick.syncT||t-riftTick.syncT>(inR?20:60))&&(inR||(RIFT.gate&&dist(me.x,me.y,RIFT.gate.x,RIFT.gate.y)<1500))){ riftTick.syncT=t; riftSend({op:'sync'}); if(!riftTick.hi){ riftTick.hi=1; riftHi(); } }
   if(!riftTick.hudT||t-riftTick.hudT>.2){ riftTick.hudT=t; riftHud(); riftChanBar(); } }
 { const _upd=update; update=function(dt){ _upd(dt); try{ riftTick(dt); }catch(e){ console.warn('rift',e); } }; }
@@ -6469,6 +6479,126 @@ function riftMini(){ if(!me) return; const mc=$('miniC'); if(!mc) return; const 
   /* an arrow on the edge pointing at the nearest open portal */
   let best=null, bd=1e9; for(const Pt of A){ const d=dist(Pt.x,Pt.y,me.x,me.y); if(d<bd){ bd=d; best=Pt; } }
   if(best){ const [px,py]=P(best.x,best.y), dx=px-S/2, dy=py-S/2, dd=Math.hypot(dx,dy), R=S/2-12; if(dd>R){ const ex=S/2+dx/dd*R, ey=S/2+dy/dd*R; c.save(); c.translate(ex,ey); c.rotate(Math.atan2(dy,dx)); c.fillStyle='#7ff0ff'; c.strokeStyle='#000'; c.lineWidth=2; c.beginPath(); c.moveTo(10,0); c.lineTo(-5,-7); c.lineTo(-5,7); c.closePath(); c.stroke(); c.fill(); c.restore(); } } }
+
+/* =====================================================================
+   v1.10: Beta Tester title, and wandering adventurers.
+   Wandering adventurers are computer-controlled heroes (clearly labelled <Adventurer>) who travel between Emberfall's
+   towns and landmarks, rest, dance, wave at you and share tips. Their routes run on the clock, so every player sees
+   the same adventurer in the same place. They don't fight, trade or join parties, and they never count as players.
+   ===================================================================== */
+/* ---------- Beta Tester: everyone who plays during the beta keeps this title for good ---------- */
+setTimeout(()=>{ try{ COS_TITLES.push('Beta Tester'); }catch(e){} },0);
+{ const _ew=enterWorld; enterWorld=function(){ const r=_ew.apply(this,arguments); try{ if(VERSION<200&&me){ const C=cos(); C.titles=C.titles||[];
+    if(!C.titles.includes('Beta Tester')){ C.titles.push('Beta Tester'); persist();
+      setTimeout(()=>{ try{ banner('BETA TESTER','Thank you for playing Emberfall during the beta','win'); }catch(e){}
+        chatLine('🏅 You earned the permanent title "Beta Tester" for playing during the beta. Choose it in your character window to show it off.','c-loot t4'); },3000); } } }catch(e){} return r; }; }
+
+/* ---------- wandering adventurers ---------- */
+const ADVDEF=[
+  {n:'Wren',c:'hunter',l:14,wr:2,ar:2,route:['oriel','rift_kessa','dock','windmill']},
+  {n:'Brannick',c:'warden',l:18,wr:2,ar:3,route:['oriel','pass','rimewater','pass']},
+  {n:'Seren',c:'mender',l:11,wr:1,ar:1,route:['oriel','farmsteads','brinehaven','lighthouse','brinehaven','farmsteads']},
+  {n:'Korr',c:'barbarian',l:20,wr:3,ar:3,route:['emberwatch','rift_kessa','oriel','rift_kessa']},
+  {n:'Ivy',c:'bard',l:9,wr:1,ar:1,route:['oriel','windmill','farmsteads','dock']},
+  {n:'Maelin',c:'arcanist',l:16,wr:3,ar:2,route:['brinehaven','dock','rift_kessa','watchtower','oriel']},
+  {n:'Vesk',c:'assassin',l:12,wr:2,ar:1,route:['southwatch','watchtower','oriel','farmsteads']}];
+const ADVSAY={
+  any:["Anyone up for an Ember Run? Kessa's gate is just south-east of Hearthmere.","Tip: a Riftrunner's Pack gives you ten more slots in the rift. Leatherworkers and tailors make them.",
+    "The Hoardwarden nearly flattened me. Bring a healer, or hire companions from Kessa.","The trainers hand out work orders every day. Easy gold if you gather.",
+    "If you die in the rift, run back in fast. Your bag waits five minutes.","Kessa has fresh Rift Contracts every morning.","Portals in the rift move every couple of minutes. Watch the minimap.",
+    "Fishing off the docks is the most peaceful thing in Emberfall.","Riftglass is worth a fortune to a jewelcrafter. You only keep it if you get out, though.",
+    "The Sunken Vault is easier with friends, but the sellsword at the door will lend you a hand."],
+  rest:['Ahh, my feet.','A short rest, then onwards.','Lovely day for it.'],
+  greet:['Hail, {n}!','Well met, {n}.','Safe travels, {n}!','Oh, hello {n}!']};
+const ADV={list:[],ready:false,sayT:0,greeted:new Set()};
+function advHash(s){ let h=2166136261; for(const ch of s) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
+function advSpot(id){ const n=NPCS.find(q=>q.id===id); if(n) return [Math.floor(n.x/TS),Math.floor(n.y/TS)+2,n.name];
+  const p=POIS.find(q=>q.id===id); if(p) return [Math.round(p.x),Math.round(p.y)+1,p.name]; return null; }
+const advWalk=(x,y)=>{ if(x<1||y<1||x>=MW-1||y>=OWH-1) return false; const t=tAt(x,y); return !SOLID.has(t)&&t!==T.WATER&&t!==T.LAVA; };
+function advPath(a,b){ const W=MW, N=W*OWH, prev=new Int32Array(N).fill(-1), q=new Int32Array(N); let h=0, tl=0; const s=a[1]*W+a[0], g=b[1]*W+b[0]; prev[s]=s; q[tl++]=s;
+  const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+  while(h<tl){ const c=q[h++]; if(c===g) break; const cx=c%W, cy=(c/W)|0;
+    for(const [dx,dy] of D){ const nx=cx+dx, ny=cy+dy; if(!advWalk(nx,ny)) continue; if(dx&&dy&&(!advWalk(cx+dx,cy)||!advWalk(cx,cy+dy))) continue; const k=ny*W+nx; if(prev[k]>=0) continue; prev[k]=c; q[tl++]=k; } }
+  if(prev[g]<0) return null; const pts=[]; for(let c=g;;c=prev[c]){ pts.push([c%W,(c/W)|0]); if(c===s) break; } pts.reverse();
+  /* pull the string: keep only the corners we can't see past */
+  const los=(p,r)=>{ const n=Math.ceil(Math.hypot(r[0]-p[0],r[1]-p[1])*2); for(let i=1;i<n;i++){ const x=p[0]+(r[0]-p[0])*i/n, y=p[1]+(r[1]-p[1])*i/n; if(!advWalk(Math.round(x),Math.round(y))||!advWalk(Math.floor(x),Math.floor(y))||!advWalk(Math.ceil(x),Math.ceil(y))) return false; } return true; };
+  const out=[pts[0]]; let i=0; while(i<pts.length-1){ let j=Math.min(pts.length-1,i+40); while(j>i+1&&!los(pts[i],pts[j])) j--; out.push(pts[j]); i=j; }
+  return out.map(([x,y])=>[(x+.5)*TS,(y+.5)*TS]); }
+function advBuild(){ if(ADV.ready) return; ADV.ready=true; const t0=performance.now();
+  for(const D of ADVDEF){ const spots=D.route.map(advSpot).filter(Boolean).map(([x,y,nm])=>{ const [a,b]=findOpen(x,y); return [a,b,nm]; }); if(spots.length<2) continue;
+    const R=mulberry32(advHash(D.n)), plan=[]; let T=0;
+    for(let i=0;i<spots.length;i++){ const a=spots[i], b=spots[(i+1)%spots.length], path=advPath(a,b); if(!path||path.length<2) continue;
+      let len=0; const cum=[0]; for(let k=1;k<path.length;k++){ len+=Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]); cum.push(len); }
+      const ride=len>2600&&D.l>=10, spd=ride?235:118, dur=len/spd;
+      plan.push({k:'dwell',t0:T,dur:22+R()*30,x:path[0][0],y:path[0][1],em:['sit','dance','wave','cheer','kneel',''][Math.floor(R()*6)],at:a[2],next:b[2]}); T+=plan[plan.length-1].dur;
+      plan.push({k:'move',t0:T,dur,path,cum,len,ride,to:b[2]}); T+=dur; }
+    if(!plan.length) continue;
+    ADV.list.push({D,plan,T,off:advHash(D.n+'o')%Math.max(1,Math.round(T)),o:null,seg:-1}); }
+  console.log(`adventurers: ${ADV.list.length} routes in ${Math.round(performance.now()-t0)} ms`); }
+function advState(A){ const t=((Date.now()/1000+A.off)%A.T+A.T)%A.T; let lo=0, hi=A.plan.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(A.plan[m].t0<=t) lo=m; else hi=m-1; } const P=A.plan[lo]; return {P,i:lo,u:t-P.t0}; }
+function advMake(A){ const D=A.D, u='adv-'+D.n.toLowerCase(); const o={ai:1,adv:1,u,peer:'adv:'+u,n:D.n,c:D.c,l:D.l,ti:'Adventurer',pt:'',x:0,y:0,rx:0,ry:0,f:0,hp:100,mhp:100,d:false,sl:0,iv:false,mt:0,b:0,wr:D.wr,ar:D.ar,z:'meadow',atk:0,cast:null,bubble:'',bubbleT:0,swingT:0,spinT:0,vx:0,vy:0};
+  A.o=o; others.set(o.peer,o); othersByU.set(u,o); return o; }
+function advDrop(A){ if(!A.o) return; others.delete(A.o.peer); if(othersByU.get(A.o.u)===A.o) othersByU.delete(A.o.u); A.o=null; A.seg=-1; }
+function advSay(o,txt,force){ const t=now(); if(!force&&t-ADV.sayT<25) return; ADV.sayT=t; o.bubble=txt; o.bubbleT=t+6; chatLine(txt,'c-say','',{n:o.n+' (Adventurer)',col:CLS[o.c].col}); }
+function advTick(){ if(!me||!ADV.ready) return; const overworld=me.y<OWH*TS, t=now();
+  for(const A of ADV.list){ const {P,i,u}=advState(A); let x, y, f=A.o?A.o.f:0, moving=false;
+    if(P.k==='dwell'){ x=P.x; y=P.y; }
+    else { const d=Math.min(P.len,u/P.dur*P.len); let k=1; while(k<P.cum.length-1&&P.cum[k]<d) k++; const a=P.path[k-1], b=P.path[k], seg=P.cum[k]-P.cum[k-1]||1, r=(d-P.cum[k-1])/seg;
+      x=a[0]+(b[0]-a[0])*r; y=a[1]+(b[1]-a[1])*r; f=Math.atan2(b[1]-a[1],b[0]-a[0]); moving=true; }
+    const near=overworld&&dist(x,y,me.x,me.y)<2600;
+    if(!near){ advDrop(A); continue; } const o=A.o||advMake(A);
+    o.vx=moving?(x-o.x)*30:0; o.vy=moving?(y-o.y)*30:0; o.x=o.rx=x; o.y=o.ry=y; o.f=f; o.moving=moving; o.mt=moving&&P.ride?(o.l>=16?3:o.l>=12?2:1):0; o.z=gZone(x,y);
+    if(A.seg!==i){ A.seg=i; if(P.k==='dwell'){ o.emote=P.em?{k:P.em,t0:t}:null; o.emk=P.em||''; if(dist(x,y,me.x,me.y)<460&&Math.random()<.6){ const L=Math.random()<.3?ADVSAY.rest:ADVSAY.any; advSay(o,L[Math.floor(Math.random()*L.length)]); } } else { o.emote=null; o.emk=''; } }
+    const dd=dist(x,y,me.x,me.y); if(dd<200&&!ADV.greeted.has(o.u)&&!me.dead){ ADV.greeted.add(o.u); const g=ADVSAY.greet[Math.floor(Math.random()*ADVSAY.greet.length)].replace('{n}',me.c.name); if(!moving){ o.emote={k:'wave',t0:t}; } advSay(o,g,true); } } }
+{ const _upd=update; update=function(dt){ _upd(dt); try{ advTick(); }catch(e){ if(!advTick.err){ advTick.err=1; console.warn('adventurers',e); } } }; }
+setTimeout(()=>{ try{ advBuild(); }catch(e){ console.warn('adventurers',e); } },2500);
+function advTalk(o){ const A=ADV.list.find(a=>a.o===o); let where='';
+  if(A){ const {P}=advState(A); where=P.k==='move'?`I'm on my way to ${P.to}.`:`Resting at ${P.at} for a bit, then on to ${P.next}.`; }
+  const tip=ADVSAY.any[Math.floor(Math.random()*ADVSAY.any.length)];
+  dlg(`<div class="nhead"><div><h2 style="color:${CLS[o.c].col}">${esc(o.n)}</h2><small>&lt;Adventurer&gt; · Level ${o.l} ${CLS[o.c].name}</small></div></div>
+    <p>"${esc(where)} ${esc(tip)}"</p><p style="font-size:12px;color:var(--dim)">Wandering adventurers are computer-controlled heroes who travel between Emberfall's towns. They aren't real players.</p>
+    <div class="btns"><button id="avW">👋 Wave</button><button id="avX">Close</button></div>`);
+  $('avW').onclick=()=>{ try{ doEmote('wave'); }catch(e){} o.emote={k:'wave',t0:now()}; advSay(o,`Safe travels, ${me.c.name}!`,true); closeDlg(); }; $('avX').onclick=closeDlg; }
+{ const _pm=portraitMenu; portraitMenu=function(e,u){ const o=othersByU.get(u); if(o&&o.adv){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} return advTalk(o); } return _pm.apply(this,arguments); }; }
+
+/* ---------- Brom the Sellsword no longer waits at the world bosses ---------- */
+setTimeout(()=>{ try{ for(let i=NPCS.length-1;i>=0;i--){ const n=NPCS[i]; if(n.sell==='boss'&&/^Brom the Sellsword/.test(n.name)) NPCS.splice(i,1); } }catch(e){} },200);
+
+/* =====================================================================
+   SALVAGE: break gear down into materials for the matching profession.
+   Cloth armour gives cloth (Tailoring), leather armour and bows give leather (Leatherworking), plate and metal weapons
+   give ore (Blacksmithing), trinkets, wands and staves give gems (Jewelcrafting). Higher item level gives higher-tier
+   materials; better rarity gives more, and Rare or better can hold a gem. Knowing the matching profession adds one more.
+   ===================================================================== */
+const SALV={cloth:['linencloth','woolcloth','silkcloth','runecloth','embersilk'],leather:['lightleather','thickhide','scaledhide','frostpelt','cinderscale'],
+  ore:['copper','iron','obsidian','mithril','emberite'],gem:['amberstone','moonstone','fireopal','frostdiamond','sunruby']};
+const SALVPROF={cloth:'tailoring',leather:'leatherworking',ore:'blacksmithing',gem:'jewelcrafting'};
+const salvTier=lv=>lv<=4?0:lv<=8?1:lv<=11?2:lv<=14?3:4;
+function salvKind(it){ if(!it||!it.slot) return null; const b=String(it.base||it.name||'');
+  if(it.slot==='armor'){ const at=it.at||(ARMT.cloth.includes(b)?'cloth':ARMT.leather.includes(b)?'leather':'plate'); return at==='cloth'?'cloth':at==='leather'?'leather':'ore'; }
+  if(it.slot==='trinket') return 'gem';
+  if(/bow/i.test(b)) return 'leather'; if(/wand|staff|orb|tome/i.test(b)) return 'gem'; return 'ore'; }
+function salvPlan(it){ const k=salvKind(it); if(!k) return null; const L=SALV[k].filter(m=>MATS[m]); if(!L.length) return null;
+  const tier=Math.min(L.length-1,salvTier(it.lv|0)), mat=L[tier], rar=it.rar|0, sk=profSkill(SALVPROF[k])||0, knows=sk>=[1,75,150,225,300][tier];
+  const lo=[1,1,2,3,5][Math.min(4,rar)], hi=[1,2,3,5,7][Math.min(4,rar)];
+  const gemL=SALV.gem.filter(m=>MATS[m]), gem=rar>=2&&gemL.length?gemL[Math.min(gemL.length-1,tier)]:null, gemCh=rar>=4?1:rar===3?1:rar===2?.25:0;
+  return {k,mat,lo:lo+(knows?1:0),hi:hi+(knows?1:0),gem:k==='gem'?null:gem,gemCh,knows,prof:SALVPROF[k]}; }
+function salvageItem(it,quiet){ const c=me.c, i=c.inv.indexOf(it); if(i<0) return null; const P=salvPlan(it); if(!P){ destroyItem(it); return null; }
+  c.inv.splice(i,1); const n=P.lo+Math.floor(Math.random()*(P.hi-P.lo+1)); c.mats[P.mat]=(c.mats[P.mat]||0)+n; const got=[`${n} ${MATS[P.mat].name}`];
+  if(P.gem&&Math.random()<P.gemCh){ c.mats[P.gem]=(c.mats[P.gem]||0)+1; got.push(`1 ${MATS[P.gem].name}`); }
+  if(P.k==='gem'&&(it.rar|0)>=3){ const L=SALV.gem.filter(m=>MATS[m]); const g=L[Math.min(L.length-1,salvTier(it.lv|0))]; c.mats[g]=(c.mats[g]||0)+1; got.push(`1 ${MATS[g].name}`); }
+  stat('salvaged',1); if(!quiet){ chatLine(`You salvage [${it.name}]: ${got.join(', ')}.`,'c-loot'); try{ snd('coin'); }catch(e){} try{ const [X,Y,Z]=ph3(me.x,me.y,1); burst3(X,Y,Z,MATS[P.mat].col||'#ffd36a',18,2,{glow:true}); }catch(e){} renderInv(); persist(); }
+  return got; }
+function salvText(it){ const P=salvPlan(it); if(!P) return 'Nothing useful comes out of this.'; const M=MATS[P.mat];
+  return `${M.icon} ${P.lo===P.hi?P.lo:P.lo+'–'+P.hi} ${esc(M.name)}${P.gem&&P.gemCh?` · ${Math.round(P.gemCh*100)}% chance of ${MATS[P.gem].icon} ${esc(MATS[P.gem].name)}`:''}${P.k==='gem'&&(it.rar|0)>=3?' + 1 gem':''} <span style="color:var(--dim)">(for ${PROF[P.prof].name}${P.knows?', +1 because you know it':''})</span>`; }
+askDestroy=function(it){ askConfirm(`Salvage <b class="t${it.rar}">${esc(it.name)}</b>? It breaks down into:<br>${salvText(it)}`,'Salvage',()=>salvageItem(it),true); };
+/* "Salvage junk" in the bags: every Common and Uncommon item you are not wearing */
+function salvageJunk(){ const L=me.c.inv.filter(it=>it&&it.slot&&(it.rar|0)<=1&&!it.locked); if(!L.length) return err('No Common or Uncommon gear in your bags.');
+  askConfirm(`Salvage <b>${L.length}</b> Common and Uncommon item${L.length>1?'s':''} into materials? Rare and better stay in your bags.`,'Salvage all',()=>{ const tot={};
+    for(const it of L){ const g=salvageItem(it,true); if(g) for(const s of g){ const m=s.match(/^(\d+) (.+)$/); if(m) tot[m[2]]=(tot[m[2]]||0)+(+m[1]); } }
+    chatLine(`You salvage ${L.length} item${L.length>1?'s':''}: ${Object.entries(tot).map(([k,n])=>n+' '+k).join(', ')||'nothing useful'}.`,'c-loot'); try{ snd('coin'); }catch(e){} renderInv(); persist(); },true); }
+setTimeout(()=>{ try{ const sb=$('bagSort'); if(sb&&!$('bagSalv')){ const b=document.createElement('button'); b.id='bagSalv'; b.textContent='Salvage junk'; b.title='Break every Common and Uncommon item in your bags into profession materials'; b.onclick=salvageJunk; sb.parentNode.insertBefore(b,sb); sb.parentNode.insertBefore(document.createTextNode(' '),sb); } const dz=$('dzTrash'); if(dz) dz.innerHTML='♻ Drag here to <b>salvage</b> into materials'; }catch(e){} },0);
+{ const _it=itemTip; itemTip=function(it,cmp,insp){ let h=_it.apply(this,arguments); try{ if(!insp&&me&&it&&it.slot&&me.c.inv.includes(it)) h+=`<div style="font-size:12px;color:#9fd18b;margin-top:5px;border-top:1px solid rgba(255,255,255,.08);padding-top:4px">♻ Salvages into ${salvText(it)}</div>`; }catch(e){} return h; }; }
 
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
@@ -7025,7 +7155,7 @@ function npcPortrait(n){ const L=LOOK[n.id]; const c=n.col||'#a07a4a'; return `<
 let invSeq=0, myInv=null, myIr=null, myKick=null, pendInv=null; const PARTY_MAX=5, RAID_MAX=20;
 function isRaidGrp(p){ return /^raid-/.test(p||me&&me.party||''); }
 function groupMax(p){ return isRaidGrp(p??(me&&me.party))?RAID_MAX:PARTY_MAX; }
-function partyMembers(){ const ai=[...others.values()].filter(o=>o.ai); return (me.party?[...others.values()].filter(o=>!o.ai&&o.pt===me.party&&seenO(o)):[]).concat(ai); }
+function partyMembers(){ const ai=[...others.values()].filter(o=>o.ai&&!o.adv); return (me.party?[...others.values()].filter(o=>!o.ai&&o.pt===me.party&&seenO(o)):[]).concat(ai); }
 function amLeader(){ if(!me.party) return false; if(me.lead) return true; return !partyMembers().some(o=>o.pl); }
 function inviteTo(o){ if(!o) return err('Player not found'); if(o.pt&&o.pt===me.party) return err(o.n+' is already in your party');
   if(me.party&&partyMembers().length+1>=groupMax()) return err(isRaidGrp()?'Your raid group is full ('+RAID_MAX+')':'Your party is full ('+PARTY_MAX+'). The leader can turn it into a raid group of up to '+RAID_MAX+'.');

@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
-const SERVER_VERSION='v1.09';
+const SERVER_VERSION='v1.10';
 // The newest desktop app (launcher) build. Raise it when a new app is released and the app tells players to download it.
 const LAUNCHER_VERSION = 2;
 const STARTED = Date.now();
@@ -232,7 +232,7 @@ const server = http.createServer((req, res) => {
   if (name === 'api/world/preview' && req.method === 'POST') return previewPut(req, res);
   if (name.startsWith('api/world/preview/')) { const p = PREVIEWS.get(name.slice(18)); if (!p) return json(res, 404, { ok: false }); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(p.data); }
   if (name === 'api/world/publish' && req.method === 'POST') return publishWorld(req, res);
-  if (name === 'api/world/info') return json(res, 200, { publish: !!GM_PASSWORD, github: !!WORLD_TOKEN, repo: WORLD_REPO, branch: WORLD_BRANCH, live: fs.existsSync(WORLD_FILE) });
+  if (name === 'api/world/info') return json(res, 200, { publish: !!GM_PASSWORD, github: !!WORLD_TOKEN, repo: WORLD_REPO, branch: WORLD_BRANCH, live: fs.existsSync(WORLD_FILE), backup: { on: backup.on, at: backup.at, err: backup.err, branch: DATA_BRANCH } });
   if (name === 'api/version') { MUSIC_CACHE = null; const music = allMusic().map(f => path.relative(ROOT, f).split(path.sep).join('/')); return json(res, 200, { server: SERVER_VERSION, launcher: LAUNCHER_VERSION, music, musicFound: music.length > 0, online: [...clients.values()].filter(c => c.p && c.p.v).length, connections: clients.size, uptimeMin: Math.round((Date.now() - STARTED) / 60000), memoryMB: Math.round(process.memoryUsage().rss / 1048576), slowClients: [...clients.values()].filter(c => c.slow).length, raidOpen }); }
   if (name === 'health' || name === 'api/status') return json(res, 200, { ok: true, online: [...clients.values()].filter(c => c.p && c.p.u && !c.p.iv).length, players: [...clients.values()].filter(c => c.p && c.p.u && !c.p.iv).map(c => ({ name: c.p.n, level: c.p.l, class: c.p.c, zone: c.p.z })), uptime: Math.round(process.uptime()) });
   if (name === 'api/armory') { const q = String(url.searchParams.get('name') || '').toLowerCase().trim(); if (!q) return json(res, 200, []);
@@ -468,6 +468,49 @@ function onMessage(c, text) {
 // heartbeat: drop silent connections
 setInterval(() => { for (const c of clients.values()) { if (!c.alive) { drop(c); continue; } c.alive = false; try { c.sock.write(Buffer.from([0x89, 0])); } catch (e) { drop(c); } } }, 30000);
 
+
+// ---------- v1.10 realm backup: the auction house, gifts for offline players, the armory and the Rift Board ----------
+// Render wipes the server's files whenever it restarts or redeploys. With a GitHub token (the same GITHUB_TOKEN or
+// WORLD_GITHUB_TOKEN as the World Editor uses, "Contents: Read and write"), the server keeps a copy of this data on a
+// separate branch of your repository (REALM_DATA_BRANCH, default "realm-data") and loads it back when it starts.
+// Saving to that branch never triggers a redeploy: Render only watches your main branch.
+const DATA_BRANCH = process.env.REALM_DATA_BRANCH || 'realm-data', GH_TEST = process.env.GH_TEST_PORT || '';
+const DATASETS = {
+  auctions: { get: () => auctions, set: v => { if (Array.isArray(v)) { const have = new Set(auctions.map(a => a.id)); for (const a of v) if (a && !have.has(a.id)) auctions.push(a); ahNext = auctions.reduce((m, a) => Math.max(m, a.id | 0), 0) + 1; saveAH(); } } },
+  gifts: { get: () => pendingGifts, set: v => { if (v && typeof v === 'object') { for (const [k, L] of Object.entries(v)) if (Array.isArray(L) && !pendingGifts[k]) pendingGifts[k] = L; saveGifts(); } } },
+  armory: { get: () => armory, set: v => { if (v && typeof v === 'object') { for (const [k, a] of Object.entries(v)) if (!armory[k]) armory[k] = a; armDirty = true; } } },
+  rift: { get: () => rift, set: v => { if (v && typeof v === 'object') { if (!rift.week.length && !rift.season.length) Object.assign(rift, v); riftSave(); } } } };
+const backup = { on: !!WORLD_TOKEN, last: {}, sha: {}, at: 0, err: '' };
+function ghData(method, p, body, raw) { return new Promise(res => {
+  const data = body ? JSON.stringify(body) : null;
+  const rq = require(GH_TEST ? 'http' : 'https').request({ host: GH_TEST ? 'localhost' : 'api.github.com', ...(GH_TEST ? { port: +GH_TEST } : {}), path: '/repos/' + WORLD_REPO + p, method, headers: { 'User-Agent': 'emberfall-server', Authorization: 'Bearer ' + WORLD_TOKEN, Accept: raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', ...(data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}) } }, r => {
+    let b = ''; r.on('data', x => b += x); r.on('end', () => { let j = null; if (raw) j = b; else try { j = JSON.parse(b || 'null'); } catch (e) {} res({ code: r.statusCode, j }); }); });
+  rq.on('error', e => res({ code: 0, j: { message: e.message } })); rq.setTimeout(20000, () => { rq.destroy(); res({ code: 0, j: { message: 'GitHub did not answer in time' } }); }); if (data) rq.write(data); rq.end(); }); }
+async function backupBranch() { const b = await ghData('GET', '/git/ref/heads/' + encodeURIComponent(DATA_BRANCH)); if (b.code === 200) return true;
+  const m = await ghData('GET', '/git/ref/heads/' + encodeURIComponent(WORLD_BRANCH)); if (m.code !== 200 || !m.j || !m.j.object) { backup.err = 'cannot read the main branch (' + m.code + ')'; return false; }
+  const c = await ghData('POST', '/git/refs', { ref: 'refs/heads/' + DATA_BRANCH, sha: m.j.object.sha }); if (c.code === 201) { log(`$ realm backup: made the "${DATA_BRANCH}" branch on GitHub`); return true; }
+  backup.err = 'cannot make the ' + DATA_BRANCH + ' branch (' + c.code + ')'; return false; }
+async function backupRestore() { if (!backup.on) { log('realm backup: no GitHub token, so auctions, gifts, the armory and the Rift Board reset when Render restarts'); return; }
+  if (!(await backupBranch())) { log('! realm backup off: ' + backup.err); backup.on = false; return; } let n = 0;
+  for (const k of Object.keys(DATASETS)) { const p = '/contents/realm-data/' + k + '.json?ref=' + encodeURIComponent(DATA_BRANCH);
+    const meta = await ghData('GET', p); if (meta.code !== 200 || !meta.j) continue; backup.sha[k] = meta.j.sha;
+    const raw = await ghData('GET', p, null, true); if (raw.code !== 200) continue; let v = null; try { v = JSON.parse(raw.j); } catch (e) {} if (v == null) continue;
+    try { DATASETS[k].set(v); backup.last[k] = JSON.stringify(DATASETS[k].get()); n++; } catch (e) {} }
+  log(`$ realm backup: loaded ${n} file${n === 1 ? '' : 's'} from GitHub (${DATA_BRANCH}) · ${auctions.length} auctions, ${Object.keys(armory).length} armory heroes`); }
+let backupBusy = false;
+async function backupSave(force) { if (!backup.on || backupBusy) return; backupBusy = true; let n = 0;
+  try { for (const k of Object.keys(DATASETS)) { const text = JSON.stringify(DATASETS[k].get()); if (!force && text === backup.last[k]) continue; if (text === backup.last[k]) continue;
+      const r = await ghData('PUT', '/contents/realm-data/' + k + '.json', { message: `Realm backup: ${k}`, content: Buffer.from(text).toString('base64'), branch: DATA_BRANCH, ...(backup.sha[k] ? { sha: backup.sha[k] } : {}) });
+      if (r.code === 200 || r.code === 201) { backup.sha[k] = r.j && r.j.content && r.j.content.sha; backup.last[k] = text; n++; }
+      else if (r.code === 409 || r.code === 422) { const meta = await ghData('GET', '/contents/realm-data/' + k + '.json?ref=' + encodeURIComponent(DATA_BRANCH)); if (meta.code === 200 && meta.j) backup.sha[k] = meta.j.sha; }
+      else { backup.err = `GitHub said ${r.code} saving ${k}`; } }
+    if (n) { backup.at = Date.now(); log(`$ realm backup: saved ${n} file${n === 1 ? '' : 's'} to GitHub`); } } finally { backupBusy = false; } }
+setInterval(() => backupSave(false), 5 * 60000);
+let stopping = false;
+process.on('SIGTERM', () => { if (stopping) return; stopping = true; log('stopping: saving the realm backup first'); const t = setTimeout(() => process.exit(0), 20000);
+  backupSave(false).finally(() => { clearTimeout(t); process.exit(0); }); });
+
 function lanAddresses() { const out = []; for (const list of Object.values(require('os').networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal) out.push(a.address); return out; }
-server.listen(PORT, () => {
+const listenNow = () => server.listen(PORT, () => {
   for (const ip of lanAddresses()) log(`Friends on your Wi-Fi can join at  http://${ip}:${PORT}   (realm address: ${ip}:${PORT})`); log(`Emberfall running at http://localhost:${PORT}  (share your address so friends can join)`); log(GM_PASSWORD ? 'GM logins enabled: type /gm login <password> in game chat' : 'GM logins disabled (start with GM_PASSWORD=yourpassword to enable)'); });
+Promise.race([backupRestore().catch(e => log('! realm backup: ' + e.message)), new Promise(r => setTimeout(r, 12000))]).then(listenNow);
