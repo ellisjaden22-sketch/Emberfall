@@ -1,9 +1,9 @@
 {
- "version": "v1.07",
- "title": "Smarter companions",
- "date": "28 Nov 2026",
- "text": "Your hired companions now fight like a real party.\n\n✨ Every companion has a signature ability: Barbarian Execute on weakened foes, Assassin Eviscerate, Hunter Volley against groups, Arcanist Chain Lightning, Bard Song of Valor (+15% party damage and a small heal)\n✨ The tank raises Shield Wall when badly hurt (half damage for 6 seconds); the Mender casts Circle of Light when several allies are wounded\n• Companions step out of boss ground attacks instead of standing in them\n• Companions now taunt from range when a monster runs for you, and no longer get stuck behind walls in melee",
+ "version": "v1.08",
+ "title": "Ember Runs",
+ "date": "29 Nov 2026",
+ "text": "The Ashen Rift has torn open under Hearthmere. Grab the loot, get out alive.\n\n✨ Ember Runs: talk to Kessa the Riftwarden just south-east of Hearthmere to drop into the Ashen Rift (level 10+). Each run lasts 12 minutes\n✨ Kill rift monsters and open Ember Caches to fill your Rift Bag, then escape through an open extraction portal to keep it. Portals move every 2½ minutes, and in the last minute they all open. If the rift collapses on you, the bag is gone\n✨ Die in the rift and your bag drops where you fell. Anyone can grab it, you too if you hurry back. Other heroes can attack you beyond the landing\n✨ Three depths: the Shallows, the Deep and the Core, each richer and deadlier. Gnash the Rift Stalker hunts the Deep; the Hoardwarden guards the Hoard Strongbox in the Core\n✨ Spend Ember Marks with the Rift Quartermaster on Rare and Epic gear, potions and the titles Riftrunner and Ember Thief\n✨ The Rift Board: the richest escape of the week and a monthly Rift Season. The top 3 of each season win the title Rift Champion and bonus marks\n✨ Quick Run on the start screen: a ready level 10 hero with Rare gear and two companions, straight into an Ember Run. The hero is yours to keep\n✨ Companions can join you in the rift, and five new achievements",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-11-28T10:45:25Z"
+ "time": "2026-11-29T21:21:21Z"
 }

@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
-const SERVER_VERSION='v1.07';
+const SERVER_VERSION='v1.08';
 // The newest desktop app (launcher) build. Raise it when a new app is released and the app tells players to download it.
 const LAUNCHER_VERSION = 2;
 const STARTED = Date.now();
@@ -275,6 +275,43 @@ function frame(str) {
   h[0] = 0x81; return Buffer.concat([h, p]);
 }
 function send(c, obj) { if (!c.dead) try { c.sock.write(frame(JSON.stringify(obj))); } catch (e) { drop(c); } }
+
+// ---------- v1.08 Ember Runs: dropped bags, the Hoard Strongbox and the Rift Board (weekly and monthly seasons) ----------
+const RIFT_FILE = path.join(__dirname, 'rift.json');
+let rift = { wk: 0, sn: '', week: [], season: [], last: null }; try { Object.assign(rift, JSON.parse(fs.readFileSync(RIFT_FILE, 'utf8'))); } catch (e) {}
+const riftBags = new Map(); let riftBoxAt = 0, riftBoxBy = ''; const RIFT_BOX_CD = 600;
+const riftWk = () => Math.floor((Date.now() / 86400000 + 3) / 7);
+const riftSn = () => { const d = new Date(); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+const riftName = v => String(v || '').replace(/[^\p{L}\p{N} '\-]/gu, '').slice(0, 24);
+const riftCls = v => /^[a-z]{3,12}$/.test(String(v || '')) ? String(v) : 'warden';
+let riftSaveT = null; const riftSave = () => { clearTimeout(riftSaveT); riftSaveT = setTimeout(() => { try { fs.writeFileSync(RIFT_FILE, JSON.stringify(rift)); } catch (e) {} }, 1500); };
+function riftRoll() { const wk = riftWk(), sn = riftSn(); let ch = false;
+  if (rift.wk !== wk) { rift.wk = wk; rift.week = []; ch = true; }
+  if (rift.sn !== sn) { if (rift.sn && rift.season.length) rift.last = { sn: rift.sn, top: rift.season.slice(0, 3) }; rift.sn = sn; rift.season = []; ch = true; }
+  if (ch) riftSave(); }
+function riftScore(n, c, l, v, tot, runs, merge) { riftRoll(); const key = n.toLowerCase();
+  if (v > 0) { let w = rift.week.find(e => e.n.toLowerCase() === key); if (!w) rift.week.push(w = { n, c, l, v: 0 }); w.v = Math.max(w.v, v); w.c = c; w.l = l; }
+  let e = rift.season.find(e => e.n.toLowerCase() === key); if (!e) { if (!(tot > 0)) return; rift.season.push(e = { n, c, l, tot: 0, runs: 0, v: 0 }); }
+  if (merge) e.tot = Math.max(e.tot, tot); else { e.tot += tot; e.runs += runs; } e.v = Math.max(e.v || 0, v); e.c = c; e.l = l;
+  rift.week.sort((a, b) => b.v - a.v); rift.week.length = Math.min(rift.week.length, 40);
+  rift.season.sort((a, b) => b.tot - a.tot); rift.season.length = Math.min(rift.season.length, 40); riftSave(); }
+const riftBoard = () => { riftRoll(); return { wk: rift.wk, sn: rift.sn, week: rift.week.slice(0, 25), season: rift.season.slice(0, 25), last: rift.last }; };
+function riftClean() { const t = Date.now(); for (const [id, b] of riftBags) if (t - b.t > 300000) riftBags.delete(id); }
+function onRift(c, d) { const op = String(d.op || ''), me = riftName(c.p && c.p.n); riftClean();
+  if (op === 'sync') { const left = Math.max(0, RIFT_BOX_CD - (Date.now() - riftBoxAt) / 1000); return send(c, { t: 'rf', op: 'sync', bags: [...riftBags.values()].map(b => ({ ...b, age: (Date.now() - b.t) / 1000 })), box: riftBoxAt && left > 0 ? { left, by: riftBoxBy } : null, ...riftBoard() }); }
+  if (op === 'board') return send(c, { t: 'rf', op: 'board', ...riftBoard() });
+  if (!me) return;
+  if (op === 'drop' && d.bag && typeof d.bag.id === 'string') { if (riftBags.size > 300) return; const b = d.bag, r = Array.isArray(b.r) ? b.r.slice(0, 4).map(v => Math.max(0, Math.min(60, v | 0))) : [0, 0, 0, 0];
+    const bag = { id: String(b.id).slice(0, 40), x: Math.round(+b.x || 0), y: Math.round(+b.y || 0), r, by: me, t: Date.now() }; if (riftBags.has(bag.id)) return; riftBags.set(bag.id, bag); broadcast(c, { t: 'rf', op: 'drop', bag: { ...bag, age: 0 } }); return; }
+  if (op === 'claim') { const id = String(d.id || ''), b = riftBags.get(id); if (!b) return send(c, { t: 'rf', op: 'lost', id }); riftBags.delete(id); send(c, { t: 'rf', op: 'won', id, bag: { ...b, age: 0 } }); broadcast(c, { t: 'rf', op: 'gone', id, by: me }); log(`$ ${me} grabbed ${b.by}'s rift bag`); return; }
+  if (op === 'box') { const left = RIFT_BOX_CD - (Date.now() - riftBoxAt) / 1000; if (riftBoxAt && left > 0) return send(c, { t: 'rf', op: 'boxlost', left, by: riftBoxBy });
+    riftBoxAt = Date.now(); riftBoxBy = me; send(c, { t: 'rf', op: 'boxwon' }); broadcast(c, { t: 'rf', op: 'boxgone', by: me }); log(`$ ${me} opened the Hoard Strongbox`); return; }
+  if (op === 'ext') { const v = Math.max(0, Math.min(6000, d.v | 0)), cl = riftCls(d.c), l = Math.max(1, Math.min(20, d.l | 0)); riftScore(me, cl, l, v, v, 1, false);
+    const rank = rift.week.findIndex(e => e.n.toLowerCase() === me.toLowerCase()) + 1; send(c, { t: 'rf', op: 'board', ...riftBoard() });
+    if (v >= 150) { const msg = { t: 'rf', op: 'ann', n: me, v, rank: rank === 1 && rift.week[0].v === v ? 1 : 0 }; broadcast(null, msg); } log(`$ ${me} escaped the rift with ${v} marks`); return; }
+  if (op === 'hi') { if ((d.wk | 0) !== riftWk() && String(d.sn || '') !== riftSn()) return; const cl = riftCls(d.c), l = Math.max(1, Math.min(20, d.l | 0));
+    riftScore(me, cl, l, (d.wk | 0) === riftWk() ? Math.max(0, Math.min(6000, d.wb | 0)) : 0, String(d.sn || '') === riftSn() ? Math.max(0, Math.min(500000, d.st | 0)) : 0, 0, true); return; }
+}
 const CHEST_CD = 1800; let chestAt = 0, chestBy = '';   // the arena chest, shared by everyone
 const chestLeft = () => Math.max(0, Math.round(CHEST_CD - (Date.now() - chestAt) / 1000));
 function broadcast(from, obj, skippable) { const f = frame(JSON.stringify(obj)); for (const c of clients.values()) { if (c === from || c.dead) continue; const q = c.sock.writableLength || 0;
@@ -349,6 +386,8 @@ function onMessage(c, text) {
     // the Bloodsand Chest: the first player to finish opening it wins; it is gone for everyone for 30 minutes
     if (chestLeft() > 0) send(c, { t: 'ac', left: chestLeft(), by: chestBy, win: 0 });
     else { chestAt = Date.now(); chestBy = String(c.p.n).slice(0, 24); send(c, { t: 'ac', left: CHEST_CD, by: chestBy, win: 1 }); broadcast(c, { t: 'ac', left: CHEST_CD, by: chestBy }); log(`$ ${chestBy} looted the Bloodsand Chest`); }
+  } else if (d && d.t === 'rf' && c.p) {
+    onRift(c, d);
   } else if (d && d.t === 'wh' && typeof d.name === 'string' && typeof d.txt === 'string' && c.p && c.p.n) {
     // whispers go only to the player they are meant for
     const tn = Date.now(); if (!c.whT || tn - c.whT > 5000) { c.whT = tn; c.whN = 0; }
