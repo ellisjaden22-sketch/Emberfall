@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 117;
+const VERSION = 118;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -7028,6 +7028,10 @@ function slotDeny(i){ if(typeof i!=='number') return; const b=document.getElemen
     if(z==='crypt'&&prev!==null){ const grp=!!me.party||(typeof COMP!=='undefined'&&COMP.length>0);
       if(!grp){ banner('GROUP RECOMMENDED','Hollowdeep Crypt hits hard: bring a party','boss'); sysMsg('Hollowdeep Crypt is a group dungeon for levels 13-15. Its monsters hit about 1.6 times harder than the open world; most heroes fall here alone.','c-yell'); } } }catch(e){} },1000); }
 
+/* v1.18: the Bulwark was rage-starved early on: Sundering Strike cost 20 rage and his swings give 10, so he could only Strike every
+   other swing. At 12 rage he kills about as fast as the Barbarian from level 1 to 10 (6.5 / 9.3 / 8.3 s against 5.9 / 8.1 / 7.6 s)
+   while losing less health, which suits a tank. */
+{ const a=ABIL.warden.find(x=>x.id==='strike'); if(a) a.cost=12; }
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
   if(q.type==='kill'&&q.n>=3) q.n=Math.ceil(q.n*1.5); else if(q.type==='gather'&&q.n>=3) q.n=Math.ceil(q.n*1.6);

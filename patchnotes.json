@@ -1,9 +1,9 @@
 {
- "version": "v1.17",
- "title": "Sharper combat, a fuller world",
+ "version": "v1.18",
+ "title": "The Bulwark finds his rage",
  "date": "30 Nov 2026",
- "text": "Combat that answers every press, fairer levelling, scenery that finally shows up, and steeds that stop skating.\n\n• Pressing an ability too early now flashes its slot red instead of doing nothing\n• A jump pressed just before you land now fires the moment you touch down\n• Getting hit shook the screen twice, and also shook it for hits you dodged; now there is one shake, sized by the damage you actually took\n• Levels 6 to 9 give more XP per kill (it rises smoothly from monster level 5 to 10 instead of jumping at 10), and levels 16 to 19 need less XP\n• The Bulwark's Sundering Strike hits 25% harder: he levelled two to three times slower than the other heroes\n• Stuns on monsters now have diminishing returns: a second stun within 15 seconds lasts half as long and later ones only interrupt. A new stun never cuts short one that is already running\n✨ Entering Hollowdeep Crypt alone now warns you that it is a group dungeon\n✨ Farmsteads, shrines, ruined watchtowers, ice crystal fields, broken colonnades, wells, mushroom rings and caldera spires now appear in the world. They never found room before. Everything already placed stays exactly where it was, and the new pieces show up in the World Editor\n• The Midnight Charger, the Emberhorn Elk and the other classic steeds no longer skate: their strides match the ground they cover\n• The young adventurers now walk over to the training dummies and practise on them\n• Smoother frame rate in busy areas: far-away monsters skip per-frame work, distance checks are cheaper and the minimap redraws less often",
+ "text": "A balance pass from a full levelling simulation of every hero.\n\n• Sundering Strike now costs 12 rage instead of 20. The Bulwark was rage-starved early on and could only Strike every other swing; he now kills about as fast as the Barbarian from level 1 to 10 while taking less damage",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-11-30T20:26:41Z"
+ "time": "2026-11-30T21:18:11Z"
 }
