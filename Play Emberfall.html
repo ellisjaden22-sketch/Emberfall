@@ -439,7 +439,7 @@ body.touch canvas{touch-action:none}
   <div class="lg-bg"></div><div class="embers" id="embers"></div>
   <svg class="lg-hills" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300 L0 190 L120 150 L210 175 L330 105 L420 140 L520 80 L600 120 L700 95 L790 150 L900 70 L980 110 L1080 60 L1170 120 L1280 90 L1380 140 L1470 110 L1600 160 L1600 300Z" fill="rgba(10,6,4,.75)"/><path d="M0 300 L0 240 L160 215 L300 235 L460 200 L640 230 L760 210 L820 150 L830 128 L842 150 L852 132 L866 150 L880 210 L1040 225 L1200 205 L1380 235 L1600 215 L1600 300Z" fill="#070403"/></svg>
   <div class="lg-wrap">
-    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.18</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
+    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.19</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
     <div id="realmBox" class="hidden"><div class="rbt">Join a realm</div><div class="rbr"><input id="realmIn" placeholder="Realm address, e.g. myrealm.onrender.com or 192.168.1.20:8080" spellcheck="false"><button id="realmGo" class="gold">Join</button><button id="realmSolo">Play solo</button></div></div>
     <div id="dlBar" class="hidden"><span>Get the game app:</span><a href="/downloads/Emberfall-Windows.zip" class="dlb" download>⊞ Windows</a><a href="/downloads/Emberfall-Mac.zip" class="dlb" download> Mac</a><a href="/downloads/Emberfall-Linux.zip" class="dlb" download>🐧 Linux</a><a href="#" class="dlb" id="dlMobile">📱 iPhone · iPad · Android</a><small>or just play right here in your browser</small></div>
     <div class="lg-cols">
@@ -562,7 +562,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 118;
+const VERSION = 119;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -1805,7 +1805,7 @@ function sendPresence(force){ if(KICKED) return;
   const LIM=(room&&room.maxP)||3900; const ixs=JSON.stringify(p.ix); if(ixs===sendPresence.ixs&&t-(sendPresence.ixT||0)<4) delete p.ix; else { sendPresence.ixs=ixs; sendPresence.ixT=t; }
   let s=JSON.stringify(p);
   while(s.length>LIM && p.ch.length){p.ch.shift();s=JSON.stringify(p)}
-  while(s.length>LIM && p.a.length>4){p.a.shift();s=JSON.stringify(p)}
+  while(s.length>LIM && p.a.length>4){ const per=Math.max(8,(JSON.stringify(p.a).length/p.a.length)|0); p.a.splice(0,Math.min(p.a.length-4,Math.ceil((s.length-LIM)/per))); s=JSON.stringify(p); }
   if(s.length>LIM && p.ix){ delete p.ix; sendPresence.ixs=''; s=JSON.stringify(p); }
   if(s.length>LIM && p.w){ const me0=me; p.w=p.w.map(e=>{ const m=mobById[e[0]]; return [e,m?Math.hypot(m.x-me0.x,m.y-me0.y)-(m.tgt?1e5:0):0]; }).sort((a,b)=>a[1]-b[1]).map(e=>e[0]);
     while(s.length>LIM && p.w.length>8){ p.w.length=Math.floor(p.w.length*.85); s=JSON.stringify(p); } }
@@ -2234,13 +2234,12 @@ function onMobDeath(m){ EV.emit('kill',m);
   let credit = m.tag===MY_U||isCompU(m.tag);
   if(!credit && me.party && m.tag){ const o=othersByU.get(m.tag); if(o && o.pt===me.party && dist(o.x,o.y,me.x,me.y)<1000) credit=true; }
   if(!credit || me.dead) return;
-  try{ profOnKill(m); }catch(e){}
   const diff=m.lv-Math.min(me.c.lvl,15); const mult=diff<=-5?.1:diff<=-3?.45:diff>=3?1.3:1;
   const xp=m.t.xp?m.t.xp:m.t.key==='lich'?6000:m.t.key==='wyrm'?1600:m.t.boss?900:Math.round((14+11*m.lv)*mult*(m.t.elite?3:1)*(1+1.2*clamp((m.lv-5)/5,0,1)));
   gainXp(xp); fct(m.rx,m.ry-30,'+'+xp+' xp','#c9a0f0');
   if(m.t.elite&&!m.t.boss) toast(`${m.t.name} defeated!`);
   lootFor(m);
-  questEvent('kill',m.t.key,1); trackKill(m);
+  EV.emit('killCredit',m);
 }
 
 /* =====================================================================
@@ -2248,16 +2247,16 @@ function onMobDeath(m){ EV.emit('kill',m);
    ===================================================================== */
 function curAbils(){ return ABIL[me.c.cls]; }
 const PVP_MUL=.55;
-function pvpFoe(o){ return !!(me&&o&&!o.ai&&!o.d&&!me.dead&&pvpOn(me.x,me.y)&&pvpOn(o.rx,o.ry)&&!(me.party&&o.pt===me.party)&&!bgAlly(o)); }
+function pvpFoe(o){ return !!(me&&o&&(!o.ai||o.arena)&&!o.d&&!me.dead&&pvpOn(me.x,me.y)&&pvpOn(o.rx,o.ry)&&!(me.party&&o.pt===me.party)&&!bgAlly(o)); }
 function arenaEnter(){ if(!me) return; if(me.c.lvl<5) return err('You must be level 5 to fight in the arena'); if(me.mounted) dismount();
   const [sx,sy]=AR.shr[Math.random()*2|0]; me.x=(sx+(Math.random()-.5)*2)*TS; me.y=(sy+(Math.random()-.5)*2)*TS; me.target=null; me.auto=false; me.hp=me.mhp;
   banner('BLOODSAND ARENA','Free-for-all · every hero is your enemy','win'); sysMsg('⚔ You enter the Bloodsand Arena. Inside the ring of stones you are safe; beyond it, any hero not in your party can attack you. Defeat costs nothing: release to return to a shrine. Talk to a Keeper or type -o to leave.','c-xp');
   try{ snd('horn'); }catch(e){} sendPresence(true); }
 function arenaLeave(){ if(!me) return; if(me.dead) release(); me.x=AR.gate.x; me.y=AR.gate.y; me.target=null; me.auto=false; me.rootU=0; sysMsg('You leave the Bloodsand Arena.'); sendPresence(true); }
-function hitPlayer(o,d,vis,crit){ pushAct(12,o.u,Math.round(d*(1+pvpGear('d'))),vis||0); fct(o.rx,o.ry-26,crit?d+'!':d,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); }
+function hitPlayer(o,d,vis,crit){ if(o&&o.arena){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); o.hp-=dd; o.hurtT=now(); o.tgU=MY_U; fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+4); if(o.hp<=0) arbDie(o,me); return; } pushAct(12,o.u,Math.round(d*(1+pvpGear('d'))),vis||0); fct(o.rx,o.ry-26,crit?d+'!':d,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); }
 function arenaHud(){ let el=$('arenaHud'); const on=!!(me&&inArena(me.x,me.y)); if(!on){ if(el) el.style.display='none'; return; }
   if(!el){ el=document.createElement('div'); el.id='arenaHud'; el.className='panel'; document.body.appendChild(el); } el.style.display='block'; const P=me.c.pvp||{k:0,d:0,best:0,st:0}, safe=arenaSafe(me.x,me.y);
-  const foes=[...others.values()].filter(o=>!o.ai&&inArena(o.rx,o.ry)&&!(me.party&&o.pt===me.party)).length;
+  const foes=[...others.values()].filter(o=>(!o.ai||(o.arena&&!o.d))&&inArena(o.rx,o.ry)&&!(me.party&&o.pt===me.party)).length;
   el.innerHTML=`<b>⚔ Bloodsand Arena</b> <span class="${safe?'safe':'war'}">${safe?'Safe zone':'PvP active'}</span><br><small>Kills ${P.k} · Deaths ${P.d} · Streak ${P.st||0} (best ${P.best}) · ${foes} rival${foes===1?'':'s'} here</small><br><small>${achestStatus()}</small>`; }
 function targetEnt(){
   const tg=me.target; if(!tg) return null;
@@ -4663,7 +4662,7 @@ function impactFX(m,dir,wk,crit,scale){ if(!m||Math.hypot(m.rx/TS-CAM.tx,m.ry/TS
   if(crit) P3(X,Y,Z,0,0,0,.12,.55*sz,F.glow?F.c[0]:'#ffffff',{glow:true,drag:1}); }
 function impSnd(m,mul){ const F=MATFX[MOBMAT[m.t.key]||'flesh']; if(!cdOk('imp'+m.id,.09)) return; try{ snd(F.snd,m.rx,m.ry,mul||.8); }catch(e){} }
 function weapKind(L){ const w=(L&&L.weapon)||''; return /dagger|nightfang/.test(w)?'stab':/morningstar|hammer|club|staff|solace|mace/.test(w)?'blunt':/bow|wand|orb/.test(w)?'magic':'blade'; }
-function hitStop(m,dur){ const t=now(); HSU=Math.max(HSU,t+dur); if(m) m.hsU=t+dur; }
+function hitStop(m,dur){ const t=now(); if(dur>=.08) HSU=Math.max(HSU,t+Math.min(dur,.03)); if(m) m.hsU=t+dur; }
 function camPunch(k){ CAM.punch=Math.min(1,Math.max(CAM.punch||0,k)); }
 function visualMobHit(m,u,vis,self){
   if(!m) return; m.atkT=now(); try{ mobSnd(m,'attack'); }catch(e){} const p=entPos('p',u); if(!(now()-(m.swingT||0)<.75)) m.swingT=now();
@@ -5683,11 +5682,11 @@ function drawHorse0(o){ const M=MOUNTS[o.m]||MOUNTS[1]; const cel=!!M.celestial,
   const graze=free?Math.pow(Math.max(0,Math.sin(t*.22+o.x*1.3)),3):0, br=1+Math.sin(t*(1.6+mv*3))*.014, bank=(o.an&&o.an.bankS)||0;
   mreset(); mtr(o.x,o.y+SM.y,o.z); mry(-o.face); mtr(0,1.3,0); mrz(SM.p); mrx(bank*.6); mtr(0,-1.3,0);
   /* legs: transverse gallop (hind-left, hind-right, fore-left, fore-right); at rest one hind hoof is cocked */
-  const HG=horseG(o), GA=.62+.38*HG, GL=.55+.45*HG; for(const [fr,s,of] of [[1,1,gaitOf(.54,.25,HG)],[1,-1,gaitOf(.42,.75,HG)],[0,1,gaitOf(.12,0,HG)],[0,-1,gaitOf(0,.5,HG)]]){ const th=ph-of*6.283, A1=Math.sin(th)*(fr?.35:.5)*mv*GA, lift=Math.max(0,Math.cos(th))*mv*GL;
+  const HG=horseG(o), GA=.62+.38*HG, GL=.55+.45*HG; for(const [fr,s,of] of [[1,1,gaitOf(.54,.25,HG)],[1,-1,gaitOf(.42,.75,HG)],[0,1,gaitOf(.12,0,HG)],[0,-1,gaitOf(0,.5,HG)]]){ let th=ph-of*6.283, A1=Math.sin(th)*(fr?.35:.5)*mv*GA, lift=Math.max(0,Math.cos(th))*mv*GL;
     const cock=(!fr&&s>0)?idle*Math.pow(Math.max(0,Math.sin(t*.35+o.x)),2):0, paw=(fr&&s>0&&free)?idle*Math.max(0,Math.sin(t*.8+o.z*2))**8:0;
     mpush();
-    if(fr){ mtr(.6,1.1,s*.21); mrz(A1-.04+paw*.6); P(GEO.sph,.32,.44,.2,lt,E,0,-.08,0,A); P(GEO.limb,.17,.5,.18,col,E,0,0,0,A); mtr(0,-.5,0); P(GEO.sph,.135,.14,.13,col,E,0,0,0,A);
-      mrz(-lift*1.5-paw*1.4); P(GEO.limb,.105,.4,.11,sock,E,0,0,0,A); mtr(0,-.4,0); P(GEO.sph,.12,.12,.12,sock,E,0,0,0,A); mrz(lift*.5-A1*.6+.1+paw*.5); }
+    if(fr){ mtr(.6,1.1,s*.21); const IK=dsFrontIK(o,s,th,A1,lift,mv); if(IK&&IK[3]) mtr(0,-IK[3],0); mrz((IK?IK[0]:A1-.04)+paw*.6); P(GEO.sph,.32,.44,.2,lt,E,0,-.08,0,A); P(GEO.limb,.17,.5,.18,col,E,0,0,0,A); mtr(0,-.5,0); P(GEO.sph,.135,.14,.13,col,E,0,0,0,A);
+      mrz((IK?IK[1]:-lift*1.5)-paw*1.4); P(GEO.limb,.105,.4,.11,sock,E,0,0,0,A); mtr(0,-.4,0); P(GEO.sph,.12,.12,.12,sock,E,0,0,0,A); mrz((IK?IK[2]:lift*.5-A1*.6+.1)+paw*.5); }
     else { mtr(-.62,1.22,s*.22); mrz(A1+.25+cock*.08); P(GEO.sph,.48,.54,.24,lt,E,0,-.12,0,A); P(GEO.limb,.25,.4,.25,col,E,0,0,0,A); mtr(0,-.4,0); P(GEO.sph,.16,.16,.16,col,E,0,0,0,A);
       mrz(-.78-lift*.5-cock*.25); P(GEO.limb,.15,.37,.15,col,E,0,0,0,A); mtr(0,-.37,0); P(GEO.sph,.13,.15,.12,sock,E,0,0,0,A);
       mrz(.53+lift*1.1+cock*.55-A1*.3); P(GEO.limb,.1,.32,.105,sock,E,0,0,0,A); mtr(0,-.32,0); P(GEO.sph,.12,.12,.12,sock,E,0,0,0,A); mrz(-lift*.4+cock*.5); }
@@ -5873,7 +5872,7 @@ function updateUI(){ try{ arenaHud(); }catch(e){}
     else if(te.kind==='p'){ if(te.self){name=c.name;lvl=c.lvl;hp=me.hp;mhp=me.mhp;col=myNameCol();glyph=CLS[c.cls].glyph;tag='You'} else { const o=te.e; name=o.n;lvl=o.l;hp=o.hp;mhp=o.mhp;col=nameCol(o);glyph=CLS[o.c].glyph;tag=CLS[o.c].name+(o.pt?' · Party: '+o.pt:'')+(o.d?' · Dead':'');} tf.classList.add('friendly'); }
     else { const n=te.e; name=n.name; lvl='—'; hp=1;mhp=1; col=n.col; glyph='☺'; tag='<'+n.title+'> Press F to talk'; tf.classList.add('friendly'); }
     { const ta=$('tActs'); const key=te.kind==='p'&&!te.self?te.u+'|'+(te.e.pt===me.party&&me.party?1:0):''; if(ta.dataset.k!==key){ ta.dataset.k=key; ta.innerHTML=''; if(key){ const o=te.e; { const tb=document.createElement('button'); tb.textContent='Trade'; tb.onclick=()=>startTrade(o); ta.appendChild(tb); } if(canInvite(o.pt)){ const b=document.createElement('button'); b.className='gold'; b.textContent='Invite to party'; b.onclick=()=>inviteTo(o); ta.appendChild(b); } else if(me.party&&o.pt===me.party&&amLeader()){ const b=document.createElement('button'); b.textContent='Remove from party'; b.onclick=()=>kickMember(o); ta.appendChild(b); } } } }
-    $('tName').textContent=name; $('tName').style.color=te.kind==='p'?col:te.kind==='m'?(m=>m.t.boss?'#ff7a3a':m.t.elite?'#ffd56a':'#ff6a5a')(te.e):'#ffe9a0'; $('tHp').parentElement.classList.toggle('low',clamp(hp/mhp,0,1)<.3&&te.kind!=='n'); $('tLvl').textContent=lvl; chipBar('tChip',clamp(hp/mhp,0,1),te.kind+':'+((te.e&&(te.e.id||te.e.u))||name)); $('tHp').style.width=(clamp(hp/mhp,0,1)*100)+'%'; $('tHpT').textContent=te.kind==='n'?'':`${Math.ceil(hp)} / ${mhp}`; $('tTag').textContent=tag; { const rb=$('tResB'), o=te.kind==='p'?(te.self?null:te.e):null, rs=te.self?[Math.round(me.res),me.mres,CLS[me.c.cls].res]:(o&&o.rs?[o.rs[0],o.rs[1],CLS[o.c]?CLS[o.c].res:'mana']:null); if(rs&&rs[1]>0){ rb.style.display=''; rb.className='bar '+rs[2]; $('tRes').style.width=(clamp(rs[0]/rs[1],0,1)*100)+'%'; $('tResT').textContent=`${rs[0]} / ${rs[1]}`; } else rb.style.display='none'; }
+    $('tName').textContent=name; $('tName').style.color=te.kind==='p'?col:te.kind==='m'?(m=>m.t.boss?'#ff7a3a':m.t.elite?'#ffd56a':'#ff6a5a')(te.e):'#ffe9a0'; $('tHp').parentElement.classList.toggle('low',clamp(hp/mhp,0,1)<.3&&te.kind!=='n'); $('tLvl').textContent=lvl; chipBar('tChip',clamp(hp/mhp,0,1),te.kind+':'+((te.e&&(te.e.id||te.e.u))||name)); $('tHp').style.width=(clamp(hp/mhp,0,1)*100)+'%'; $('tHpT').textContent=te.kind==='n'?'':`${Math.ceil(hp)} / ${mhp}`; $('tTag').textContent=tag; { const rb=$('tResB'), o=te.kind==='p'?(te.self?null:te.e):null, rs=te.self?[Math.round(me.res),me.mres,CLS[me.c.cls].res]:(o&&(o.rs||o.ai)?(R=>R?[Math.round(R[0]),Math.round(R[1]),CLS[o.c]?CLS[o.c].res:'mana']:null)(typeof memberRes==='function'?memberRes(o):o.rs):null); if(rs&&rs[1]>0){ rb.style.display=''; rb.className='bar '+rs[2]; $('tRes').style.width=(clamp(rs[0]/rs[1],0,1)*100)+'%'; $('tResT').textContent=`${rs[0]} / ${rs[1]}`; } else rb.style.display='none'; }
     $('tPort').textContent=glyph; $('tPort').style.background=`radial-gradient(circle at 35% 30%,${shade(col,.2)},${shade(col,-.55)})`;
   } else tf.classList.add('hidden');
   // xp
@@ -6569,7 +6568,7 @@ const compMax=z=>z&&z.k==='raid'?7:4;
 const isCompU=u=>typeof u==='string'&&u.startsWith('ai-');
 function compZoneHere(){ if(!me) return null; if(inVault(me.x,me.y)||dist(me.x,me.y,VAULT.gate.x,VAULT.gate.y)<420) return {k:'vault',n:'the Sunken Vault'}; if(inRaid(me.x,me.y)||dist(me.x,me.y,RAID.gate.x,RAID.gate.y)<420) return {k:'raid',n:'Cinderhold'};
   for(const n of NPCS) if(n.sell==='boss'&&dist(me.x,me.y,n.x,n.y)<n.zr) return {k:'boss',n:n.bossName,x:n.bx,y:n.by,r:n.zr+260}; return null; }
-function compInZone(){ const z=COMPZ; if(!z||!me) return false; if(z.k==='vault') return inVault(me.x,me.y)||vaultNear(me.x,me.y)||dist(me.x,me.y,VAULT.gate.x,VAULT.gate.y)<900;
+function compInZone(){ const z=COMPZ; if(!z||!me) return false; if(z.k==='world') return true; if(z.k==='vault') return inVault(me.x,me.y)||vaultNear(me.x,me.y)||dist(me.x,me.y,VAULT.gate.x,VAULT.gate.y)<900;
   if(z.k==='raid') return inRaid(me.x,me.y)||dist(me.x,me.y,RAID.gate.x,RAID.gate.y)<900; return dist(me.x,me.y,z.x,z.y)<z.r; }
 const realParty=()=>partyMembers().filter(o=>!o.ai);
 function compHire(cls){ const z=compZoneHere(); if(!z) return err('Companions only join you at a dungeon, the raid or a world boss.'); if(realParty().length) return err('You already have a party. Companions are for heroes who go in alone.');
@@ -6578,7 +6577,7 @@ function compHire(cls){ const z=compZoneHere(); if(!z) return err('Companions on
   const o={ai:1,u,peer:'ai:'+u,n:D.n,c:cls,l:lvl,pt:me.party||'',x:me.x-Math.cos(a)*40,y:me.y-Math.sin(a)*40,f:me.face,mhp:Math.round(me.mhp*D.hp),d:false,sl:0,iv:false,mt:0,b:0,wr:2,z:gZone(me.x,me.y),atk:0,cast:0,tgt:null,stuck:0,ooc:0};
   o.rx=o.x; o.ry=o.y; o.hp=o.mhp; compResInit(o); COMP.push(o); others.set(o.peer,o); othersByU.set(u,o);
   chatLine(`${D.n} the ${CLS[cls].name} joins you.`,'c-party'); renderCompHud(); }
-function compRemove(o){ const i=COMP.indexOf(o); if(i>=0) COMP.splice(i,1); others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); for(const m of mobs){ if(m.threat) delete m.threat[o.u]; if(m.tgt===o.u) m.tgt=''; } if(me&&me.target&&me.target.kind==='p'&&me.target.id===o.u) me.target=null; }
+function compRemove(o){ if(o.advA){ o.advA.joined=false; o.advA=null; } const i=COMP.indexOf(o); if(i>=0) COMP.splice(i,1); others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); for(const m of mobs){ if(m.threat) delete m.threat[o.u]; if(m.tgt===o.u) m.tgt=''; } if(me&&me.target&&me.target.kind==='p'&&me.target.id===o.u) me.target=null; }
 function compDismissAll(quiet,why){ if(!COMP.length) return; for(const o of [...COMP]) compRemove(o); COMPZ=null; if(!quiet) chatLine(why||'Your companions head home.','c-party'); renderCompHud(); }
 // the hire window
 function openHire(n){ const z=compZoneHere()||{k:n.sell==='raid'?'raid':n.sell==='vault'?'vault':'boss',n:n.bossName}, max=compMax(z), solo=!realParty().length;
@@ -7139,7 +7138,7 @@ function advMake(A){ const D=A.D, u='adv-'+D.n.toLowerCase(); const o={ai:1,adv:
 function advDrop(A){ if(!A.o) return; others.delete(A.o.peer); if(othersByU.get(A.o.u)===A.o) othersByU.delete(A.o.u); A.o=null; A.seg=-1; }
 function advSay(o,txt,force){ const t=now(); if(!force&&t-ADV.sayT<25) return; ADV.sayT=t; o.bubble=txt; o.bubbleT=t+6; chatLine(txt,'c-say','',{n:o.n+' (Adventurer)',col:CLS[o.c].col}); }
 function advTick(){ if(!me||!ADV.ready) return; const overworld=me.y<OWH*TS, t=now();
-  for(const A of ADV.list){ const {P,i,u}=advState(A); let x, y, f=A.o?A.o.f:0, moving=false;
+  for(const A of ADV.list){ if(A.joined){ if(A.o) advDrop(A); continue; } const {P,i,u}=advState(A); let x, y, f=A.o?A.o.f:0, moving=false;
     if(P.k==='dwell'){ x=P.x; y=P.y; }
     else { const d=Math.min(P.len,u/P.dur*P.len); let k=1; while(k<P.cum.length-1&&P.cum[k]<d) k++; const a=P.path[k-1], b=P.path[k], seg=P.cum[k]-P.cum[k-1]||1, r=(d-P.cum[k-1])/seg;
       x=a[0]+(b[0]-a[0])*r; y=a[1]+(b[1]-a[1])*r; f=Math.atan2(b[1]-a[1],b[0]-a[0]); moving=true; }
@@ -7147,15 +7146,15 @@ function advTick(){ if(!me||!ADV.ready) return; const overworld=me.y<OWH*TS, t=n
     if(!near){ advDrop(A); continue; } const o=A.o||advMake(A);
     o.vx=moving?(x-o.x)*30:0; o.vy=moving?(y-o.y)*30:0; o.x=o.rx=x; o.y=o.ry=y; o.f=f; o.moving=moving; o.mt=moving&&P.ride?(o.l>=16?3:o.l>=12?2:1):0; o.z=gZone(x,y);
     if(A.seg!==i){ A.seg=i; if(P.k==='dwell'){ o.emote=P.em?{k:P.em,t0:t}:null; o.emk=P.em||''; if(dist(x,y,me.x,me.y)<460&&Math.random()<.6){ const L=Math.random()<.3?ADVSAY.rest:ADVSAY.any; advSay(o,L[Math.floor(Math.random()*L.length)]); } } else { o.emote=null; o.emk=''; } }
-    const dd=dist(x,y,me.x,me.y); if(dd<200&&!ADV.greeted.has(o.u)&&!me.dead){ ADV.greeted.add(o.u); const g=ADVSAY.greet[Math.floor(Math.random()*ADVSAY.greet.length)].replace('{n}',me.c.name); if(!moving){ o.emote={k:'wave',t0:t}; } advSay(o,g,true); } } }
+    } }
 { const _upd=update; update=function(dt){ _upd(dt); try{ advTick(); }catch(e){ if(!advTick.err){ advTick.err=1; console.warn('adventurers',e); } } }; }
 setTimeout(()=>{ try{ advBuild(); }catch(e){ console.warn('adventurers',e); } },2500);
-function advTalk(o){ const A=ADV.list.find(a=>a.o===o); let where='';
+function advTalk(o){ const A=ADV.list.find(a=>a.o===o); let where=''; try{ if(!o.moving) o.emote={k:'wave',t0:now()}; advSay(o,ADVSAY.greet[Math.floor(Math.random()*ADVSAY.greet.length)].replace('{n}',me.c.name),true); }catch(e){}
   if(A){ const {P}=advState(A); where=P.k==='move'?`I'm on my way to ${P.to}.`:`Resting at ${P.at} for a bit, then on to ${P.next}.`; }
   const tip=ADVSAY.any[Math.floor(Math.random()*ADVSAY.any.length)];
   dlg(`<div class="nhead"><div><h2 style="color:${CLS[o.c].col}">${esc(o.n)}</h2><small>&lt;Adventurer&gt; · Level ${o.l} ${CLS[o.c].name}</small></div></div>
     <p>"${esc(where)} ${esc(tip)}"</p><p style="font-size:12px;color:var(--dim)">Wandering adventurers are computer-controlled heroes who travel between Emberfall's towns. They aren't real players.</p>
-    <div class="btns"><button id="avW">👋 Wave</button><button id="avX">Close</button></div>`);
+    <div class="btns"><button id="avI">➕ Invite to group</button><button id="avW">👋 Wave</button><button id="avX">Close</button></div>`); $('avI').onclick=()=>{ closeDlg(); advInvite(o); };
   $('avW').onclick=()=>{ try{ doEmote('wave'); }catch(e){} o.emote={k:'wave',t0:now()}; advSay(o,`Safe travels, ${me.c.name}!`,true); closeDlg(); }; $('avX').onclick=closeDlg; }
 { const _pm=portraitMenu; portraitMenu=function(e,u){ const o=othersByU.get(u); if(o&&o.adv){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} return advTalk(o); } return _pm.apply(this,arguments); }; }
 
@@ -7203,7 +7202,7 @@ setTimeout(()=>{ try{ const sb=$('bagSort'); if(sb&&!$('bagSalv')){ const b=docu
    damage meter; more wandering adventurers, from fresh level 2s to veterans, who level up as the days go by.
    ===================================================================== */
 const RESCOL={mana:'#3d7bff',rage:'#d8402c',energy:'#e8c23a'};
-function memberRes(o){ if(o.ai&&!o.adv) return [o.res||0,o.mres||100]; return Array.isArray(o.rs)?o.rs:null; }
+function memberRes(o){ if(o.ai&&!o.adv) return [o.res||0,o.mres||100]; if(o.adv){ const ty=(CLS[o.c]||{}).res, busy=o.swingT&&now()-o.swingT<4, w=Math.sin(now()*1.7+o.l); return [ty==='rage'?(busy?55+30*w:0):(busy?65+25*w:100),100]; } return Array.isArray(o.rs)?o.rs:null; }
 /* the group frames get a second bar */
 setInterval(()=>{ try{ if(!me) return; const pf=$('party'); if(!pf) return;
   for(const d of pf.querySelectorAll('.pmember')){ const o=othersByU.get(d.dataset.u); if(!o) continue; let b=d.querySelector('.pres');
@@ -7588,6 +7587,103 @@ function slotDeny(i){ if(typeof i!=='number') return; const b=document.getElemen
    other swing. At 12 rage he kills about as fast as the Barbarian from level 1 to 10 (6.5 / 9.3 / 8.3 s against 5.9 / 8.1 / 7.6 s)
    while losing less health, which suits a tank. */
 { const a=ABIL.warden.find(x=>x.id==='strike'); if(a) a.cost=12; }
+/* v1.19: the drawn steeds' front legs plant. Through the stance half of each stride the hoof is pinned to a point on the ground
+   (where it touched down) and the shoulder-knee-hoof chain is solved to reach it, easing in over the first 12% of the stance
+   and back to the free swing over the last 20%. A plant the leg can no longer reach lets go early. */
+function dsFrontIK(o,s,th,A1,lift,mv){
+  const AN=o.an||o, key=s>0?'_fpR':'_fpL', c=Math.cos(th);
+  if(mv<.3||c>=0){ AN[key]=null; return null; }
+  const L1=.5, L2=.585, M=CUR, nA=A1-.04, nK=-lift*1.5, nW=lift*.5-A1*.6+.1;
+  const tt=((th%6.2832)+6.2832)%6.2832, u=clamp((tt-1.5708)/3.1416,0,1);
+  let F=AN[key];
+  if(!F){ const Lt=L1+L2, lx=Lt*Math.sin(nA), ly=-Lt*Math.cos(nA), hx=M[0]*lx+M[4]*ly+M[12], hz=M[2]*lx+M[6]*ly+M[14];
+    let gy; try{ gy=standY(hx*TS,hz*TS); }catch(e){ return null; } F=AN[key]={x:hx,z:hz,y:gy+.055}; }
+  const a=M[0],b=M[4],cc=M[8],d=M[1],e=M[5],f=M[9],g=M[2],h=M[6],i=M[10];
+  const det=a*(e*i-f*h)-b*(d*i-f*g)+cc*(d*h-e*g); if(!(Math.abs(det)>1e-9)) return null;
+  const px=F.x-M[12], py=F.y-M[13], pz=F.z-M[14];
+  const lx=((e*i-f*h)*px-(b*i-cc*h)*py+(b*f-cc*e)*pz)/det, ly=(-(d*i-f*g)*px+(a*i-cc*g)*py-(a*f-cc*d)*pz)/det;
+  let D=Math.hypot(lx,ly); if(D>L1+L2+.3){ AN[key]=null; return null; }
+  let w=Math.min(1,u/.12,(1-u)/.2); w=w*w*(3-2*w);
+  /* a gallop lifts the chest further than the leg reaches: the shoulder joint sinks into the chest (up to 16 cm) instead */
+  const reach=L1+L2-.004, dy=Math.sqrt(Math.max(0,D*D-lx*lx)), drop=Math.min(.16,Math.max(0,dy-Math.sqrt(Math.max(0,reach*reach-lx*lx))))*w;
+  const ly2=ly+drop; D=clamp(Math.hypot(lx,ly2),.3,reach);
+  const phi=Math.atan2(lx,-ly2), al=Math.acos(clamp((L1*L1+D*D-L2*L2)/(2*L1*D),-1,1)), kn=Math.PI-Math.acos(clamp((L1*L1+L2*L2-D*D)/(2*L1*L2),-1,1));
+  return [nA+(phi+al-nA)*w, nK+(-kn-nK)*w, nW+(0-nW)*w, drop];
+}
+
+/* v1.19 event bus step 4: profession, quest and kill-tracking rewards listen for 'killCredit' (a kill you get credit for)
+   instead of being hard-wired into onMobDeath. Each runs on its own, so one failing can no longer stop the others. */
+EV.on('killCredit',m=>profOnKill(m));
+EV.on('killCredit',m=>questEvent('kill',m.t.key,1));
+EV.on('killCredit',m=>trackKill(m));
+/* v1.19: invite a wandering adventurer into your group. They leave their route and fight beside you as a companion anywhere
+   (the world, a dungeon, the raid or a world boss); dismiss them, or let them fall, and they go back to their travels. */
+function advInvite(o){ const A=ADV.list.find(a=>a.o===o); if(!A||!me) return;
+  if(realParty().length) return err('You already have a party of players. Adventurers join heroes who travel alone.');
+  if(COMPZ&&COMPZ.k!=='world'&&COMP.length) return err('Dismiss your hired companions first.');
+  if(COMP.length>=4) return err('Your group is full (4 companions).');
+  if(COMP.some(c=>c.advA===A)) return;
+  if(!COMPZ) COMPZ={k:'world',n:'the open world'};
+  const D=COMPDEF[A.D.c]; if(!D) return err(`${A.D.n} can't join right now.`);
+  const u='ai-'+(++compSeq), lvl=me.c.lvl, a=COMP.length*1.3+1;
+  const c={ai:1,u,peer:'ai:'+u,n:A.D.n,c:A.D.c,l:lvl,pt:me.party||'',x:o.x,y:o.y,f:o.f||0,mhp:Math.round(me.mhp*D.hp),d:false,sl:0,iv:false,mt:0,b:0,wr:A.D.wr||2,ar:A.D.ar,z:gZone(o.x,o.y),atk:0,cast:0,tgt:null,stuck:0,ooc:0,advA:A};
+  c.rx=c.x; c.ry=c.y; c.hp=c.mhp; compResInit(c); A.joined=true; advDrop(A);
+  COMP.push(c); others.set(c.peer,c); othersByU.set(u,c);
+  c.emote={k:'wave',t0:now()}; try{ advSay(c,['Lead the way!','Glad for the company.','Let\'s go!','Right behind you, '+me.c.name+'.'][Math.random()*4|0],true); }catch(e){}
+  chatLine(`${A.D.n} the ${CLS[A.D.c].name} joins your group.`,'c-party'); renderCompHud(); }
+/* v1.19 riders sit like riders. The v1.15/v1.16 poses kept the legs out of the steed by spreading the thighs almost flat
+   (50-66 degrees) with nearly straight knees, and sat the rider over the withers. Measured riding posture (hip flexion 50-60 degrees,
+   knee angle about 110 degrees, lower leg hanging under the knee against the barrel) gives this pose for every hero: thighs forward
+   and a little out (th -.95, ab .45), knees bent (kn 1.2), shins turned back in so they hang down the horse's sides (kz .55), and
+   the seat 30 cm further back, in the saddle behind the withers (15 cm on the pig). Each hero's seat height is measured in this pose
+   so the crotch rests on the saddle. Robes still drape over the barrel, as robes do. */
+SEATBACK[1]=.3; SEATBACK[7]=.15;
+(function(){ const P1={th:-.95,ab:.45,kn:1.2,kz:.55}, P7={th:-.95,ab:.6,kn:1.1,kz:.6};
+  const S={warden:[.468,.506],barbarian:[.581,.485],arcanist:[.453,.492],assassin:[.204,.234],hunter:[.335,.397],mender:[.791,.808],bard:[.314,.324]};
+  for(const c in S){ if(!HRIG[c]) continue; const R=Object.assign({},P1,{seat:S[c][0]}); R[4]=Object.assign({},P1,{seat:S[c][0]}); R[7]=Object.assign({},P7,{seat:S[c][1]}); HRIG[c].ride=R; } })();
+
+/* ======================================================================================================
+   v1.19 Bloodsand Arena bots: when you step into the arena, computer-controlled heroes join the fight. They are a free-for-all:
+   they duel you and each other, use their class's signature move, heal if they're healers, and come back from the shrines
+   8 s after they fall. Kills and deaths against them count on your arena record and give Honor, like a real rival.
+   They are local to you (other players see their own), the same as companions.
+   ====================================================================================================== */
+const ARB={list:[],seq:0,max:3,on:true,names:['Kael','Brynja','Osric','Mirelle','Thane','Vex','Ilsa','Corvin','Saska','Dorran','Faye','Hollis']};
+function arbMake(i){ const cls=Object.keys(COMPDEF)[(Math.random()*7)|0], D=COMPDEF[cls], u='arb-'+(++ARB.seq), sh=AR.shr[(i+1)%2];
+  const used=new Set(ARB.list.map(q=>q.n)), free=ARB.names.filter(n=>!used.has(n)), nm=free[(Math.random()*free.length)|0]||ARB.names[0];
+  const o={ai:1,arena:1,u,peer:'arb:'+u,n:nm,c:cls,l:me.c.lvl,ti:'Arena Champion',pt:'',x:(sh[0]+(Math.random()-.5)*3)*TS,y:(sh[1]+(Math.random()-.5)*3)*TS,f:0,mhp:Math.round(me.mhp*D.hp*1.05),d:false,sl:0,iv:false,mt:0,b:0,wr:2+(Math.random()*3|0),ar:2+(Math.random()*3|0),z:'arena',atk:0,cast:0,stuck:0,cd:{},swingT:0,vx:0,vy:0};
+  o.rx=o.x; o.ry=o.y; o.hp=o.mhp; compResInit(o); others.set(o.peer,o); othersByU.set(u,o); ARB.list.push(o); return o; }
+function arbClear(){ for(const o of ARB.list){ others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); } ARB.list.length=0; }
+function arbFoes(o){ const F=[]; if(me&&!me.dead&&pvpOn(me.x,me.y)) F.push({p:me,x:me.x,y:me.y}); for(const q of ARB.list) if(q!==o&&!q.d&&pvpOn(q.x,q.y)) F.push({p:q,x:q.x,y:q.y}); return F; }
+function arbHit(o,tg,amt,crit){ const dmg=Math.max(1,Math.round(amt)); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+6);
+  if(tg===me){ me.pvpBy={u:o.u,n:o.n,t:now()}; takeDamage(dmg,null,0); }
+  else { tg.hp-=dmg; tg.hurtT=now(); fct(tg.rx,tg.ry-26,crit?dmg+'!':dmg,crit?'#ffb02e':'#ff8a6a',crit); if(tg.hp<=0) arbDie(tg,o); } spark(tg===me?me.x:tg.rx,tg===me?me.y:tg.ry,CLS[o.c].col||'#fff'); }
+function arbDie(o,by){ if(o.d) return; o.d=true; o.hp=0; o.diedAt=now(); o.moving=false; o.cast=0; o.b=0;
+  if(by===me){ const P=me.c.pvp=me.c.pvp||{k:0,d:0,best:0,st:0}; P.k++; P.st=(P.st||0)+1; P.best=Math.max(P.best,P.st); stat('pvpKills',1); persist(); try{ pvpKillReward(o); }catch(e){}
+    toast(`You defeated ${o.n}!`); sysMsg(`⚔ You defeated ${o.n}! Kill streak: ${P.st}.`,'c-xp'); if(P.st>=3) banner(P.st>=5?'UNSTOPPABLE':'KILLING SPREE',`${P.st} kills in a row`,'win'); }
+  else if(by) sysMsg(`⚔ ${by.n} defeated ${o.n}.`); }
+function arbTick(dt){ if(!me||!ARB.on) return; const here=inArena(me.x,me.y);
+  if(!here){ if(ARB.list.length) arbClear(); return; }
+  while(ARB.list.length<ARB.max) arbMake(ARB.list.length);
+  const t=now(), sc=compScale(me.c.lvl);
+  for(const o of ARB.list){ const D=COMPDEF[o.c]; o.l=me.c.lvl;
+    if(o.d){ if(t-o.diedAt>8){ const sh=AR.shr[(Math.random()*2)|0]; o.x=o.rx=(sh[0]+(Math.random()-.5)*3)*TS; o.y=o.ry=(sh[1]+(Math.random()-.5)*3)*TS; o.mhp=Math.round(me.mhp*D.hp*1.05); o.hp=o.mhp; o.d=false; compResInit(o); } continue; }
+    compResTick(o,dt,true);
+    // heal themselves when hurt (healers, and the Bard a little)
+    if(D.heal&&o.hp/o.mhp<.55&&!o.cast&&compResCan(o,4)){ o.cast=t+1.4; o.b|=4; o.moving=false; }
+    if(o.cast){ if(t>=o.cast){ o.cast=0; o.b&=~4; compSpend(o,4); const amt=Math.round(COMPD20*D.heal*sc*D.int*.8); o.hp=Math.min(o.mhp,o.hp+amt); fct(o.rx,o.ry-26,'+'+amt,'#7dff8a'); } continue; }
+    const F=arbFoes(o); if(!F.length){ // wait at the edge of the sand
+      const sh=AR.shr[o.u.charCodeAt(o.u.length-1)%2]; compStep(o,(sh[0]+(sh[0]<AR.cx?7:-7))*TS,sh[1]*TS,140,dt); continue; }
+    F.sort((a,b)=>dist(o.x,o.y,a.x,a.y)-dist(o.x,o.y,b.x,b.y)); let tg=F[0]; if(o.tgU){ const k=F.find(f=>f.p.u===o.tgU||(f.p===me&&o.tgU===MY_U)); if(k&&dist(o.x,o.y,k.x,k.y)<dist(o.x,o.y,tg.x,tg.y)+160) tg=k; } o.tgU=tg.p===me?MY_U:tg.p.u;
+    const d=dist(o.x,o.y,tg.x,tg.y), rng=D.rng*(D.rng>100?1:1);
+    if(d>rng){ compStep(o,tg.x,tg.y,175,dt); continue; }
+    o.moving=false; o.f=Math.atan2(tg.y-o.y,tg.x-o.x);
+    if(t>=(o.atkT||0)){ o.atkT=t+D.int*(.9+Math.random()*.2); o.swingT=t; o.atk=(o.atk||0)+1;
+      const base=COMPD20*sc*D.dps*D.int*.55, crit=Math.random()<.12; let amt=base*(crit?1.6:1)*(.9+Math.random()*.2);
+      if(t>=(o.cd.sig||0)&&compSpend(o,compResT(o)==='mana'?12:30)){ o.cd.sig=t+9; amt*=2.2; fct(o.rx,o.ry-44,{warden:'Shield Slam',barbarian:'Execute',assassin:'Eviscerate',hunter:'Aimed Shot',arcanist:'Arcane Blast',mender:'Smite',bard:'Discord'}[o.c]||'Strike','#ffd36a'); }
+      arbHit(o,tg.p,amt,crit); } } }
+{ const _u=update; update=function(dt){ _u(dt); try{ arbTick(dt); }catch(e){ if(!arbTick.err){ arbTick.err=1; console.warn('arena bots',e); } } }; }
+
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
   if(q.type==='kill'&&q.n>=3) q.n=Math.ceil(q.n*1.5); else if(q.type==='gather'&&q.n>=3) q.n=Math.ceil(q.n*1.6);
