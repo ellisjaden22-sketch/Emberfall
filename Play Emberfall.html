@@ -439,7 +439,7 @@ body.touch canvas{touch-action:none}
   <div class="lg-bg"></div><div class="embers" id="embers"></div>
   <svg class="lg-hills" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300 L0 190 L120 150 L210 175 L330 105 L420 140 L520 80 L600 120 L700 95 L790 150 L900 70 L980 110 L1080 60 L1170 120 L1280 90 L1380 140 L1470 110 L1600 160 L1600 300Z" fill="rgba(10,6,4,.75)"/><path d="M0 300 L0 240 L160 215 L300 235 L460 200 L640 230 L760 210 L820 150 L830 128 L842 150 L852 132 L866 150 L880 210 L1040 225 L1200 205 L1380 235 L1600 215 L1600 300Z" fill="#070403"/></svg>
   <div class="lg-wrap">
-    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.16</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
+    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.17</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
     <div id="realmBox" class="hidden"><div class="rbt">Join a realm</div><div class="rbr"><input id="realmIn" placeholder="Realm address, e.g. myrealm.onrender.com or 192.168.1.20:8080" spellcheck="false"><button id="realmGo" class="gold">Join</button><button id="realmSolo">Play solo</button></div></div>
     <div id="dlBar" class="hidden"><span>Get the game app:</span><a href="/downloads/Emberfall-Windows.zip" class="dlb" download>⊞ Windows</a><a href="/downloads/Emberfall-Mac.zip" class="dlb" download> Mac</a><a href="/downloads/Emberfall-Linux.zip" class="dlb" download>🐧 Linux</a><a href="#" class="dlb" id="dlMobile">📱 iPhone · iPad · Android</a><small>or just play right here in your browser</small></div>
     <div class="lg-cols">
@@ -562,7 +562,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 116;
+const VERSION = 117;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -582,7 +582,9 @@ function hash2(x,y,s=0){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Mat
 function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
   const a=hash2(xi,yi,s),b=hash2(xi+1,yi,s),c=hash2(xi,yi+1,s),d=hash2(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 function fbm(x,y,s){return vnoise(x,y,s)*.57+vnoise(x*2.03,y*2.03,s+7)*.29+vnoise(x*4.1,y*4.1,s+13)*.14}
-const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, dist=(a,b,c,d)=>{ const x=a-c, y=b-d; return Math.sqrt(x*x+y*y); };
+/* v1.17 event bus: game rules emit what happened ('hurt', 'hit', 'xp', 'kill'); presentation and readouts listen. A listener that throws never breaks the rule that emitted. */
+const EV={L:{},on(k,f){ (this.L[k]||(this.L[k]=[])).push(f); },emit(k,a){ const L=this.L[k]; if(L) for(let i=0;i<L.length;i++) try{ L[i](a); }catch(e){} }};
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
   if(f>0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}else{r*=1+f;g*=1+f;b*=1+f}
   return `rgb(${r|0},${g|0},${b|0})`}
@@ -1522,7 +1524,7 @@ QUESTS.push(
 );
 
 const SPAWN={x:TOWN.x*TS+16,y:(TOWN.y+4)*TS};
-const xpNeed=l=>Math.round(190*Math.pow(l,1.72)*(l>15?1+(l-15)*.12:1));
+const xpNeed=l=>Math.round(190*Math.pow(l,1.72)*(l>15?1+(l-15)*.04:1));
 const MAXLVL=20, BAGMAX=24;
 const RAR=['Common','Uncommon','Rare','Epic','Legendary'];
 const NAMECOLS=[null,['Crimson','#ff4d4d'],['Ember','#ff8c2e'],['Gold','#ffd34a'],['Lime','#a6ff4d'],['Emerald','#2ee07c'],['Teal','#36f0d6'],['Sky','#5cc8ff'],['Royal','#4d7cff'],['Violet','#a56bff'],['Rose','#ff6fc8'],['Pearl','#f6f0e4'],['Silver','#a9b0c0']];
@@ -1777,7 +1779,7 @@ function updateRealm(){
 }
 setInterval(updateRealm,2000);
 
-function pushAct(kind,tgt,amt,vis,x,y){ if(kind===0||kind===1||kind===4||kind===7) try{ meterAdd(kind===0?0:1,+amt||0); }catch(e){} if((kind===1||kind===4||kind===7)&&tgt!==MY_U&&typeof tgt==='string'){ const o=othersByU.get(tgt); if(o&&!canHelp(o)) return; } // kinds: 0 dmg mob,1 heal,2 stun,3 taunt,4 hot,5 root,6 visual,7 absorb
+function pushAct(kind,tgt,amt,vis,x,y){ if(kind===0) EV.emit('hit',{tgt,amt:+amt||0}); if(kind===0||kind===1||kind===4||kind===7) try{ meterAdd(kind===0?0:1,+amt||0); }catch(e){} if((kind===1||kind===4||kind===7)&&tgt!==MY_U&&typeof tgt==='string'){ const o=othersByU.get(tgt); if(o&&!canHelp(o)) return; } // kinds: 0 dmg mob,1 heal,2 stun,3 taunt,4 hot,5 root,6 visual,7 absorb
   const a=[++actSeq,kind,tgt,Math.round(amt||0),vis||0]; if(x!==undefined){ a.push(Math.round(x),Math.round(y||0)); }
   myActs.push(a); if(myActs.length>28) myActs.shift();
   if(amHost && kind!==6 && kind!==7 && kind<12) hostApplyAct(MY_U,me.c.cls,a);
@@ -1956,7 +1958,8 @@ function hostApplyAct(u,cls,a){
     const m=mobById[tgt]; if(!m||m.dead||m.evade) return;
     if(!m.tag) m.tag=u;
     if(kind===0){ m.hp-=m.t.raid?amt*RAIDD.take*(RAIDD.sc||1):amt; if(m.t.dummy) m.hp=Math.max(1,m.hp); m.hit=t; m.threat[u]=(m.threat[u]||0)+amt*(cls==='warden'?2.4:1)+1; if(m.hp<=0){ m.hp=0; killMob(m); } }
-    else if(kind===2){ m.stunU=t+amt/1000/(m.t.boss?3:1); m.threat[u]=(m.threat[u]||0)+20; }
+    else if(kind===2){ let d=amt/1000/(m.t.boss?3:1); if(!m.t.dummy){ m._stN=t-(m._stT||-99)<15?(m._stN||0)+1:0; m._stT=t; if(m._stN===1) d*=.5; else if(m._stN>=2) d=.1; }   /* v1.17: 2nd stun within 15 s lasts half, later ones only interrupt */
+      m.stunU=Math.max(m.stunU||0,t+d); m.threat[u]=(m.threat[u]||0)+20; }
     else if(kind===3){ let mx=0; for(const k in m.threat) mx=Math.max(mx,m.threat[k]); m.threat[u]=mx+60; m.tgt=u; }
     else if(kind===5){ if(!m.t.boss) m.rootU=t+amt/1000; m.threat[u]=(m.threat[u]||0)+10; }
   } else if(kind===1||kind===4){
@@ -2143,14 +2146,14 @@ function mobHitsMe(a){ const mob=mobById[a[3]], vis=a[4]|0; takeDamage(Math.max(
   if(vis===5){ me.rootU=now()+2; err('Entangled!'); }
   if(vis===6){ me.dots=me.dots.filter(d=>d.src!==a[3]); me.dots.push({src:a[3],amt:Math.max(1,Math.round(a[2]*.35)),left:4,next:now()+1.5}); err('Poisoned!'); }
 }
-function takeDamage(amt,mob,vis){ if(me&&amt>0) me.hurtT=now(); try{ if(me&&amt>me.mhp*.08) shake(Math.min(6,amt/me.mhp*30)); }catch(e){}
+function takeDamage(amt,mob,vis){ if(me&&amt>0) me.hurtT=now();
   if(!me||me.dead) return; if(gm.god){ if(mob) visualMobHit(mob,MY_U,vis||0,true); return; } const cl=CLS[me.c.cls]; if(me.evasionU>now()&&Math.random()<.5){ fct(me.x,me.y-44,'Dodge','#bfffd8'); return; } if(me.stealth) breakStealth(); let d=amt*cl.mit*(1-TAL('mit'))*(TAL('last')&&me.hp<me.mhp*.3?.7:1); if(me.bulwark>now()) d*=.5; if(buffOn('ward')) d*=.85; if(me.avatarU>now()) d*=.7; d*=1-songFx().mit; if(mob&&mob.t) d*=1-((mob.t.ranged||vis>0)?(me.sres||0):(me.armorDR||0)); d=Math.max(1,Math.round(d));
   let absorbed=0; if(me.absorb>0 && me.absorbU>now()){ absorbed=Math.min(me.absorb,d); me.absorb-=absorbed; d-=absorbed; }
   me.hp-=d; me.lastCombat=now(); if(cl.res==='rage') me.res=Math.min(100,me.res+(d+absorbed)/2.5);
   if(d>0) fct(me.x,me.y-24,'-'+d,'#ff5a4a',true);
   if(absorbed) fct(me.x+16,me.y-38,'('+absorbed+' absorbed)','#9fd8ff');
   if(mob) visualMobHit(mob,MY_U,vis||0,true);
-  hurtFlash=Math.min(1,hurtFlash+d/me.mhp*3); if(d>me.mhp*.12) shake(6);
+  EV.emit('hurt',{amt,d,absorbed,mob});
   if(me.cast && !me.cast.pushed){ me.cast.t0+=.25; me.cast.pushed=true; }
   if(d>0&&cdOk('hurt',.75)) snd('hurt',null,null,me.c.cls==='mender'||me.c.cls==='assassin'?1.35:1);
   if(me.hp<=0){ me.hp=0; die(); }
@@ -2159,7 +2162,7 @@ function healMe(amt,from){ if(me.dead) return; const before=me.hp; me.hp=Math.mi
   if(h>0) fct(me.x,me.y-30,'+'+h,'#6dff7a'); sparkle(me.x,me.y,'#9dffb0'); }
 function die(){ try{ snd('die'); }catch(e){} if(me&&me.pvpBy&&now()-me.pvpBy.t<10&&(inArena(me.x,me.y)||inBG(me.x,me.y))){ const P=me.c.pvp=me.c.pvp||{k:0,d:0,best:0,st:0}; P.d++; P.st=0; pushAct(14,me.pvpBy.u,0,0); sysMsg(`⚔ ${me.pvpBy.n} defeated you. Release to return to a shrine.`,'c-err'); } if(me) me.pvpBy=null; if(me){ me.song=0; me.banner=null; me.encoreU=0; } stat('deaths',1); me.dead=true; me.cast=null; me.mounted=0; me.emote=null; me.auto=false; me.hots=[]; me.dots=[]; me.dash=null; me.absorb=0; me.absorbU=0; me.cp=0; me.rootU=0; me.shoutU=me.rapidU=me.markU=me.avatarU=me.evasionU=me.stepU=me.stepHide=me.faceLockU=me.encoreU=me.bulwark=0; me.sanct=null; me.leap=null; try{ if(me.stealth) breakStealth(); }catch(e){} me.stealth=false; me.diedAt=now(); document.getElementById('deathWin').classList.remove('hidden'); sysMsg('You have died.','c-err'); sendPresence(true); }
 function release(){ me.dead=false; if(inBG(me.x,me.y)){ const q=bgSpawnPt(me.bgTeam||1); me.x=q[0]; me.y=q[1]; } else if(inArena(me.x,me.y)){ const [sx,sy]=AR.shr[Math.random()*2|0]; me.x=(sx+(Math.random()-.5)*2)*TS; me.y=(sy+(Math.random()-.5)*2)*TS; me.hp=me.mhp; } else if(inRaid(me.x,me.y)){ const q=raidCheckpoint(); me.x=q[0]; me.y=q[1]; } else if(me.y>=OWH*TS){ me.x=VAULT.start.x; me.y=VAULT.start.y; } else { const g=restPoint(me.x,me.y); me.x=g.x; me.y=g.y; } me.rootU=0; me.dots=[]; me.hots=[]; me.absorb=0; me.absorbU=0; me.cp=0; me.hp=(inArena(me.x,me.y)||inBG(me.x,me.y))?me.mhp:Math.round(me.mhp*.7); me.res=CLS[me.c.cls].res==='rage'?0:me.mres*.7; document.getElementById('deathWin').classList.add('hidden'); me.target=null; sparkle(me.x,me.y,'#fff3b0'); sendPresence(true); }
-function gainXp(n){
+function gainXp(n){ EV.emit('xp',n);
   const c=me.c; if(c.lvl>=MAXLVL){ return; }
   c.xp+=n; chatLine(`You gain ${n} experience.`,'c-xp');
   while(c.lvl<MAXLVL && c.xp>=xpNeed(c.lvl)){ c.xp-=xpNeed(c.lvl); c.lvl++; recalc(); me.hp=me.mhp; if(CLS[c.cls].res==='mana') me.res=me.mres;
@@ -2222,7 +2225,7 @@ function lootFor(m){
 }
 
 /* ---------- death credit ---------- */
-function onMobDeath(m){
+function onMobDeath(m){ EV.emit('kill',m);
   try{ if(m.kbA!=null&&now()-(m.hit||-9)<.25&&Math.hypot(m.rx-me.x,m.ry-me.y)<420){ hitStop(m,m.t.boss?.16:.09); camPunch(m.t.boss?.8:.35); if(m.t.boss) shake(6); } }catch(e){}
   try{ mobSnd(m,'die'); }catch(e){}
   m.deathT=now(); m.dx=m.rx; m.dy=m.ry; deathBurst(m);
@@ -2233,7 +2236,7 @@ function onMobDeath(m){
   if(!credit || me.dead) return;
   try{ profOnKill(m); }catch(e){}
   const diff=m.lv-Math.min(me.c.lvl,15); const mult=diff<=-5?.1:diff<=-3?.45:diff>=3?1.3:1;
-  const xp=m.t.xp?m.t.xp:m.t.key==='lich'?6000:m.t.key==='wyrm'?1600:m.t.boss?900:Math.round((14+11*m.lv)*mult*(m.t.elite?3:1)*(m.lv>=10?2.2:1));
+  const xp=m.t.xp?m.t.xp:m.t.key==='lich'?6000:m.t.key==='wyrm'?1600:m.t.boss?900:Math.round((14+11*m.lv)*mult*(m.t.elite?3:1)*(1+1.2*clamp((m.lv-5)/5,0,1)));
   gainXp(xp); fct(m.rx,m.ry-30,'+'+xp+' xp','#c9a0f0');
   if(m.t.elite&&!m.t.boss) toast(`${m.t.name} defeated!`);
   lootFor(m);
@@ -2275,7 +2278,7 @@ function useAbility0(i){
   if(ab.execute){ const te=targetEnt(); const lim=me.c.eq.weapon&&me.c.eq.weapon.leg==='barbarian'?.35:.25; if(te&&te.kind==='m'&&te.e.hp/te.e.mhp>lim) return err(`Execute only works on enemies below ${Math.round(lim*100)}% health`); if(te&&te.kind==='p'&&te.e.hp/te.e.mhp>lim) return err(`Execute only works on enemies below ${Math.round(lim*100)}% health`); }
   if(me.cast){ if(me.cast.t0+me.cast.dur-t<QWIN&&!ab.noGcd){ me.qAb={i,at:t}; return; } return err('Already casting'); }
   if(me.dash){ if(FEEL.dashBuffer) me.qAb={i,at:t}; return; }
-  if(!ab.noGcd && me.gcd>t){ if(me.gcd-t<QWIN) me.qAb={i,at:t}; return; }
+  if(!ab.noGcd && me.gcd>t){ if(me.gcd-t<QWIN) me.qAb={i,at:t}; else slotDeny(i); return; }
   if((me.cds[ab.id]||0)>t){ if((me.cds[ab.id]||0)-t<QWIN) { me.qAb={i,at:t}; return; } return err('Not ready yet'); }
   if(ab.stealth&&me.stealth){ breakStealth(); return; }
   if(ab.stealth&&inCombat()) return err("You can't hide while in combat");
@@ -5372,12 +5375,12 @@ function addEditorProps(d,LIST){ const PL=LIST||(WE&&Array.isArray(WE.props)?WE.
       case 'sign': gAdd(d,RC,x,y0,z,0,.1,1.4*S,.1,wood); box(x,y0+1.3*S,z,1*S,.4*S,.06,[.6,.45,.25],r); break;
       case 'grave': gAdd(d,RB,x,y0+.35*S,z,r,.55*S,.7*S,.13*S,[.5,.5,.5]); gAdd(d,RS,x,y0+.7*S,z,r,.55*S,.25*S,.13*S,[.5,.5,.5]); break;
       case 'hay': gAdd(d,RC,x,y0,z,r,.82*S,.8*S,.82*S,[.8,.68,.36]); break; } }catch(e){} } }
-function addWilds2(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0,sx,sy,sz,col,e); const R=mulberry32(9191);
+function addWilds2(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0,sx,sy,sz,col,e); const R=mulberry32(9191), LATE=[];
   const wood=[.34,.22,.12], dark=[.2,.13,.08], stoneC=[.55,.53,.5], straw=[.8,.68,.36], plaster=[.88,.82,.7], roofC=[.56,.3,.17];
   const okT=(tx,ty)=>{ const t=tAt(tx,ty); return !SOLID.has(t)&&t!==T.WATER&&t!==T.LAVA&&t!==T.PATH&&t!==T.BRIDGE&&t!==T.ICE&&ty>3&&ty<OWH-4&&tx>3&&tx<MW-4&&Math.hypot(tx-TOWN.x,ty-TOWN.y)>TOWN.r+6; };
   const farFrom=(x,z,r)=>!NPCS.some(n=>Math.hypot(n.x/TS-x,n.y/TS-z)<r)&&!POIS.some(p=>Math.hypot(p.x-x,p.y-z)<(p.r||4)+r*.6)&&!NODES.some(n=>Math.hypot(n.tx-x,n.ty-z)<2)&&Math.hypot(x-LAIR.x,z-LAIR.y)>12;
   const place=(n,fn,zones,cr,sep)=>{ cr=cr||2; let c=0; for(let tries=0;tries<n*90&&c<n;tries++){ const tx=5+Math.floor(R()*(MW-10)), ty=5+Math.floor(R()*(OWH-10)); if(!okT(tx,ty)) continue; const z=zmap[ty*MW+tx]; if(zones&&!zones.includes(z)) continue;
-      let clear=true; for(let dy=-cr;dy<=cr&&clear;dy++)for(let dx=-cr;dx<=cr;dx++) if(!okT(tx+dx,ty+dy)){ clear=false; break; } if(!clear||!farFrom(tx,ty,sep||8)||!levelAt(tx+.5,ty+.5,cr)||wallDist(tx,ty)<Math.min(3,cr+1)) continue; decoRun(tx+.5,ty+.5,()=>fn(tx+.5,ty+.5,z,R)); c++; } return c; };
+      let clear=true; for(let dy=-cr;dy<=cr&&clear;dy++)for(let dx=-cr;dx<=cr;dx++) if(!okT(tx+dx,ty+dy)){ clear=false; break; } if(!clear||!farFrom(tx,ty,sep||8)||!levelAt(tx+.5,ty+.5,cr)||wallDist(tx,ty)<Math.min(3,cr+1)) continue; decoRun(tx+.5,ty+.5,()=>fn(tx+.5,ty+.5,z,R)); c++; } if(c<n&&DECOL) LATE.push([DECOL,n-c,fn,zones,cr,sep]); return c; };
   const NAMES={farm:['Oldfield Farm','Barrow Croft','Hollin Farmstead','Wheatwhistle Farm','Greywater Croft','Sunnybrook Farm'],hunt:["Hunter's Rest",'Stag Hollow Camp','Fernwatch Camp','Bramble Lodge','Wolfsbane Camp'],
     shrine:['Shrine of the Dawn','Wayfarer Shrine','Moonwell Shrine','Shrine of Embers','Frostlight Shrine','Shrine of Tides'],grave:['Gloamfen Barrows','The Forgotten Graves','Hollow Yard'],tower:['Old Watch','Broken Beacon','The Lonely Spire','Raven Tower'],
     ice:['Shiverglass Field','The Frozen Teeth','Rimeheart Hollow'],ash:['Ashfang Spires','The Ember Vents','Cindermaw'],well:['Wishing Well',"Shepherd's Well"],ruin:['Fallen Colonnade','Gate of Kings','Sunken Plaza']};
@@ -5441,6 +5444,20 @@ function addWilds2(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||
   // --- wildflower meadows and berry bushes
   DECOL="wildflower meadows and berry bushes"; place(60,(x,z,zn,R)=>{ const cols=[[.95,.85,.3],[.9,.4,.55],[.6,.55,.95],[1,1,1]]; const c=cols[Math.floor(R()*cols.length)]; for(let i=0;i<9;i++){ const px=x+(R()-.5)*2.6, pz=z+(R()-.5)*2.6; gAdd(d,RS,px,hgt(px,pz)+.12,pz,0,.16,.12,.16,c,.25); }
     if(R()<.5){ const y1=hgt(x+1,z); gAdd(d,RBL,x+1,y1+.35,z,R()*6,.9,.6,.8,[.22,.42,.16]); for(let k=0;k<6;k++) gAdd(d,RS,x+1+(R()-.5)*.8,y1+.4+R()*.3,z+(R()-.5)*.6,0,.1,.1,.1,[.8,.1,.15],.4); } },['meadow','lake','forest'],1,3);
+  /* v1.17: farmsteads, shrines, watchtowers, ice crystal fields and colonnades never found a free spot by random tries (frozen
+     ground was not allowed and the tries mostly landed outside their zones). Whatever is still missing is placed now by walking
+     every tile of its zones in a shuffled order. Own seed and ids from sc20001, so everything placed above keeps its id. */
+  try{ const R2=mulberry32(11717), seq0=DECOSEQ||0; DECOSEQ=Math.max(seq0,20000);
+    const okT2=(tx,ty)=>okT(tx,ty)||(tAt(tx,ty)===T.ICE&&zmap[ty*MW+tx]==='frost'&&ty>3&&ty<OWH-4&&tx>3&&tx<MW-4);
+    for(const [label,need,fn,zones,cr0,sep] of LATE){ if(!zones) continue; const cr=Math.max(1,(cr0||2)-1), C=[];
+      for(let ty=5;ty<OWH-5;ty++) for(let tx=5;tx<MW-5;tx++) if(zones.includes(zmap[ty*MW+tx])&&okT2(tx,ty)) C.push(ty*MW+tx);
+      let c=0; for(let i=C.length-1;i>=0&&c<need;i--){ const j=Math.floor(R2()*(i+1)), v=C[j]; C[j]=C[i]; C[i]=v; const tx=v%MW, ty=(v/MW)|0;
+        let clear=true; for(let dy=-cr;dy<=cr&&clear;dy++) for(let dx=-cr;dx<=cr;dx++) if(!okT2(tx+dx,ty+dy)){ clear=false; break; }
+        if(!clear||!farFrom(tx,ty,sep||8)||!levelAt(tx+.5,ty+.5,cr)||wallDist(tx,ty)<Math.min(3,cr+1)) continue;
+        DECOL=label; const z=zmap[ty*MW+tx]; decoRun(tx+.5,ty+.5,()=>fn(tx+.5,ty+.5,z,R2)); c++; }
+      (window.__LATE=window.__LATE||{})[label]=c+'/'+need; }
+    DECOSEQ=seq0; }catch(e){ console.warn('late scenery',e); }
+
 }
 function addArena(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0,sx,sy,sz,col,e);
   const stone=[.6,.5,.4], dark=[.3,.24,.18], red=[.62,.1,.07], gold=[.92,.72,.32], iron=[.14,.13,.13];
@@ -5613,7 +5630,7 @@ function addLandmarks(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,r
 }
 /* ---------- mount ---------- */
 /* ---------- v17: mounts rebuilt with real anatomy and a four-beat gallop ---------- */
-function steedMotion(walk,mv,cel,g,m){ g=g??1; const t=now(), ph=walk*.45, b=.35+.65*g, _dr=(m&&typeof SRIG==='object'&&SRIG[m]&&SRIG[m].plant)?rigDrop(m,mv,g):0; return {ph, y:-_dr+.1*mv*b*(.5+.5*Math.sin((g<.5?ph*2:ph)+1.0))+(cel?.1+Math.sin(t*2)*.05:0), p:.065*mv*b*Math.sin(ph+2.6)}; }
+function steedMotion(walk,mv,cel,g,m){ g=g??1; const t=now(), ph=walk*.45, b=.35+.65*g, _dr=(m&&typeof SRIG==='object'&&SRIG[m]&&SRIG[m].plant)?rigDrop(m,mv,g):(m&&typeof SKSTEED==='object'&&!SKSTEED[m]&&!cel?.03*mv*b:0); return {ph, y:-_dr+.1*mv*b*(.5+.5*Math.sin((g<.5?ph*2:ph)+1.0))+(cel?.1+Math.sin(t*2)*.05:0), p:.065*mv*b*Math.sin(ph+2.6)}; }
 function drawCelestial(o){ return drawHorse(o); }
 const STEED_LEATHER=[.3,.17,.08], STEED_METAL=[.56,.6,.68]; LEATHERS.add(STEED_LEATHER); METALS.add(STEED_METAL);
 /* v84: the Black Stallion (formerly the Chestnut Steed) and Celestara, the Celestial Steed, are sculpted models with their own legs,
@@ -5657,7 +5674,7 @@ setInterval(()=>{ try{ if(typeof me!=='undefined'&&me&&me.c&&OPT.heroModels!==fa
 
 function drawHorse(o){ if(skDrawSteed(o)) return; const md=MATD; MATD=6; const M0=MOUNTS[o.m]||MOUNTS[1]; if(M0.mane) HAIRS.add(M0.mane); try{ return drawHorse0(o); } finally{ MATD=md; } }
 function drawHorse0(o){ const M=MOUNTS[o.m]||MOUNTS[1]; const cel=!!M.celestial, t=now(), mv=o.mv||0, idle=1-mv, free=!!o.free;
-  const SM=steedMotion(o.walk||0,mv,cel,horseG(o)), ph=SM.ph, A=cel?.5:1, E=cel?.35:0; if(o.an===me&&mv>.3&&!cel){ const hb=Math.floor(ph/1.5708); if(me._hb!==hb){ me._hb=hb; try{ snd('hoof',null,null,.55); }catch(e){} } }
+  const SM=steedMotion(o.walk||0,mv,cel,horseG(o),o.m), ph=SM.ph, A=cel?.5:1, E=cel?.35:0; if(o.an===me&&mv>.3&&!cel){ const hb=Math.floor(ph/1.5708); if(me._hb!==hb){ me._hb=hb; try{ snd('hoof',null,null,.55); }catch(e){} } }
   const col=cel?[.42,.68,1]:M.col, deep=cel?[.3,.38,.9]:M.col.map(v=>v*.8), lt=cel?[.62,.82,1]:M.col.map(v=>Math.min(1,v*1.16+.03));
   const ash=!!M.ashborn, mane=cel?[.85,.93,1]:M.mane, hoof=cel?[.8,.95,1]:ash?[1,.28,.04]:[.09,.07,.06], hoofE=cel?1.6:ash?1.3:0;
   const sock=cel?[.36,.5,.95]:M.armor?[.8,.8,.84]:M.elk?M.col.map(v=>v*.55):M.col.map(v=>v*.5);
@@ -5666,7 +5683,7 @@ function drawHorse0(o){ const M=MOUNTS[o.m]||MOUNTS[1]; const cel=!!M.celestial,
   const graze=free?Math.pow(Math.max(0,Math.sin(t*.22+o.x*1.3)),3):0, br=1+Math.sin(t*(1.6+mv*3))*.014, bank=(o.an&&o.an.bankS)||0;
   mreset(); mtr(o.x,o.y+SM.y,o.z); mry(-o.face); mtr(0,1.3,0); mrz(SM.p); mrx(bank*.6); mtr(0,-1.3,0);
   /* legs: transverse gallop (hind-left, hind-right, fore-left, fore-right); at rest one hind hoof is cocked */
-  const HG=horseG(o), GA=.62+.38*HG, GL=.55+.45*HG; for(const [fr,s,of] of [[1,1,gaitOf(.54,.25,HG)],[1,-1,gaitOf(.42,.75,HG)],[0,1,gaitOf(.12,0,HG)],[0,-1,gaitOf(0,.5,HG)]]){ const th=ph-of*6.283, A1=Math.sin(th)*(fr?.78:.62)*mv*GA, lift=Math.max(0,Math.cos(th))*mv*GL;
+  const HG=horseG(o), GA=.62+.38*HG, GL=.55+.45*HG; for(const [fr,s,of] of [[1,1,gaitOf(.54,.25,HG)],[1,-1,gaitOf(.42,.75,HG)],[0,1,gaitOf(.12,0,HG)],[0,-1,gaitOf(0,.5,HG)]]){ const th=ph-of*6.283, A1=Math.sin(th)*(fr?.35:.5)*mv*GA, lift=Math.max(0,Math.cos(th))*mv*GL;
     const cock=(!fr&&s>0)?idle*Math.pow(Math.max(0,Math.sin(t*.35+o.x)),2):0, paw=(fr&&s>0&&free)?idle*Math.max(0,Math.sin(t*.8+o.z*2))**8:0;
     mpush();
     if(fr){ mtr(.6,1.1,s*.21); mrz(A1-.04+paw*.6); P(GEO.sph,.32,.44,.2,lt,E,0,-.08,0,A); P(GEO.limb,.17,.5,.18,col,E,0,0,0,A); mtr(0,-.5,0); P(GEO.sph,.135,.14,.13,col,E,0,0,0,A);
@@ -7219,8 +7236,8 @@ function advLvl(D){ if(!D.grow) return D.l; return Math.min(MAXLVL,D.l+Math.max(
     if(o.l!==L){ const up=o.l&&L>o.l; o.l=L; o.wr=Math.min(3,Math.floor(L/6)); o.ar=Math.min(3,Math.floor(L/7));
       if(up&&dist(o.x,o.y,me.x,me.y)<900){ try{ const [X,Y,Z]=ph3(o.x,o.y,1); burst3(X,Y,Z,'#ffd36a',40,3,{glow:true,up:1.5}); sfx('level'); }catch(e){} o.emote={k:'cheer',t0:t}; chatLine(`✨ ${o.n} reached level ${L}!`,'c-xp'); } }
     /* the young ones walk over to a training dummy at their stop and practise on it (never on thin air) */
-    if(A.D.spar){ const S=advState(A); if(S.P.k==='dwell'){ const P=S.P; A.dum=A.dum||{}; let D=A.dum[S.i]; if(D===undefined){ let best=null,bd=700; for(const m of mobs){ if(!m.t.dummy||m.dead) continue; const d=dist(m.sx,m.sy,P.x,P.y); if(d<bd){ bd=d; best=m; } } D=A.dum[S.i]=best; }
-        if(D&&S.u<P.dur-4){ const ang=(advHash(A.D.n)%628)/100, sx=D.sx+Math.cos(ang)*38, sy=D.sy+Math.sin(ang)*38, k=clamp(S.u/2.5,0,1), back=clamp((P.dur-4-S.u)/2.5,0,1), w=Math.min(k,back);
+    if(A.D.spar){ const S=advState(A); if(S.P.k==='dwell'){ const P=S.P; A.dum=A.dum||{}; let D=A.dum[S.i]; if(D===undefined){ let best=null,bd=1500; for(const m of mobs){ if(!m.t.dummy||m.dead) continue; const d=dist(m.sx,m.sy,P.x,P.y); if(d<bd){ bd=d; best=m; } } D=A.dum[S.i]=best; }
+        if(D&&S.u<P.dur-4){ const ang=(advHash(A.D.n)%628)/100, sx=D.sx+Math.cos(ang)*38, sy=D.sy+Math.sin(ang)*38, Tw=clamp(dist(P.x,P.y,sx,sy)/120,2.5,Math.max(2.5,(P.dur-6)/2.5)), k=clamp(S.u/Tw,0,1), back=clamp((P.dur-4-S.u)/Tw,0,1), w=Math.min(k,back);
           o.x=o.rx=P.x+(sx-P.x)*w; o.y=o.ry=P.y+(sy-P.y)*w; o.moving=w>0&&w<1; o.f=w<1?Math.atan2(sy-P.y,sx-P.x)*(k<1?1:-1):Math.atan2(D.sy-sy,D.sx-sx); if(k<1&&back>=1) o.f=Math.atan2(sy-P.y,sx-P.x); else if(back<1) o.f=Math.atan2(P.y-sy,P.x-sx);
           if(w>=1&&t-(o.swingT||0)>1.1+Math.random()*.6){ o.swingT=t; o.emote=null; D.hit=t; } } } } } }; }
 
@@ -7318,20 +7335,15 @@ function balDraw(){ if(!BAL.on||!me) return; const t=now(); BAL.hits=BAL.hits.fi
     `XP/min ${Math.round(xpm)} · ${need>0?(xpk?Math.ceil(need/xpk)+' kills':'?')+(xpm?' / '+(need/xpm).toFixed(1)+' min':'')+' to level':'max level'}\n`+
     `Frame p95 ${p95.toFixed(1)}ms · worst ${mx.toFixed(0)}ms`+(performance.memory?` · heap ${Math.round(performance.memory.usedJSHeapSize/1048576)}MB`:''); }
 setInterval(balDraw,500);
-setTimeout(()=>{
-  const pa=pushAct; pushAct=function(kind,tgt,amt){ if(BAL.on&&kind===0&&me){ const m=mobById[tgt]; const a=+amt||0; BAL.hits.push([now(),a]);
-      if(m){ if(!m._b) m._b={t0:now(),dmg:0,hp0:me.hp,min:me.hp,st:0,fr:0}; m._b.dmg+=a; } }
-    return pa.apply(this,arguments); };
-  const td=takeDamage; takeDamage=function(){ const h0=me?me.hp:0; const r=td.apply(this,arguments);
-    if(BAL.on&&me){ const lost=h0-me.hp; if(lost>0) BAL.taken.push([now(),lost]); for(const m of mobs) if(m._b) m._b.min=Math.min(m._b.min,me.hp); }
-    return r; };
-  const gx=gainXp; gainXp=function(n){ if(BAL.on) BAL.xp+=n; return gx.apply(this,arguments); };
-  const od=onMobDeath; onMobDeath=function(m){ const x0=BAL.xp; const r=od.apply(this,arguments);
-    if(m&&m._b){ const b=m._b; delete m._b; if(BAL.on&&me){ const ttk=Math.max(.1,now()-b.t0), k={at:now(),ttk,dps:b.dmg/ttk,hpLost:Math.max(0,(b.hp0-b.min)/me.mhp*100),stun:b.fr?b.st/b.fr*100:0,xp:BAL.xp-x0};
-      BAL.kills.push(k); if(BAL.kills.length>200) BAL.kills.shift();
-      console.log(['BAL',me.c.cls,me.c.lvl,m.t.key,m.lv,ttk.toFixed(1),Math.round(k.dps),Math.round(k.hpLost),Math.round(k.stun),k.xp].join(',')); } }
-    return r; };
-},0);
+/* v1.17: the /bal readout is fed by the event bus (EV) instead of wrapping pushAct, takeDamage, gainXp and onMobDeath */
+EV.on('hit',e=>{ if(!BAL.on||!me) return; const m=mobById[e.tgt]; BAL.hits.push([now(),e.amt]); if(m){ if(!m._b) m._b={t0:now(),dmg:0,hp0:me.hp,min:me.hp,st:0,fr:0,xp0:BAL.xp}; m._b.dmg+=e.amt; } });
+EV.on('hurt',e=>{ if(!BAL.on||!me) return; if(e.d>0) BAL.taken.push([now(),e.d]); for(const m of mobs) if(m._b) m._b.min=Math.min(m._b.min,me.hp); });
+EV.on('xp',n=>{ if(BAL.on) BAL.xp+=n; });
+EV.on('kill',m=>{ if(!m||!m._b) return; const b=m._b; delete m._b; if(!BAL.on||!me) return;
+  setTimeout(()=>{ const ttk=Math.max(.1,now()-b.t0), k={at:now(),ttk,dps:b.dmg/ttk,hpLost:Math.max(0,(b.hp0-b.min)/me.mhp*100),stun:b.fr?b.st/b.fr*100:0,xp:BAL.xp-b.xp0};
+    BAL.kills.push(k); if(BAL.kills.length>200) BAL.kills.shift();
+    console.log(['BAL',me.c.cls,me.c.lvl,m.t.key,m.lv,ttk.toFixed(1),Math.round(k.dps),Math.round(k.hpLost),Math.round(k.stun),k.xp].join(',')); },0); });
+
 
 /* ======================================================================================================
    v1.15 hero rigs, hero by hero. HRIG holds each hero's tuning; heroes without an entry keep the old behaviour.
@@ -7554,6 +7566,23 @@ for(const c of ['barbarian','assassin','arcanist','mender','bard']){ const V=ATK
   const C={mender:{1:['a',.737],7:['c',.730]},arcanist:{1:['c',.577],7:['c',.606]},barbarian:{1:['a',.549],7:['a',.524]},bard:{1:['b',.322],7:['b',.35]}};
   for(const c in C){ const R=Object.assign({},P[C[c][1][0]],{seat:C[c][1][1]}); R[4]=Object.assign({},R); R[7]=Object.assign({},P[C[c][7][0]],{seat:C[c][7][1]}); HRIG[c].ride=R; }
   HRIG.assassin.ride={seat:.211, 4:{seat:.211}, 7:{seat:.233}}; })();
+
+/* ======================================================================================================
+   v1.17 combat feel, performance and balance (from the v1.13 audit)
+   ====================================================================================================== */
+/* hurt presentation lives in one listener: red flash and one shake sized by the damage you actually took */
+EV.on('hurt',e=>{ if(!me||!(e.d>0)) return; hurtFlash=Math.min(1,hurtFlash+e.d/me.mhp*3); if(e.d>me.mhp*.08) shake(Math.min(6,e.d/me.mhp*30)); });
+/* a press too early to queue: the slot flashes red for a moment */
+function slotDeny(i){ if(typeof i!=='number') return; const b=document.getElementById('bar'), s=b&&b.children[i]; if(!s) return; s.classList.remove('deny'); void s.offsetWidth; s.classList.add('deny'); clearTimeout(s._dnT); s._dnT=setTimeout(()=>s.classList.remove('deny'),280); }
+(function(){ const st=document.createElement('style'); st.textContent='.slot.deny{box-shadow:0 0 0 2px #ff4a3a,0 0 14px #ff3a2a!important;animation:slotDeny .28s ease-out}@keyframes slotDeny{0%{transform:translateX(0)}25%{transform:translateX(-2px)}50%{transform:translateX(2px)}75%{transform:translateX(-1px)}100%{transform:translateX(0)}}'; document.head.appendChild(st); })();
+/* the Bulwark levelled 2-3x slower than the Bard from 1 to 10: Sundering Strike hits 25% harder */
+{ const a=ABIL.warden.find(x=>x.id==='strike'); if(a&&a.dmg) a.dmg=a.dmg.map(v=>+(v*1.25).toFixed(2)); }
+/* the minimap redraws 20 times a second instead of every frame (its static layer is already cached) */
+{ const dm=drawMini; drawMini=function(){ const t=performance.now(); if(t-(drawMini._t||0)<50) return; drawMini._t=t; return dm.apply(this,arguments); }; }
+/* entering the Hollowdeep Crypt alone: a clear warning that it is a group dungeon */
+{ let lastZ=null; setInterval(()=>{ try{ if(!me||me.dead) return; const z=zoneAtPx(me.x,me.y); if(z===lastZ) return; const prev=lastZ; lastZ=z;
+    if(z==='crypt'&&prev!==null){ const grp=!!me.party||(typeof COMP!=='undefined'&&COMP.length>0);
+      if(!grp){ banner('GROUP RECOMMENDED','Hollowdeep Crypt hits hard: bring a party','boss'); sysMsg('Hollowdeep Crypt is a group dungeon for levels 13-15. Its monsters hit about 1.6 times harder than the open world; most heroes fall here alone.','c-yell'); } } }catch(e){} },1000); }
 
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
@@ -10114,7 +10143,7 @@ $('mapC').addEventListener('mouseleave',hideTip);
    MAIN LOOP
    ===================================================================== */
 let lastT=now(), saveT=0;
-function jump(){ if(!me||me.dead||isSwimming()||me.jumpH>0.01||me.rootU>now()) return; me.jumpV=me.mounted?7.4:6.2; if(me.mounted) try{ sfx('step'); }catch(e){} }
+function jump(){ if(me&&!me.dead&&me.jumpH>0.01&&(me.jumpV||0)<0) me.jumpBuf=now(); if(!me||me.dead||isSwimming()||me.jumpH>0.01||me.rootU>now()) return; me.jumpV=me.mounted?7.4:6.2; if(me.mounted) try{ sfx('step'); }catch(e){} }
 function updateDash(t){ const d=me.dash, m=d.m, isP=!m||!m.t; const k=Math.min(1,(t-d.t0)/d.dur);
   if(!m||(isP&&(m.d||!othersByU.get(m.u)))||t-d.t0>d.dur+1){ me.dash=null; return; }
   const ex=m.rx!=null?m.rx:m.x, ey=m.ry!=null?m.ry:m.y, er=isP?12:(m.t.r||12);
@@ -10431,7 +10460,7 @@ function update(dt){
     if(me.moving){ const l=Math.hypot(mx,my), swm=isSwimming(), wade=!swm&&!me.mounted&&isWaterAt(me.x,me.y), sp=(back?95:155)*(wade?.85:1)*(me.mounted?MOUNTS[me.mounted].speed:1)*(swm?.6:1)*(buffOn('swift')?1.2:1)*(gm.speed||1)*(1+TAL('spd'))*(1+songFx().spd)*(me.stealth?.82+TAL('stspd'):1)*dt; { me._spRef=sp/dt; let tx=mx/l*sp/dt, ty=my/l*sp/dt; if(me.mounted){ const r=mountSteer(tx,ty,back); tx=r[0]; ty=r[1]; } const k=1-Math.exp(-dt*moveAccel(me.vx||0,me.vy||0,tx,ty)); me.vx=(me.vx||0)+(tx-(me.vx||0))*k; me.vy=(me.vy||0)+(ty-(me.vy||0))*k; if(me.mounted){ const fs=me.vx*Math.cos(me.face)+me.vy*Math.sin(me.face); me.vx=Math.cos(me.face)*fs; me.vy=Math.sin(me.face)*fs; } movePlayer(me,me.vx*dt,me.vy*dt,10); } me.stepT-=dt; if(me.stepT<=0){ me.stepT=me.mounted?.15:.3; if(!swm) footDust(me.x,me.y); } }
     else { if(!rooted&&!me.dead&&!me.dash&&Math.hypot(me.vx||0,me.vy||0)>8){ const k=Math.exp(-dt*(me.mounted?MOVE_TUNE.stopMount:MOVE_TUNE.stopFoot)); me.vx*=k; me.vy*=k; movePlayer(me,me.vx*dt,me.vy*dt,10); } else { me.vx=0; me.vy=0; } }
     if(!me.moving&&!me.dash){ const te=targetEnt(); if(te&&te.kind!=='n'&&!te.self&&(me.cast||me.auto)) me.face=Math.atan2(te.y-me.y,te.x-me.x); }
-    if(me.jumpV||me.jumpH>0){ me.jumpV=(me.jumpV||0)-15*dt; me.jumpH=Math.max(0,(me.jumpH||0)+me.jumpV*dt); if(me.jumpH<=0){ me.jumpH=0; me.jumpV=0; footDust(me.x,me.y); } }
+    if(me.jumpV||me.jumpH>0){ me.jumpV=(me.jumpV||0)-15*dt; me.jumpH=Math.max(0,(me.jumpH||0)+me.jumpV*dt); if(me.jumpH<=0){ me.jumpH=0; me.jumpV=0; footDust(me.x,me.y); if(me.jumpBuf&&now()-me.jumpBuf<.12){ me.jumpBuf=0; jump(); } } }
     runImpacts(); try{ aliveUpdate(dt); gateAreaTick(); }catch(e){} try{ bgTick(dt); }catch(e){ console.warn('battleground',e); } try{ achestTick(); }catch(e){} if(me.dash) updateDash(t);
     if(!me.dead){
       updateCast(); updateAuto(dt);
@@ -10452,7 +10481,7 @@ function update(dt){
   }
   if(amHost){ try{ hostSim(dt); }catch(e){ frameErr(e,'host'); } try{ mobSeparate(dt); }catch(e){} }
   const k=1-Math.pow(.0005,dt);
-  for(const m of mobs){ const ox=m.rx, oy=m.ry;
+  for(const m of mobs){ if(me&&!m.tgt&&!m.t.boss&&(Math.abs(m.x-me.x)>2400||Math.abs(m.y-me.y)>2400)){ m.rx=m.x; m.ry=m.y; m._tgS=m.tgt; continue; } const ox=m.rx, oy=m.ry;
     if(Math.abs(m.rx-m.x)>200||Math.abs(m.ry-m.y)>200){m.rx=m.x;m.ry=m.y}
     if(amHost){ m.rx=m.x; m.ry=m.y; } else { const np=!m.dead&&netPos(m); if(np){ m.rx=np[0]; m.ry=np[1]; } else { const ag=Math.min(.16,now()-(m.tr||0)), tx=m.x+(m.vx||0)*ag, ty=m.y+(m.vy||0)*ag; m.rx=lerp(m.rx,tx,k*.9); m.ry=lerp(m.ry,ty,k*.9); } }
     /* personal space: however the network lags, a monster is never drawn inside your hero; it stays at arm's length */
