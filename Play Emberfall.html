@@ -439,7 +439,7 @@ body.touch canvas{touch-action:none}
   <div class="lg-bg"></div><div class="embers" id="embers"></div>
   <svg class="lg-hills" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300 L0 190 L120 150 L210 175 L330 105 L420 140 L520 80 L600 120 L700 95 L790 150 L900 70 L980 110 L1080 60 L1170 120 L1280 90 L1380 140 L1470 110 L1600 160 L1600 300Z" fill="rgba(10,6,4,.75)"/><path d="M0 300 L0 240 L160 215 L300 235 L460 200 L640 230 L760 210 L820 150 L830 128 L842 150 L852 132 L866 150 L880 210 L1040 225 L1200 205 L1380 235 L1600 215 L1600 300Z" fill="#070403"/></svg>
   <div class="lg-wrap">
-    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.15</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
+    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.16</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
     <div id="realmBox" class="hidden"><div class="rbt">Join a realm</div><div class="rbr"><input id="realmIn" placeholder="Realm address, e.g. myrealm.onrender.com or 192.168.1.20:8080" spellcheck="false"><button id="realmGo" class="gold">Join</button><button id="realmSolo">Play solo</button></div></div>
     <div id="dlBar" class="hidden"><span>Get the game app:</span><a href="/downloads/Emberfall-Windows.zip" class="dlb" download>⊞ Windows</a><a href="/downloads/Emberfall-Mac.zip" class="dlb" download> Mac</a><a href="/downloads/Emberfall-Linux.zip" class="dlb" download>🐧 Linux</a><a href="#" class="dlb" id="dlMobile">📱 iPhone · iPad · Android</a><small>or just play right here in your browser</small></div>
     <div class="lg-cols">
@@ -562,7 +562,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 115;
+const VERSION = 116;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -2948,7 +2948,7 @@ function heroAtk95(o,k,v,p,mv,add,AK,cls){ const V=((cls&&ATK95C[cls])||ATK95[k]
     if(f) add('farm'+s,1,0,0,f); if(Array.isArray(h)){ add('hand'+s,1,0,0,h[0]); add('hand'+s,0,0,1,h[1]); } }
   /* where the weapon should point (model space: +x the hero's left, +y up, +z ahead); the wrist is solved to match after the pose */
   const st=o.an||{}, aw=FT_sm(p/.12)*(1-FT_sm((p-.82)/.18)), wd=ch('wd'), wl=ch('wl');
-  st._aim=aw>.001&&(Array.isArray(wd)||Array.isArray(wl))?{w:aw,R:Array.isArray(wd)&&Math.hypot(...wd)>.01?wd:null,L:Array.isArray(wl)&&Math.hypot(...wl)>.01?wl:null}:null; if(cls&&HRIG[cls]&&HRIG[cls].carry) rigAtkAim(cls,p,st);
+  st._aim=aw>.001&&(Array.isArray(wd)||Array.isArray(wl))?{w:aw,R:Array.isArray(wd)&&Math.hypot(...wd)>.01?wd:null,L:Array.isArray(wl)&&Math.hypot(...wl)>.01?wl:null}:null; if(cls&&HRIG[cls]&&(HRIG[cls].carry||HRIG[cls].atkBlend)) rigAtkAim(cls,p,st);
   /* footwork: weight rocks back for the wind-up, the lead foot steps in on the blow; heavy blows sink the hips */
   let dy=0, fw=0;
   if(lg>0){ add('thighL',1,0,0,-.34*lg); add('shinL',1,0,0,.42*lg); add('thighR',1,0,0,.24*lg); add('shinR',1,0,0,.14*lg); dy-=.05*lg; fw+=.22*lg; }
@@ -3001,13 +3001,11 @@ function heroCarry95(o,cls,A){ if(cls==='bard'||cls==='mender') return heroSword
 
 /* the long swords of the Bard and the Celestus trail back and down while moving, so the point no longer drags through the ground */
 function heroSword95(o,cls,A){ const st=o.an||{}, t=now(), dt=clamp(t-(st._cyT||t),0,.1); st._cyT=t;
-  const carry=!(o.ride||o.swim||o.dead>=0||o.swing>=0||o.emote);
-  st._swU=(st._swU??0)+((carry?1:0)-(st._swU??0))*Math.min(1,dt*(carry?8:25)); const u=st._swU;
-  if(u>.01){ const R=A.R; (R.handR||(R.handR=[])).push([1,0,0,SWORD_REST[0]*u],[0,0,1,SWORD_REST[1]*u]); }
-  if(!carry){ if(st._aim&&st._aim.run) st._aim=null; return; }
-  const mv=clamp(st._hMv??(o.mv||0),0,1);
-  const k=st._cyK=(st._cyK??0)+(clamp(mv*1.6,0,1)-(st._cyK??0))*Math.min(1,dt*6); if(k<.01){ if(st._aim&&st._aim.run) st._aim=null; return; }
-  st._aim={w:.95*k,R:SWORD_RUN,L:null,run:1}; }
+  if(o.ride||o.swim||o.dead>=0||o.emote){ if(st._aim&&st._aim.run) st._aim=null; return; }
+  const mv=clamp(st._hMv??(o.mv||0),0,1), k=st._cyK=(st._cyK??0)+(clamp(mv*1.6,0,1)-(st._cyK??0))*Math.min(1,dt*6);
+  /* v1.16: the sword is carried with the aim (point up standing, leaning back at a run); a blow blends from this direction and back to it */
+  const S0=typeof SWORD_STAND!=='undefined'?SWORD_STAND:[-.15,1,.12], R=[S0[0]+(SWORD_RUN[0]-S0[0])*k,S0[1]+(SWORD_RUN[1]-S0[1])*k,S0[2]+(SWORD_RUN[2]-S0[2])*k]; st._carryDir=R;
+  if(o.swing>=0) return; st._aim={w:.95,R,L:null,run:1}; }
 /* v1.14 weapon carry (model space: x = the hero's left, y = up, z = forward) */
 var SWORD_REST=[-2.7,.4], SWORD_RUN=[-.15,1,-.28], SPEAR_LEVEL=[-.06,0,1];
 /* the Bulwark carries his spear level at his side, point forward, standing and running */
@@ -3355,7 +3353,7 @@ function drawBow95(o,cls,M,J,Mw,sc){ if(cls!=='hunter') return; const st=o.an||{
   if(bw.snap>.3&&Math.random()<.5) try{ P3(nock[0],nock[1],nock[2],fwd[0]*2,0,fwd[2]*2,.15,.05,'#fff2c0',{glow:true,drag:.8}); }catch(e){} }
 
 function skDrawHero(o,cls){ if(OPT.heroModels===false||GFX.q==='low') return false; const f=HEROM[cls]; if(!f) return false; const M=skGet(f); if(!M) return false;
-  const A=skAnimHero(o,cls), sc=(o.L&&o.L.scale||1)*(o.sc||1)*(o.big||1), H=(HERO_H[cls]||1.9)*sc; try{ heroBody95(o,cls,A); }catch(e){} try{ heroCarry95(o,cls,A); }catch(e){} try{ heroHunter95(o,cls,A,M); }catch(e){} try{ heroFeet(o,cls,A,M,sc,H/M.H); }catch(e){ if(!skDrawHero._fe){ skDrawHero._fe=1; console.warn('feet',e); } } try{ heroAim(o,cls,A,M); }catch(e){}
+  const A=skAnimHero(o,cls), sc=(o.L&&o.L.scale||1)*(o.sc||1)*(o.big||1), H=(HERO_H[cls]||1.9)*sc; try{ heroBody95(o,cls,A); }catch(e){} try{ heroCarry95(o,cls,A); }catch(e){} try{ heroHunter95(o,cls,A,M); }catch(e){} try{ heroFeet(o,cls,A,M,sc,H/M.H); }catch(e){ if(!skDrawHero._fe){ skDrawHero._fe=1; console.warn('feet',e); } } try{ heroAim(o,cls,A,M); }catch(e){} try{ rigWeapDir(o,cls,A,M); }catch(e){}
   const FW=(A.fw||0)*sc; mreset(); mtr(o.x+Math.cos(o.face||0)*FW,o.y+(o.lift||0)+(A.dy||0)*sc,o.z+Math.sin(o.face||0)*FW); mry(-o.face); mry(Math.PI/2); msc(H/M.H);
   const JJ=SK.pose(M,[],A.R,null).slice(); if(o.an) o.an._mdlT=now(); try{ heroTrail(o,cls,M,JJ,CUR); }catch(e){} { const MW=Float32Array.from(CUR); try{ drawBow95(o,cls,M,JJ,MW,H/1.9); }catch(e){} CUR=MW; }
   SKQ.push({M,m:Float32Array.from(CUR),j:JJ,e:(o.hit?.45:0),a:typeof HALPHA==='number'?HALPHA:1});
@@ -7424,7 +7422,7 @@ function rigPlant(o,cls,A,M,F,scH,S,need,st,P0,duty,g){ const R=A.R, add=(n,x,y,
    - atkInE: the easing of the wind-up ('s' starts from rest instead of at full speed)
    - atkRec: how long the recovery takes back to the carry, as a share of the swing (the old blows snapped back at the end) */
 function rigRetime(V,F,inE){ return V.map((b,vi)=>{ const f=Array.isArray(F)?F[vi]:F; return {k:b.k.map(([t,pose,e],i)=>[t<=.62?+(t*f).toFixed(4):t,JSON.parse(JSON.stringify(pose)),i===0&&inE?inE:e]), tr:b.tr?[+(b.tr[0]*f).toFixed(3),+(b.tr[1]*f).toFixed(3)]:null, L:b.L}; }); }
-function rigAtkAim(cls,p,st){ const RG=HRIG[cls]; if(!RG||!RG.carry) return; const c=RG.carry, a=st._aim, wd=a&&a.R?a.R:null;
+function rigAtkAim(cls,p,st){ const RG=HRIG[cls]; if(!RG||!(RG.carry||RG.atkBlend)) return; if(!RG.carry&&!st._wFrom&&st._wLast) st._wFrom=st._wLast.slice(); const c=st._carryDir||RG.carry||st._wFrom; if(!c) return; const a=st._aim, wd=a&&a.R?a.R:null;
   const kin=FT_sm(p/(RG.atkIn||.12)), kout=FT_sm((p-(1-(RG.atkRec||.18)))/(RG.atkRec||.18));
   const mix=(x,y,k)=>{ const v=[x[0]+(y[0]-x[0])*k,x[1]+(y[1]-x[1])*k,x[2]+(y[2]-x[2])*k], l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
   const cw=RG.carryW||.95;
@@ -7515,6 +7513,47 @@ function rigMountT(st,mt,t){ if(st._rmW===undefined){ st._rmW=mt?1:0; st._rmM=mt
   const w0=st._rmW; st._rmW=goal>w0?Math.min(1,w0+dt*rate):Math.max(0,w0-dt*rate);
   const m=st._rmW>0?(mt||st._rmM):0, e=FT_sm(st._rmW), up=goal>w0||(goal===1&&w0===1);
   return {m, w:e, hop:st._rmW>0&&st._rmW<1?Math.sin(Math.PI*st._rmW)*(up?.22:.12):0}; }
+
+/* ======================================================================================================
+   v1.16 the other six heroes get the same rig treatment as the Bulwark (v1.15): planted feet that roll heel to toe, soles that
+   never sink, a swing that clears the ground, splayed feet turned in to about 15 degrees.
+   ====================================================================================================== */
+SOLEPTS.barbarian={"L":{"foot":[[0.1227,-0.1199,0.0832],[0.1282,-0.1169,0.1253],[0.0625,-0.1192,0.1451],[0.0269,-0.1157,0.1459],[-0.0403,-0.1206,-0.0396],[-0.0399,-0.1198,-0.0622],[-0.0001,-0.1194,-0.086],[0.0205,-0.1199,-0.0811]],"toe":[[0.0741,-0.0327,0.0215],[0.071,-0.0291,0.0413],[0.008,-0.0317,0.0587],[-0.0109,-0.0346,0.0405],[-0.014,-0.037,0.0192],[0.0087,-0.0378,0.0189]]},"R":{"foot":[[-0.0114,-0.1202,0.0393],[-0.0643,-0.1172,0.1697],[-0.1042,-0.1203,0.1685],[-0.1669,-0.1172,0.1481],[-0.0996,-0.1209,0.0076],[-0.0668,-0.1191,-0.0193],[-0.0249,-0.12,0.0013]],"toe":[[-0.0125,-0.0355,0.0156],[-0.0212,-0.0334,0.0495],[-0.0545,-0.0288,0.0773],[-0.116,-0.0283,0.0523],[-0.1154,-0.0357,-0.0074],[-0.094,-0.0387,-0.0274],[-0.0783,-0.0393,-0.0066]]}};
+HRIG.barbarian=Object.assign(HRIG.barbarian||{},{hang:.15,toeUp:.16,clear:.07,plant:1,yaw:{"L": -0.14, "R": 0.035}});
+SOLEPTS.arcanist={"L":{"foot":[[0.2906,-0.0918,-0.2692],[0.0855,-0.115,0.1078],[0.0365,-0.1206,0.1246],[-0.0158,-0.1153,0.1291],[-0.017,-0.1214,-0.0167],[0.1383,-0.094,-0.3418]],"toe":[[0.0777,-0.0356,0.0177],[0.0367,-0.0333,0.1282],[0.0123,-0.028,0.139],[-0.0144,-0.0404,0.0193],[0.011,-0.0416,0.0547]]},"R":{"foot":[[0.1446,-0.1091,-0.3155],[0.0254,-0.1218,0.0205],[-0.051,-0.1129,0.1101],[-0.0997,-0.1166,0.0645],[-0.2411,-0.0858,-0.265]],"toe":[[0.0112,-0.0351,0.0377],[-0.0273,-0.0414,0.0537],[-0.0928,-0.0359,0.1003],[-0.188,-0.0139,-0.0601],[-0.0536,-0.0378,-0.0293],[-0.006,-0.0374,0.0126],[-0.0719,-0.0416,0.011]]}};
+HRIG.arcanist=Object.assign(HRIG.arcanist||{},{hang:.15,toeUp:.16,clear:.07,plant:1,yaw:{"L": 0, "R": 0.419}});
+SOLEPTS.assassin={"L":{"foot":[[0.0639,-0.0597,0.0533],[0.0327,-0.0636,0.0539],[0.0222,-0.0617,0.0544],[-0.0068,-0.0556,-0.0136],[-0.0073,-0.0552,-0.0217],[-0.0012,-0.0538,-0.0295],[0.0556,-0.0606,0.0321]],"toe":[[0.0367,-0.0177,0.0079],[0.0285,-0.0199,0.0173],[0.0142,-0.0207,0.0199],[0.0045,-0.021,0.0082],[0.0167,-0.0206,-0.0046],[0.0275,-0.0198,-0.0039]]},"R":{"foot":[[0.0181,-0.0557,-0.0188],[-0.0221,-0.0635,0.0585],[-0.0448,-0.0619,0.0466],[-0.0453,-0.0602,0.0253],[0.0124,-0.0537,-0.0357],[0.0195,-0.0552,-0.0277]],"toe":[[0.003,-0.0214,0.0082],[-0.0064,-0.021,0.0201],[-0.0207,-0.0199,0.0188],[-0.0197,-0.0198,-0.0037]]}};
+HRIG.assassin=Object.assign(HRIG.assassin||{},{hang:.15,toeUp:.16,clear:.07,plant:1,yaw:{"L": -0.192, "R": 0.209}});
+SOLEPTS.hunter={"L":{"foot":[[0.0644,-0.0623,0.042],[0.0533,-0.0628,0.0538],[0.0433,-0.0625,0.0628],[0.0306,-0.0612,0.0645],[-0.0109,-0.0599,-0.0225],[-0.0011,-0.0606,-0.034],[0.0213,-0.061,-0.023]],"toe":[[0.0356,-0.0194,-0.0053],[0.0249,-0.0203,0.0152],[0.0146,-0.0204,0.0156],[0.0023,-0.0191,0.0165],[0.0038,-0.0204,0.004],[0.0138,-0.0207,-0.005],[0.0368,-0.0166,-0.0165]]},"R":{"foot":[[0.0198,-0.0602,-0.0109],[-0.0191,-0.0608,0.067],[-0.0331,-0.0629,0.0634],[-0.0643,-0.062,0.0547],[-0.0117,-0.0612,-0.0212],[-0.0011,-0.0609,-0.0322],[0.0114,-0.0608,-0.0321]],"toe":[[0.0034,-0.0208,0.0056],[0.0044,-0.0193,0.0201],[-0.018,-0.0203,0.0177],[-0.0278,-0.0199,-0.0032],[-0.0175,-0.021,-0.0028],[-0.0074,-0.021,0.0069]]}};
+HRIG.hunter=Object.assign(HRIG.hunter||{},{hang:.15,toeUp:.16,clear:.07,plant:1,yaw:{"L": -0.332, "R": 0.314}});
+SOLEPTS.mender={"L":{"foot":[[0.0491,-0.1218,0.1367],[0.017,-0.1199,0.1576],[-0.0088,-0.1169,0.164],[-0.0277,-0.1145,-0.0606],[-0.0292,-0.1138,-0.0755],[-0.0117,-0.116,-0.0787]],"toe":[[0.0285,-0.0412,0.0181],[0.014,-0.0382,0.0844],[0.0038,-0.0416,0.0659],[-0.0254,-0.0366,0.0333],[0.0146,-0.0419,0.0523]]},"R":{"foot":[[0.0453,-0.1106,-0.0624],[-0.0561,-0.1123,0.1521],[-0.1045,-0.1123,0.1205],[-0.1094,-0.1111,0.1101],[0.0259,-0.1107,-0.0608],[0.0364,-0.1106,-0.0699]],"toe":[[0.019,-0.0305,0.0314],[-0.0214,-0.0351,0.0664],[-0.0436,-0.0337,0.0783],[-0.0459,-0.0343,0.062],[-0.0373,-0.0299,0.0016]]}};
+HRIG.mender=Object.assign(HRIG.mender||{},{hang:.15,toeUp:.16,clear:.07,plant:1,yaw:{"L": 0, "R": 0.297}});
+SOLEPTS.bard={"L":{"foot":[[0.1427,-0.119,0.135],[0.0375,-0.1185,0.1781],[-0.0479,-0.117,-0.0599],[-0.0314,-0.117,-0.0785],[-0.0141,-0.1161,-0.0839],[0.0349,-0.1192,-0.0487]],"toe":[[0.0666,-0.0401,-0.0022],[0.0659,-0.0352,0.0798],[0.0418,-0.04,0.0756],[-0.0178,-0.036,0.0517],[-0.0166,-0.0401,0.0318],[0.0721,-0.0366,-0.0128],[0.0382,-0.0402,0.0007]]},"R":{"foot":[[0.0508,-0.1161,-0.0464],[-0.0415,-0.1162,0.1835],[-0.0711,-0.1219,0.1697],[-0.1468,-0.1163,0.1363],[-0.0497,-0.1188,-0.0341],[-0.0025,-0.118,-0.0821],[0.0424,-0.1164,-0.0718]],"toe":[[0.0194,-0.0344,0.0396],[0.005,-0.0363,0.0559],[-0.0547,-0.0408,0.0793],[-0.0717,-0.041,0.0393],[-0.0685,-0.0411,-0.004],[-0.0537,-0.0411,-0.0065],[-0.0343,-0.0411,0.0051]]}};
+HRIG.bard=Object.assign(HRIG.bard||{},{hang:.15,toeUp:.16,clear:.07,plant:1,yaw:{"L": -0.192, "R": 0.157}});
+/* ---------- attacks for the other heroes ----------
+   The Celestus and the Bard now carry their swords with the aim (it works since v1.15 fixed it) instead of a fixed wrist turn, so
+   the carry blends straight into each blow and back out of it; every hero's wind-up starts from rest; a blow that cuts into
+   another crossfades; the melee heroes' blows are retimed so the weapon is fastest the moment the hit lands. */
+var SWORD_STAND=[-.15,1,.12];
+for(const c of ['mender','bard']) Object.assign(HRIG[c],{carry:SWORD_STAND,atkIn:.14,atkRec:.45,atkBlend:1,atkInE:'s'});
+for(const c of ['barbarian','assassin','arcanist']) Object.assign(HRIG[c],{atkBlend:1,atkInE:'s'});
+HRIG.bard.atkT=[.64,.64,.64]; HRIG.barbarian.atkT=[.64,.75,.64]; HRIG.assassin.atkT=[.82,.82,.69]; HRIG.mender.atkT=1; HRIG.arcanist.atkT=1;
+for(const c of ['bard','barbarian','assassin','mender','arcanist']){ const src=(c==='bard'?ATK95C.bard:ATK95[(HSTY[c]||{}).k]); if(src) ATK95C[c]=rigRetime(src,HRIG[c].atkT,HRIG[c].atkInE); }
+/* heroes who carry nothing: the weapon's real direction is recorded every frame (model space), and a blow blends from where the
+   weapon was when it began and back to it at the end, so the aim never whips the weapon round */
+function rigWeapDir(o,cls,A,M){ const st=o.an, RG=HRIG[cls]; if(!st||!RG||!RG.atkBlend) return; const W=M.meta&&M.meta.weap&&M.meta.weap.R; if(!W) return;
+  const FK=rigFK(M,A.R), hi=rigBone(M,'handR'), B=M.B; const hp=M._hpR||(M._hpR=(()=>{ const p=[0,0,0]; for(let k=hi;k>=0;k=B[k].p){ p[0]+=B[k].t[0]; p[1]+=B[k].t[1]; p[2]+=B[k].t[2]; } return p; })());
+  const d=AQ.rot(FK.G[hi],[W.tip[0]-hp[0],W.tip[1]-hp[1],W.tip[2]-hp[2]]), l=Math.hypot(d[0],d[1],d[2])||1; st._wLast=[d[0]/l,d[1]/l,d[2]/l];
+  if(!(o.swing>=0)) st._wFrom=null; }
+for(const c of ['barbarian','assassin','arcanist','mender','bard']){ const V=ATK95C[c]; if(V) HRIG[c].atkIn=Math.max(.14,Math.min(...V.map(b=>b.k[0][0]))); }
+/* ---------- riders ----------
+   Each hero now has a riding pose of their own (thighs opened round the barrel enough that legs and robes stay outside the steed)
+   and a seat measured in that pose, so the crotch rests on the saddle instead of sinking 6-14 cm into the back (the Barbarian and
+   the Celestus) or floating above it. Celestara uses the stallion's pose; her saddle height is handled by SADDLE. */
+(function(){ const P={w:{th:-.45,ab:.6,kn:.4,kz:.3},a:{th:-.3,ab:.85,kn:.4,kz:.3},b:{th:-.3,ab:1.0,kn:.4,kz:.3},c:{th:-.3,ab:1.15,kn:.4,kz:.3}};
+  const C={mender:{1:['a',.737],7:['c',.730]},arcanist:{1:['c',.577],7:['c',.606]},barbarian:{1:['a',.549],7:['a',.524]},bard:{1:['b',.322],7:['b',.35]}};
+  for(const c in C){ const R=Object.assign({},P[C[c][1][0]],{seat:C[c][1][1]}); R[4]=Object.assign({},R); R[7]=Object.assign({},P[C[c][7][0]],{seat:C[c][7][1]}); HRIG[c].ride=R; }
+  HRIG.assassin.ride={seat:.211, 4:{seat:.211}, 7:{seat:.233}}; })();
 
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
