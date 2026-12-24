@@ -1,9 +1,9 @@
 {
- "version": "v1.24",
- "title": "Your gear, on your hero",
- "date": "15 Dec 2026",
- "text": "Heroes go back to the classic figure, so what you wear is what you see.\n\n• Changed: the fixed 3D hero skins are gone. Every hero is drawn as the classic figure again\n• Your equipped weapon, armour and trinket show on your hero: plate, mail, leather or robes, the weapon you carry and its glow, and the colours of rarer gear. Other players and bots show their gear too\n• The detailed mounts stay: the Stallion, Celestara and the pig. The option in Settings is now \"Detailed mount models\"\n• Includes the v1.23 fixes for black screens near casting companions and bots, and for frame skips during attacks",
+ "version": "v1.26",
+ "title": "Make your hero your own",
+ "date": "24 Dec 2026",
+ "text": "Choose how your hero looks, and watch them live in the world.\n\n• New: Appearance when creating a hero. Pick skin tone (7), hair colour (6), height (short, average or tall) and a beard. Other players see your choices\n• Eating: food now makes your hero sit down and eat, hand to mouth, restoring health and mana for up to 12 seconds out of combat. Moving or fighting stops the meal. You still get Well Fed straight away\n• Gathering looks like work: kneel and pick herbs, swing a pickaxe at ore, kneel and cut when skinning, and work with your hands when crafting. Weapons stay sheathed while you work\n• Monsters react: beasts rear up and humanoids brace when they first notice you, and stunned monsters sway, droop and wobble\n• Jumps: knees tuck on the way up and legs reach for the ground on the way down, with arms out for balance\n• Turning on the spot now shuffles the feet instead of sliding\n• Includes everything from v1.25: weighty attacks, flinches, real deaths, sheathed weapons, landing and stopping, spring capes",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-15T09:30:00Z"
+ "time": "2026-12-24T06:42:50Z"
 }
