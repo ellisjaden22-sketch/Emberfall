@@ -198,6 +198,86 @@ window.SITE = {
 /* Emberfall website data. NEWS = patch notes (add new entries at the top). TIERS = support packs. GD and ACH are generated from the game. */
 window.NEWS=[
 {
+"v": "v1.24",
+"date": "1 Dec 2026",
+"title": "Fair fights in Emberclash Fields",
+"sum": "Battleground bots now play a real match instead of a rout.",
+"items": [
+[
+"fixed",
+"Battleground bots got stuck on their base walls whenever they headed for the Sunfall Shrine or Thornfield Mill, so only a couple of them ever reached the fight. They now find their way round"
+],
+[
+"improved",
+"Both teams field the same line-up of classes, each with one healer, so neither side starts with an edge"
+],
+[
+"improved",
+"Fallen soldiers return together in waves every 15 seconds instead of trickling back one at a time, and a team 100 or more points behind gets its soldiers back every 10 seconds"
+],
+[
+"improved",
+"Each point a team holds keeps one guard while the rest push on, and a soldier on its own waits at the base for a teammate before heading out"
+],
+[
+"improved",
+"In bot-only test battles the losing side now scores 175 to 392 of 400, where it used to score 0 to 130"
+]
+]
+},
+{
+"v": "v1.21",
+"date": "1 Dec 2026",
+"title": "Emberclash Fields, 5 against 5",
+"sum": "The battleground is always a full fight now.",
+"items": [
+[
+"new",
+"Emberclash Fields is 5 against 5. Join and four soldiers fight on your side as your group (they show in your group frames) against five on the other side, so a battle starts the moment you arrive"
+],
+[
+"new",
+"Every player who joins takes a bot's place on their team, so real players always come first"
+],
+[
+"new",
+"Battleground bots capture and defend the Sunfall Shrine, the Ashen Forge and Thornfield Mill, fight anyone on the other side, heal their own side if they are healers, and return to their base 10 seconds after falling. Defeating one earns Honor and counts as a kill"
+],
+[
+"new",
+"The score keeper runs the bots and shares them, so everyone in the battle sees and fights the same soldiers. A stealthed Shade stays hidden from them unless they're right on top of you"
+],
+[
+"changed",
+"Companions wait outside the battleground"
+],
+[
+"fixed",
+"Arena rivals no longer show up in your group frames"
+]
+]
+},
+{
+"v": "v1.20",
+"date": "1 Dec 2026",
+"title": "Smooth combat camera",
+"sum": "Hits no longer feel like lag spikes, and bots work from their portrait.",
+"items": [
+[
+"fixed",
+"Combat felt like it lagged on every hit, for every hero. The camera snapped closer within a single frame on each hit, and crits shook the screen with a random jump every frame. The camera kick now eases in and is a third smaller, screen shake is a smooth wobble 40% smaller, and your own crits and stuns no longer shake the screen"
+],
+[
+"changed",
+"Clicking a bot no longer opens a window: it turns to wave and greets you, and what you can do (Invite to group, Wave, Dismiss) sits as buttons on its portrait"
+],
+[
+"fixed",
+"Arena bots could see a stealthed Shade from across the sand. They now lose you in stealth unless they're right on top of you, the same rule players have, and never see you during a Vanish"
+]
+]
+},
+{
 "v": "v1.19",
 "date": "1 Dec 2026",
 "title": "Riders, rivals and recruits",

@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 119;
+const VERSION = 124;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -371,13 +371,13 @@ function addBG(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0,sx
 const BGS={st:'wait',sc:[0,0,0],own:[0,0,0],prog:[0,0,0],id:0,t0:0,win:0,endAt:0,acc:0,empty:0,host:''};
 const BGC={lastId:0,part:{},rewarded:{},lastOwn:null,hudSig:''};
 function bgPlayers(){ const L=[]; if(me&&!me.dead&&inBG(me.x,me.y)&&me.bgTeam) L.push({u:MY_U,t:me.bgTeam,x:me.x,y:me.y,me:1});
-  for(const o of others.values()) if(o.bt&&inBG(o.rx,o.ry)&&!o.d) L.push({u:o.u,t:o.bt,x:o.rx,y:o.ry}); return L; }
-function bgMembers(){ const L=[]; if(me&&inBG(me.x,me.y)&&me.bgTeam) L.push({u:MY_U,t:me.bgTeam,me:1}); for(const o of others.values()) if(o.bt&&inBG(o.rx,o.ry)) L.push({u:o.u,t:o.bt,o}); return L; }
+  for(const o of others.values()) if(o.bt&&!o.bb&&inBG(o.rx,o.ry)&&!o.d) L.push({u:o.u,t:o.bt,x:o.rx,y:o.ry}); return L; }
+function bgMembers(){ const L=[]; if(me&&inBG(me.x,me.y)&&me.bgTeam) L.push({u:MY_U,t:me.bgTeam,me:1}); for(const o of others.values()) if(o.bt&&!o.bb&&inBG(o.rx,o.ry)) L.push({u:o.u,t:o.bt,o}); return L; }
 function bgHostU(){ const M=bgMembers(); if(!M.length) return ''; return M.map(m=>String(m.u)).sort()[0]; }
 function bgOut(){ const S=BGS; return [S.st==='live'?1:S.st==='over'?2:0,Math.round(S.sc[1]),Math.round(S.sc[2]),S.own.join(''),S.prog.map(v=>Math.round(v*100)),S.id,S.win,Math.round(S.st==='live'?Math.max(0,BG.maxT-(Date.now()-S.t0)/1000):S.st==='over'?Math.max(0,(S.endAt-Date.now())/1000):0)]; }
 function bgIn(a){ if(!Array.isArray(a)||a.length<8) return; const S=BGS; S.st=['wait','live','over'][a[0]|0]||'wait'; S.sc=[0,+a[1]||0,+a[2]||0]; S.own=String(a[3]||'000').split('').map(v=>clamp(v|0,0,2)).concat([0,0,0]).slice(0,3);
   S.prog=(Array.isArray(a[4])?a[4]:[0,0,0]).map(v=>clamp((+v||0)/100,-1,1)).concat([0,0,0]).slice(0,3); S.id=+a[5]||0; S.win=a[6]|0; S.left=+a[7]||0; }
-function bgHostTick(dt){ const S=BGS, P=bgPlayers(), M=bgMembers(), n=[0,0,0]; for(const m of M) n[m.t]++;
+function bgHostTick(dt){ const S=BGS, P=bgPlayers().concat(typeof bgbPlayers==='function'?bgbPlayers():[]), M=bgMembers().concat(typeof bgbMembers==='function'?bgbMembers():[]), n=[0,0,0]; for(const m of M) n[m.t]++;
   if(S.st==='wait'){ if(n[1]&&n[2]){ Object.assign(S,{st:'live',sc:[0,0,0],own:[0,0,0],prog:[0,0,0],id:Date.now(),t0:Date.now(),win:0,acc:0,empty:0}); } return; }
   if(S.st==='over'){ if(Date.now()>S.endAt){ S.st='wait'; } return; }
   /* live: points */
@@ -406,7 +406,7 @@ function bgTick(dt){ if(!me) return; const host=bgHostU(); BGS.host=host; const 
       pvpGain('honor',won?25:draw?15:10,won?'winning Emberclash Fields':'fighting in Emberclash Fields'); pvpGain('conq',won?12:draw?8:5,'fighting in Emberclash Fields'); if(won&&pvpDaily('bw')) pvpGain('honor',40,'your first win today'); try{ checkAch(); }catch(e){} } }
   bgHud(); }
 /* ---------- joining and leaving ---------- */
-function bgJoin(){ if(!me||me.dead) return; if(me.c.lvl<10) return err('You must be level 10 to fight in Emberclash Fields');
+function bgJoin(){ if(!me||me.dead) return; if(me.c.lvl<10) return err('You must be level 10 to fight in Emberclash Fields'); if(COMP.length) compDismissAll(false,'Your companions wait outside the battleground.');
   if(me.mounted) dismount();
   const M=bgMembers().filter(m=>!m.me), n=[0,0,0]; for(const m of M) n[m.t]++;
   let team=0; if(me.party){ const mate=M.find(m=>m.o&&m.o.pt===me.party); if(mate) team=mate.t; }
@@ -1243,7 +1243,7 @@ function sendPresence(force){ if(KICKED) return;
   const p={v:VERSION,u:MY_U,ci:me.c.id||'',js:JOINMS,n:me.c.name,c:me.c.cls,l:me.c.lvl,x:Math.round(me.x),y:Math.round(me.y),f:+me.face.toFixed(2),
     hp:Math.round(me.hp),mhp:me.mhp,rs:[Math.round(me.res),me.mres],tr:tradePres(),pe:me.pet&&me.petOn&&!me.dead?[Math.round(me.pet.x),Math.round(me.pet.y),+(me.pet.face||0).toFixed(2),me.pet.mv?1:0,me.pet.swingT&&now()-me.pet.swingT<.4?1:0]:null,d:me.dead?1:0,pt:me.party||'',mt:me.mounted||null,em:me.emote?me.emote.k:null,wr:me.c.eq.weapon?me.c.eq.weapon.rar:0,ar:me.c.eq.armor?me.c.eq.armor.rar:0,gv:myGearVis(),nc:me.c.nc||null,ix:inspectData(),sg:me.song&&!me.dead?[me.song,+mySongMult().toFixed(2)]:null,bn:me.banner&&me.banner.until>t?[Math.round(me.banner.x),Math.round(me.banner.y),+(me.banner.until-t).toFixed(1),me.banner.song,+me.banner.mult.toFixed(2)]:null,ws:isGM&&gm.wset?[gm.wx,gm.tPh,gm.wset]:null,sl:me.stealth?(me.stepHide>now()?2:1):null,
     b:(me.bulwark>t?1:0)|(me.hots.length?2:0)|(me.cast?4:0)|(me.absorb>0&&me.absorbU>t?8:0)|(me.rootU>t?16:0)|(me.dots.length?32:0)|(me.avatarU>t?64:0),
-    z:gZone(me.x,me.y), ac:ACHEST.at&&!achestUp()?Math.round(ACHEST.at/1000):null, bt:me.bgTeam&&inBG(me.x,me.y)?me.bgTeam:null, bg:inBG(me.x,me.y)&&BGS.host===String(MY_U)?bgOut():null, dm:meterOut(), gm:isGM?1:null, pid:MY_PID, iv:gm.invis?1:null, cs:cosBits()||null, ti:myTitle()||null, own:isRealmOwner()?1:null, au:gm.aura&&isGM&&!gm.invis?1:null, gl:isRealmOwner()&&(saves.gmGrants||[]).length?saves.gmGrants.map(g=>g.gid||g.pid).slice(0,20):null,
+    z:gZone(me.x,me.y), ac:ACHEST.at&&!achestUp()?Math.round(ACHEST.at/1000):null, bt:me.bgTeam&&inBG(me.x,me.y)?me.bgTeam:null, bg:inBG(me.x,me.y)&&BGS.host===String(MY_U)?bgOut():null, bb:typeof bgbOut==='function'?bgbOut():null, dm:meterOut(), gm:isGM?1:null, pid:MY_PID, iv:gm.invis?1:null, cs:cosBits()||null, ti:myTitle()||null, own:isRealmOwner()?1:null, au:gm.aura&&isGM&&!gm.invis?1:null, gl:isRealmOwner()&&(saves.gmGrants||[]).length?saves.gmGrants.map(g=>g.gid||g.pid).slice(0,20):null,
     inv:myInv, ir:myIr, kk:myKick, pl:me.party&&amLeader()?1:null, cn:me.cast&&!me.cast.node&&!me.cast.fin?[String(me.cast.ab.name||'').slice(0,24),Math.round(clamp((t-me.cast.t0)/me.cast.dur,0,1)*100),Math.round(me.cast.dur*1000)]:null, a:myActs.slice(-28), ch:myChat.slice(-3),
     w: amHost? packMobs(): null, md: amHost? myMd.slice(-32): null, tg: amHost? myTg.slice(-16): null, hs: amHost?1:null, ny: MYNY?1:null, rd: isGM&&RAIDD.stamp?[RAIDD.k,RAIDD.stamp]:null, rs: me?[Math.round(me.res||0),Math.round(me.mres||0)]:null, rf: riftPres(), rr: isGM&&RAIDD.rr&&Date.now()-RAIDD.rr<10000?RAIDD.rr:null };
   const LIM=(room&&room.maxP)||3900; const ixs=JSON.stringify(p.ix); if(ixs===sendPresence.ixs&&t-(sendPresence.ixT||0)<4) delete p.ix; else { sendPresence.ixs=ixs; sendPresence.ixT=t; }
@@ -1335,6 +1335,9 @@ function syncPeers(){
 }
 function handleRemoteAct(o,a){
   const kind=a[1],tgt=a[2],amt=a[3]|0,vis=a[4]|0;
+  if(kind===60&&me&&!me.dead&&tgt===MY_U&&inBG(me.x,me.y)&&pvpOn(me.x,me.y)){ const b=othersByU.get('bgb-'+(a[5]|0)); if(!(b&&b.bt===me.bgTeam)){ me.pvpBy={u:b?b.u:'bgb',n:b?b.n:'a soldier',t:now()}; takeDamage(Math.min(amt,5000)*(1-(me.resil||0)),null,vis); } return; }
+  if(kind===61&&typeof tgt==='string'&&tgt.startsWith('bgb-')&&isBgHost()){ const b=BGB.list.find(q=>q.u===tgt); if(b&&b.bt!==o.bt) bgbDamage(b,Math.min(amt,5000),{u:o.u,n:o.n,remote:1}); return; }
+  if(kind===62&&me&&tgt===MY_U){ const b=othersByU.get('bgb-'+(a[5]|0)); bgbKillCredit(b||{n:'a soldier'}); return; }
   if(amHost && kind!==6 && kind!==7 && kind<12) hostApplyAct(o.u,o.c,a);
   if(kind===12){ o.swingT=vis===0?now():o.swingT; const tp=tgt===MY_U?null:othersByU.get(tgt); if(tp) spark(tp.rx,tp.ry,'#ffd0a0'); }
   if(kind===41){ try{ achestRemote(o,amt); }catch(e){} }
@@ -1691,13 +1694,13 @@ function onMobDeath(m){ EV.emit('kill',m);
    ===================================================================== */
 function curAbils(){ return ABIL[me.c.cls]; }
 const PVP_MUL=.55;
-function pvpFoe(o){ return !!(me&&o&&(!o.ai||o.arena)&&!o.d&&!me.dead&&pvpOn(me.x,me.y)&&pvpOn(o.rx,o.ry)&&!(me.party&&o.pt===me.party)&&!bgAlly(o)); }
+function pvpFoe(o){ return !!(me&&o&&(!o.ai||o.arena||o.bb)&&!o.d&&!me.dead&&pvpOn(me.x,me.y)&&pvpOn(o.rx,o.ry)&&!(me.party&&o.pt===me.party)&&!bgAlly(o)); }
 function arenaEnter(){ if(!me) return; if(me.c.lvl<5) return err('You must be level 5 to fight in the arena'); if(me.mounted) dismount();
   const [sx,sy]=AR.shr[Math.random()*2|0]; me.x=(sx+(Math.random()-.5)*2)*TS; me.y=(sy+(Math.random()-.5)*2)*TS; me.target=null; me.auto=false; me.hp=me.mhp;
   banner('BLOODSAND ARENA','Free-for-all · every hero is your enemy','win'); sysMsg('⚔ You enter the Bloodsand Arena. Inside the ring of stones you are safe; beyond it, any hero not in your party can attack you. Defeat costs nothing: release to return to a shrine. Talk to a Keeper or type -o to leave.','c-xp');
   try{ snd('horn'); }catch(e){} sendPresence(true); }
 function arenaLeave(){ if(!me) return; if(me.dead) release(); me.x=AR.gate.x; me.y=AR.gate.y; me.target=null; me.auto=false; me.rootU=0; sysMsg('You leave the Bloodsand Arena.'); sendPresence(true); }
-function hitPlayer(o,d,vis,crit){ if(o&&o.arena){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); o.hp-=dd; o.hurtT=now(); o.tgU=MY_U; fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+4); if(o.hp<=0) arbDie(o,me); return; } pushAct(12,o.u,Math.round(d*(1+pvpGear('d'))),vis||0); fct(o.rx,o.ry-26,crit?d+'!':d,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); }
+function hitPlayer(o,d,vis,crit){ if(o&&o.bb){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(isBgHost()){ const b=BGB.list.find(q=>q.u===o.u); bgbDamage(b,dd*PVP_MUL,me); } else pushAct(61,o.u,Math.round(dd*PVP_MUL),vis||0); return; } if(o&&o.arena){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); o.hp-=dd; o.hurtT=now(); o.tgU=MY_U; fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+4); if(o.hp<=0) arbDie(o,me); return; } pushAct(12,o.u,Math.round(d*(1+pvpGear('d'))),vis||0); fct(o.rx,o.ry-26,crit?d+'!':d,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); }
 function arenaHud(){ let el=$('arenaHud'); const on=!!(me&&inArena(me.x,me.y)); if(!on){ if(el) el.style.display='none'; return; }
   if(!el){ el=document.createElement('div'); el.id='arenaHud'; el.className='panel'; document.body.appendChild(el); } el.style.display='block'; const P=me.c.pvp||{k:0,d:0,best:0,st:0}, safe=arenaSafe(me.x,me.y);
   const foes=[...others.values()].filter(o=>(!o.ai||(o.arena&&!o.d))&&inArena(o.rx,o.ry)&&!(me.party&&o.pt===me.party)).length;
@@ -1753,7 +1756,7 @@ function execAbility(ab,tgt){
   const hitMob=(m,base,v,from)=>{ const c=Math.random()<critCh; const d=Math.round(base*dmgMul/healMul*(.92+Math.random()*.16)*(c?critM:1)*shoutMul()*(me.markU>t&&me.markId===m.id?1.15:1));
     if(from!==undefined) pushAct(0,m.id,d,v,from,0); else pushAct(0,m.id,d,v);
     meterAdd(m,ab.name,d,c);
-    const fb=()=>{ const ang=Math.atan2(m.ry-me.y,m.rx-me.x); fct(m.rx,m.ry-26,c?d+'!':d,c?'#ffb02e':'#ffe066',c); m.hit=now(); if(c) shake(3); if(ab.melee||!ab.proj){ if(c){ hitStop(m,.095); camPunch(.6); } else { hitStop(m,d>m.mhp*.08?.065:.045); camPunch(.22); } if(ab.melee) try{ snd('weight',m.rx,m.ry,c?1:.7); }catch(e){} }
+    const fb=()=>{ const ang=Math.atan2(m.ry-me.y,m.rx-me.x); fct(m.rx,m.ry-26,c?d+'!':d,c?'#ffb02e':'#ffe066',c); m.hit=now(); if(ab.melee||!ab.proj){ if(c){ hitStop(m,.095); camPunch(.6); } else { hitStop(m,d>m.mhp*.08?.065:.045); camPunch(.22); } if(ab.melee) try{ snd('weight',m.rx,m.ry,c?1:.7); }catch(e){} }
       try{ const wk=ab.melee?weapKind(playerLook(me.c.cls,MY_U,myGearVis())):'magic'; impactFX(m,ang,wk,c,ab.melee?1:.6); impSnd(m,ab.melee?.85:.55); }catch(e){} if(!m.dead){ m.kbA=ang; m.kbK=c?1:.55; } };
     if(ab.melee) atImpact(fb,IMPACT_DELAY); else fb(); return d; };
   if(ab.dmg && tgt && tgt.kind==='m' && !ab.chain){ const m=tgt.e; if(m.dead) return;
@@ -1766,7 +1769,7 @@ function execAbility(ab,tgt){
   if(ab.charge && tgt){ FXP({k:'streak',sx:me.x,sy:me.y,ex:tgt.x,ey:tgt.y,dur:.5}); me.dash={sx:me.x,sy:me.y,m:tgt.e,t0:t,dur:.28}; pushAct(6,0,0,16,me.x,me.y); areaFx(16,me.x,me.y,0); me.res=Math.min(100,me.res+20); me.auto=OPT.autoAtk!==false; }
   else if(ab.stun && tgt && tgt.kind==='p'){ pushAct(13,tgt.u,ab.stun*1000,0); spark(tgt.x,tgt.y,'#fff3a0'); }
   if(ab.root && !ab.aoeDmg && tgt){ if(tgt.kind==='m'&&!tgt.e.dead){ pushAct(5,tgt.e.id,ab.root*1000,0); if(amHost&&!tgt.e.t.boss) tgt.e.rootU=now()+ab.root; fct(tgt.x,tgt.y-40,'Rooted','#c8e0ff'); } else if(tgt.kind==='p'&&tgt.hostile) pushAct(13,tgt.u,ab.root*1000/.6,0); }
-  else if(ab.stun && tgt && tgt.kind==='m'){ pushAct(2,tgt.e.id,ab.stun*1000,0); spark(tgt.x,tgt.y,'#fff3a0'); shake(3); pushAct(6,0,60,22,tgt.x,tgt.y); areaFx(22,tgt.x,tgt.y,60); }
+  else if(ab.stun && tgt && tgt.kind==='m'){ pushAct(2,tgt.e.id,ab.stun*1000,0); spark(tgt.x,tgt.y,'#fff3a0'); pushAct(6,0,60,22,tgt.x,tgt.y); areaFx(22,tgt.x,tgt.y,60); }
   if(ab.taunt){ const ms=mobs.filter(m=>!m.dead&&!m.t.critter&&!m.t.friendly&&dist(m.rx,m.ry,me.x,me.y)<=100+(m.t.r||0)); me.lastCombat=t;
     for(const m of ms){ pushAct(3,m.id,0,7); fct(m.rx,m.ry-40,'!','#ff4a3a',true); }
     ring(me.x,me.y,'#ff4a3a',100); pushAct(6,0,110,23,me.x,me.y); areaFx(23,me.x,me.y,110); FXP({k:'wave',x:me.x,y:me.y,r:100,col:'#ff4a3a',dur:.45,h:1}); if(!ms.length) sysMsg('No enemies within 10 yards to challenge.'); }
@@ -2377,7 +2380,7 @@ const ATK95C={bard:[
 const ATK_GRP={wd:-.035,wl:-.035,hy:.05,rx:.05,lg:.05,cr:.05,sy:.025,cy:.025,cx:.025,uR:0,uL:0,fR:-.01,fL:-.01,hR:-.035,hL:-.035};
 const atkEase=(u,e)=>e==='i'?u*u*u:e==='o'?1-(1-u)*(1-u)*(1-u):u*u*(3-2*u);
 /* the value of one channel at swing time u, from the key list (0 and 1 are the neutral pose) */
-function atkCh(keys,name,u){ const at=(i)=>{ const p=keys[i][1][name]; return p==null?0:p; };
+function atkCh(keys,name,u){ if(!keys||!keys.length) return 0; const at=(i)=>{ const q=keys[i]; const p=q&&q[1]?q[1][name]:null; return p==null?0:p; };
   let t0=0, v0=Array.isArray(at(0))?[0,0,0]:0, e='o';
   for(let i=0;i<=keys.length;i++){ const t1=i<keys.length?keys[i][0]:1, v1=i<keys.length?at(i):(Array.isArray(v0)?[0,0,0]:0), ee=i<keys.length?keys[i][2]:'s';
     if(u<=t1||i===keys.length){ const k=atkEase(clamp((u-t0)/Math.max(1e-3,t1-t0),0,1),ee); if(Array.isArray(v1)||Array.isArray(v0)){ const a=Array.isArray(v0)?v0:[v0||0,0,0], b=Array.isArray(v1)?v1:[v1||0,0,0]; return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]; } return v0+(v1-v0)*k; }
@@ -2798,7 +2801,8 @@ function drawBow95(o,cls,M,J,Mw,sc){ if(cls!=='hunter') return; const st=o.an||{
     seg3(nock,[nock[0]+(tip[0]-nock[0])*.15,nock[1]+(tip[1]-nock[1])*.15,nock[2]+(tip[2]-nock[2])*.15],.05*sc,[.92,.9,.82]); }
   if(bw.snap>.3&&Math.random()<.5) try{ P3(nock[0],nock[1],nock[2],fwd[0]*2,0,fwd[2]*2,.15,.05,'#fff2c0',{glow:true,drag:.8}); }catch(e){} }
 
-function skDrawHero(o,cls){ if(OPT.heroModels===false||GFX.q==='low') return false; const f=HEROM[cls]; if(!f) return false; const M=skGet(f); if(!M) return false;
+function skDrawHero(o,cls){ return false;   /* v1.24: no 3D hero skins - every hero is the classic figure, which shows the weapon, armour and trinket you have equipped */
+  if(GFX.q==='low') return false; const f=HEROM[cls]; if(!f) return false; const M=skGet(f); if(!M) return false;
   const A=skAnimHero(o,cls), sc=(o.L&&o.L.scale||1)*(o.sc||1)*(o.big||1), H=(HERO_H[cls]||1.9)*sc; try{ heroBody95(o,cls,A); }catch(e){} try{ heroCarry95(o,cls,A); }catch(e){} try{ heroHunter95(o,cls,A,M); }catch(e){} try{ heroFeet(o,cls,A,M,sc,H/M.H); }catch(e){ if(!skDrawHero._fe){ skDrawHero._fe=1; console.warn('feet',e); } } try{ heroAim(o,cls,A,M); }catch(e){} try{ rigWeapDir(o,cls,A,M); }catch(e){}
   const FW=(A.fw||0)*sc; mreset(); mtr(o.x+Math.cos(o.face||0)*FW,o.y+(o.lift||0)+(A.dy||0)*sc,o.z+Math.sin(o.face||0)*FW); mry(-o.face); mry(Math.PI/2); msc(H/M.H);
   const JJ=SK.pose(M,[],A.R,null).slice(); if(o.an) o.an._mdlT=now(); try{ heroTrail(o,cls,M,JJ,CUR); }catch(e){} { const MW=Float32Array.from(CUR); try{ drawBow95(o,cls,M,JJ,MW,H/1.9); }catch(e){} CUR=MW; }
@@ -2806,7 +2810,7 @@ function skDrawHero(o,cls){ if(OPT.heroModels===false||GFX.q==='low') return fal
   if(o.cast&&o.castCol) addLight(o.x+Math.cos(o.face)*.5,o.y+1.3*sc,o.z+Math.sin(o.face)*.5,3.2,o.castCol);
   return true; }
 /* fetch your own class's hero model as soon as you are in the world */
-setInterval(()=>{ try{ if(typeof me!=='undefined'&&me&&me.c&&OPT.heroModels!==false&&GFX.q!=='low'&&HEROM[me.c.cls]) skGet(HEROM[me.c.cls]); }catch(e){} },3000);
+/* v1.24: hero models are no longer loaded */
 /* ======================================================================================================
    v96 Grimmaw the Bonecrawler, animated properly
    - He was drawn back to front (his head is at the model's -z), so he crawled tail first. He now faces where he goes.
@@ -3456,7 +3460,7 @@ var HOVE=0, HOVID=null;
 function P(geo,sx,sy,sz,col,emis,ox,oy,oz,alpha){ if(HOVE) emis=(+emis||0)+HOVE; const mxs=Math.max(Math.abs(sx),Math.abs(sy),Math.abs(sz)); if(LOD_MID&&mxs<.075) return; if(LOD_FAR){ if(mxs<.16) return; geo=geo===GEO.head||geo===GEO.hair||geo===GEO.hairL||geo===GEO.hoodM?GEO.lsph:geo===GEO.torso?GEO.torso:geo===GEO.box?GEO.cube:geo===GEO.sph?GEO.lsph:geo===GEO.limb?GEO.llimb:geo===GEO.cyl?GEO.lcyl:geo===GEO.cone?GEO.lcone:geo; } else if(GFX.q==='low'){ if(Math.abs(sx)<.05&&Math.abs(sy)<.05&&Math.abs(sz)<.05) return; geo=geo===GEO.sph?GEO.lsph:geo===GEO.limb?GEO.llimb:geo; } const m=CUR.slice(); if(ox||oy||oz) for(let i=0;i<4;i++) m[12+i]+=m[i]*(ox||0)+m[4+i]*(oy||0)+m[8+i]*(oz||0);
   for(let i=0;i<4;i++){ m[i]*=sx; m[4+i]*=sy; m[8+i]*=sz; }
   const c={g:geo,m,c:col,e:emis||0,inv:[1/(sx*sx),1/(sy*sy),1/(sz*sz)],a:(alpha??1)*HALPHA,sh:CAST_SH&&mxs>.06&&HALPHA>.9,sp:METALS.has(col)?.95:SKINSET.has(col)?.26:.12,mt:METALS.has(col)?3:SKINSET.has(col)?4:HAIRS.has(col)?5:LEATHERS.has(col)?2:CLOTHS.has(col)?1:((emis||0)>.3?0:MATD)}; (c.a<1?tcmds:cmds).push(c); }
-const addLight=(x,y,z,r,c)=>L3.push({x,y,z,r,c});
+const addLight=(x,y,z,r,c)=>{ if(!isFinite(x)||!isFinite(y)||!isFinite(z)||!isFinite(r)||!c||!isFinite(c[0])||!isFinite(c[1])||!isFinite(c[2])) return; L3.push({x,y,z,r,c}); };
 const SKIN=['#f1c8a5','#e0b08a','#c68e66','#9a6644','#6e4630'].map(C3); SKIN.forEach(x=>SKINSET.add(x));
 const hashU=u=>{ let h=0; for(const ch of String(u)) h=(h*31+ch.charCodeAt(0))|0; return Math.abs(h); };
 const LOOK={
@@ -4207,13 +4211,13 @@ function drawInst(pr,shadow){ if(pr.u.uSpec) gl.uniform1f(pr.u.uSpec,.08); if(pr
 function updateCamera(dt){
   if(me){ const gy=standY(me.x,me.y)+(me.jumpH||0)+(me.mounted?.75:0); const kx=1-Math.exp(-(dt||.016)*20), ky=1-Math.exp(-(dt||.016)*12); if(Math.hypot(CAM.tx-me.x/TS,CAM.tz-me.y/TS)>8){ CAM.tx=me.x/TS; CAM.tz=me.y/TS; } { const la=me.dead?0:.085, lx=me.x/TS+clamp((me.vx||0)*la,-30,30)/TS, lz=me.y/TS+clamp((me.vy||0)*la,-30,30)/TS; CAM.tx=lerp(CAM.tx,lx,kx); CAM.tz=lerp(CAM.tz,lz,kx); } CAM.ty=lerp(CAM.ty,gy+1.55,ky); }
   else { const t=now(); CAM.yaw=-Math.PI/2+Math.sin(t*.05)*.6; CAM.tx=TOWN.x+.5+Math.sin(t*.05)*3; CAM.tz=TOWN.y+5; CAM.ty=2.2; CAM.pitch=.3; CAM.dist=16; }
-  CAM.punch=Math.max(0,(CAM.punch||0)-(dt||.016)*3.2); const cp=Math.cos(CAM.pitch), sp=Math.sin(CAM.pitch); let d=CAM.dist*(1-(CAM.punch||0)*.09);
+  CAM.punch=Math.max(0,(CAM.punch||0)-(dt||.016)*3.2); CAM.pv=(CAM.pv||0)+((CAM.punch||0)-(CAM.pv||0))*Math.min(1,(dt||.016)*20); const cp=Math.cos(CAM.pitch), sp=Math.sin(CAM.pitch); let d=CAM.dist*(1-(CAM.pv||0)*.06);
   let ex=CAM.tx-Math.cos(CAM.yaw)*cp*d, ez=CAM.tz-Math.sin(CAM.yaw)*cp*d, ey=CAM.ty+sp*d;
   if(CAM.tz>=OWH&&!(me&&(inArena(me.x,me.y)||inBG(me.x,me.y)))){ const n=Math.ceil(d*4); for(let k=2;k<=n;k++){ const f=k/n*d; if(CAM.ty+sp*f>5.5) break; const x=CAM.tx-Math.cos(CAM.yaw)*cp*f, z=CAM.tz-Math.sin(CAM.yaw)*cp*f, tt=tAt(Math.floor(x),Math.floor(z));
     if(tt===T.DWALL||tt===T.VOID||tt===T.COLUMN||(tt===T.DOOR&&doorClosedAt(Math.floor(x),Math.floor(z)))){ d=Math.max(1.1,f-.55); ex=CAM.tx-Math.cos(CAM.yaw)*cp*d; ez=CAM.tz-Math.sin(CAM.yaw)*cp*d; ey=CAM.ty+sp*d; break; } } }
   for(let k=0;k<8;k++){ const gh=hgt(ex,ez)+.45; if(ey>=gh) break; d*=.85; ex=CAM.tx-Math.cos(CAM.yaw)*cp*d; ez=CAM.tz-Math.sin(CAM.yaw)*cp*d; ey=CAM.ty+sp*d; }
   ey=Math.max(ey,hgt(ex,ez)+.45);
-  const sh=shakeMag*.04; CAM.ex=ex+(Math.random()-.5)*sh; CAM.ey=ey+(Math.random()-.5)*sh; CAM.ez=ez+(Math.random()-.5)*sh;
+  const sh=shakeMag*.024, sT=performance.now()/1000; CAM.ex=ex+sh*(Math.sin(sT*37)*.6+Math.sin(sT*59+1.3)*.4)*.5; CAM.ey=ey+sh*(Math.sin(sT*43+2.1)*.6+Math.sin(sT*71)*.4)*.5; CAM.ez=ez+sh*(Math.sin(sT*31+.7)*.6+Math.sin(sT*53+2.9)*.4)*.5;
 }
 function toScreen(X,Y,Z){ const v=VP; const x=v[0]*X+v[4]*Y+v[8]*Z+v[12], y=v[1]*X+v[5]*Y+v[9]*Z+v[13], w=v[3]*X+v[7]*Y+v[11]*Z+v[15]; if(!(w>=.2)) return null; const sx=(x/w*.5+.5)*W, sy=(.5-y/w*.5)*H; if(!isFinite(sx)||!isFinite(sy)) return null; return [sx,sy,w]; }
 function smoothY(st,y,dt){ if(st._ys==null||Math.abs(y-st._ys)>2.5||!(dt>0)) st._ys=y; else st._ys+=(y-st._ys)*(1-Math.exp(-dt*11)); return st._ys; }
@@ -4468,6 +4472,7 @@ function buildScene(dt){
   const nightK=curDark;
   for(const L of STAT_LIGHTS){ const k=L.night?(.25+nightK*.95):1; if(Math.hypot(L.x-CAM.tx,L.z-CAM.tz)<45) L3.push({x:L.x,y:L.y,z:L.z,r:L.r*(L.lamp?(.6+nightK*.6):1)*(L.fire?(.9+Math.sin(t*12+L.x)*.1):1),c:L.c.map(v=>v*k)}); }
   if(me&&zoneAtPx(me.x,me.y)==='ash'){ const tx0=Math.floor(CAM.tx)-24, tz0=Math.floor(CAM.tz)-24; for(let tz=tz0;tz<tz0+48;tz+=3)for(let tx=tx0;tx<tx0+48;tx+=3){ if(tAt(tx,tz)===T.LAVA) L3.push({x:tx+.5,y:LAVA_Y+.6,z:tz+.5,r:7,c:[1.3,.45,.1]}); } }
+  { let j=0; for(let i=0;i<L3.length;i++){ const L=L3[i]; if(isFinite(L.x)&&isFinite(L.y)&&isFinite(L.z)&&isFinite(L.r)&&L.c&&isFinite(L.c[0])&&isFinite(L.c[1])&&isFinite(L.c[2])) L3[j++]=L; } L3.length=j; }   /* one light with a bad number made every lit surface render black */
   L3.sort((a,b)=>Math.hypot(a.x-CAM.tx,a.z-CAM.tz)-a.r*.3-(Math.hypot(b.x-CAM.tx,b.z-CAM.tz)-b.r*.3));
   LSEL.n=Math.min(16,L3.length); for(let i=0;i<LSEL.n;i++){ const L=L3[i]; LSEL.p.set([L.x,L.y,L.z,L.r],i*4); LSEL.c.set(L.c,i*3); }
   // decals
@@ -4720,7 +4725,7 @@ function pickAt(mx,my,btn){ TOUCHPICK=TOUCHPICK_(); let best=null,bd=60;
   if(!best&&near2) best=near2;
   if(PICKDRY) return best;
   if(best&&best.kind==='achest'){ achestUse(); return; }
-  if(best&&best.kind==='p'){ const ao=othersByU.get(best.id); if(ao&&ao.adv){ me.target={kind:'p',id:ao.u}; advTalk(ao); return; } }
+  if(best&&best.kind==='p'){ const ao=othersByU.get(best.id); if(ao&&ao.adv){ me.target={kind:'p',id:ao.u}; advGreet(ao); return; } }
   if(best&&best.kind==='rift'){ if(dist(me.x,me.y,best.o.x,best.o.y)<95) riftUse(best); else err('Too far away'); return; }
   if(best&&best.kind==='obj'){ aliveUse(best.o); return; }
   if(best&&best.kind==='node'){ const n=best.n; if(dist(me.x,me.y,n.x,n.y)<95) startGather(n); else err('Too far away'); return; }
@@ -5099,7 +5104,7 @@ function skAnimSteed(o,S){ S=S||{}; const t=now(), R={}, add=(n,x,y,z,a)=>{ if(a
   /* Celestara's wings: slow beats at rest, strong strokes at speed */
   if(S.wings){ const wb=Math.sin(t*(1.4+mv*4.5)+(o.x||0)), a=(.08+.3*mv)*wb-.06*idle; add('wingL',0,0,1,a); add('wingR',0,0,1,-a); add('wingL',0,1,0,-.1*mv); add('wingR',0,1,0,.1*mv); }
   return {R,SM}; }
-function skDrawSteed(o){ const S=SKSTEED[o.m]; if(!S||OPT.heroModels===false||GFX.q==='low') return false; const M=skGet(S.f); if(!M) return false;
+function skDrawSteed(o){ const S=SKSTEED[o.m]; if(!S||OPT.steedModels===false||GFX.q==='low') return false; const M=skGet(S.f); if(!M) return false;
   const A=skAnimSteed(o,S), SM=A.SM; try{ rigSteed(o,S,A,M,SM); }catch(e){ if(!rigSteed._e){ rigSteed._e=1; console.warn('steed rig',e); } }
   mreset(); mtr(o.x,o.y+SM.y,o.z); mry(-o.face); mry(Math.PI/2); msc(S.h/M.H);
   SKQ.push({M,m:Float32Array.from(CUR),j:SK.pose(M,[],A.R,null).slice(),e:0,a:typeof HALPHA==='number'?HALPHA:1});
@@ -5113,7 +5118,7 @@ function skDrawSteed(o){ const S=SKSTEED[o.m]; if(!S||OPT.heroModels===false||GF
   if(S.pig&&typeof curDark==='number'&&curDark>.35){ for(const sd of [-1,1]){ const a=o.face+sd*1.15; addLight(o.x+Math.cos(a)*.75,o.y+SM.y+1.15,o.z+Math.sin(a)*.75,2.6,[1,.72,.35]); } }   /* the pig's lanterns light up after dusk */
   if(S.cel){ addLight(o.x,o.y+SM.y+1.6,o.z,4.5,[.55,.7,1.2]); if(Math.random()<.25) try{ P3(o.x+(Math.random()-.5)*1.6,o.y+SM.y+.4+Math.random()*1.6,o.z+(Math.random()-.5)*1.6,0,.6,0,.9,.08,Math.random()<.5?'#cfe0ff':'#ffe3a0',{glow:true}); }catch(e){} }
   return true; }
-setInterval(()=>{ try{ if(typeof me!=='undefined'&&me&&me.c&&OPT.heroModels!==false&&GFX.q!=='low'&&me.c.mounts){ if(me.c.mounts.includes(1)) skGet('stallion'); if(me.c.mounts.includes(4)) skGet('celestara'); if(me.c.mounts.includes(7)) skGet('piggy'); } }catch(e){} },4000);
+setInterval(()=>{ try{ if(typeof me!=='undefined'&&me&&me.c&&OPT.steedModels!==false&&GFX.q!=='low'&&me.c.mounts){ if(me.c.mounts.includes(1)) skGet('stallion'); if(me.c.mounts.includes(4)) skGet('celestara'); if(me.c.mounts.includes(7)) skGet('piggy'); } }catch(e){} },4000);
 
 function drawHorse(o){ if(skDrawSteed(o)) return; const md=MATD; MATD=6; const M0=MOUNTS[o.m]||MOUNTS[1]; if(M0.mane) HAIRS.add(M0.mane); try{ return drawHorse0(o); } finally{ MATD=md; } }
 function drawHorse0(o){ const M=MOUNTS[o.m]||MOUNTS[1]; const cel=!!M.celestial, t=now(), mv=o.mv||0, idle=1-mv, free=!!o.free;
@@ -5315,7 +5320,7 @@ function updateUI(){ try{ arenaHud(); }catch(e){}
       tag=(m.t.boss?'Boss · ':'')+(m.tag&&m.tag!==MY_U?'Tagged by '+(othersByU.get(m.tag)?.n||'another')+' · ':'')+tg; tf.classList.remove('friendly'); }
     else if(te.kind==='p'){ if(te.self){name=c.name;lvl=c.lvl;hp=me.hp;mhp=me.mhp;col=myNameCol();glyph=CLS[c.cls].glyph;tag='You'} else { const o=te.e; name=o.n;lvl=o.l;hp=o.hp;mhp=o.mhp;col=nameCol(o);glyph=CLS[o.c].glyph;tag=CLS[o.c].name+(o.pt?' · Party: '+o.pt:'')+(o.d?' · Dead':'');} tf.classList.add('friendly'); }
     else { const n=te.e; name=n.name; lvl='—'; hp=1;mhp=1; col=n.col; glyph='☺'; tag='<'+n.title+'> Press F to talk'; tf.classList.add('friendly'); }
-    { const ta=$('tActs'); const key=te.kind==='p'&&!te.self?te.u+'|'+(te.e.pt===me.party&&me.party?1:0):''; if(ta.dataset.k!==key){ ta.dataset.k=key; ta.innerHTML=''; if(key){ const o=te.e; { const tb=document.createElement('button'); tb.textContent='Trade'; tb.onclick=()=>startTrade(o); ta.appendChild(tb); } if(canInvite(o.pt)){ const b=document.createElement('button'); b.className='gold'; b.textContent='Invite to party'; b.onclick=()=>inviteTo(o); ta.appendChild(b); } else if(me.party&&o.pt===me.party&&amLeader()){ const b=document.createElement('button'); b.textContent='Remove from party'; b.onclick=()=>kickMember(o); ta.appendChild(b); } } } }
+    { const ta=$('tActs'); const key=te.kind==='p'&&!te.self?te.u+'|'+(te.e.pt===me.party&&me.party?1:0):''; if(ta.dataset.k!==key){ ta.dataset.k=key; ta.innerHTML=''; if(key&&te.e.ai){ botActs(ta,te.e); } else if(key){ const o=te.e; { const tb=document.createElement('button'); tb.textContent='Trade'; tb.onclick=()=>startTrade(o); ta.appendChild(tb); } if(canInvite(o.pt)){ const b=document.createElement('button'); b.className='gold'; b.textContent='Invite to party'; b.onclick=()=>inviteTo(o); ta.appendChild(b); } else if(me.party&&o.pt===me.party&&amLeader()){ const b=document.createElement('button'); b.textContent='Remove from party'; b.onclick=()=>kickMember(o); ta.appendChild(b); } } } }
     $('tName').textContent=name; $('tName').style.color=te.kind==='p'?col:te.kind==='m'?(m=>m.t.boss?'#ff7a3a':m.t.elite?'#ffd56a':'#ff6a5a')(te.e):'#ffe9a0'; $('tHp').parentElement.classList.toggle('low',clamp(hp/mhp,0,1)<.3&&te.kind!=='n'); $('tLvl').textContent=lvl; chipBar('tChip',clamp(hp/mhp,0,1),te.kind+':'+((te.e&&(te.e.id||te.e.u))||name)); $('tHp').style.width=(clamp(hp/mhp,0,1)*100)+'%'; $('tHpT').textContent=te.kind==='n'?'':`${Math.ceil(hp)} / ${mhp}`; $('tTag').textContent=tag; { const rb=$('tResB'), o=te.kind==='p'?(te.self?null:te.e):null, rs=te.self?[Math.round(me.res),me.mres,CLS[me.c.cls].res]:(o&&(o.rs||o.ai)?(R=>R?[Math.round(R[0]),Math.round(R[1]),CLS[o.c]?CLS[o.c].res:'mana']:null)(typeof memberRes==='function'?memberRes(o):o.rs):null); if(rs&&rs[1]>0){ rb.style.display=''; rb.className='bar '+rs[2]; $('tRes').style.width=(clamp(rs[0]/rs[1],0,1)*100)+'%'; $('tResT').textContent=`${rs[0]} / ${rs[1]}`; } else rb.style.display='none'; }
     $('tPort').textContent=glyph; $('tPort').style.background=`radial-gradient(circle at 35% 30%,${shade(col,.2)},${shade(col,-.55)})`;
   } else tf.classList.add('hidden');
@@ -6600,7 +6605,7 @@ function advTalk(o){ const A=ADV.list.find(a=>a.o===o); let where=''; try{ if(!o
     <p>"${esc(where)} ${esc(tip)}"</p><p style="font-size:12px;color:var(--dim)">Wandering adventurers are computer-controlled heroes who travel between Emberfall's towns. They aren't real players.</p>
     <div class="btns"><button id="avI">➕ Invite to group</button><button id="avW">👋 Wave</button><button id="avX">Close</button></div>`); $('avI').onclick=()=>{ closeDlg(); advInvite(o); };
   $('avW').onclick=()=>{ try{ doEmote('wave'); }catch(e){} o.emote={k:'wave',t0:now()}; advSay(o,`Safe travels, ${me.c.name}!`,true); closeDlg(); }; $('avX').onclick=closeDlg; }
-{ const _pm=portraitMenu; portraitMenu=function(e,u){ const o=othersByU.get(u); if(o&&o.adv){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} return advTalk(o); } return _pm.apply(this,arguments); }; }
+{ const _pm=portraitMenu; portraitMenu=function(e,u){ const o=othersByU.get(u); if(o&&o.ai){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} if(o.adv) advGreet(o); return; } return _pm.apply(this,arguments); }; }
 
 /* ---------- Brom the Sellsword no longer waits at the world bosses ---------- */
 setTimeout(()=>{ try{ for(let i=NPCS.length-1;i>=0;i--){ const n=NPCS[i]; if(n.sell==='boss'&&/^Brom the Sellsword/.test(n.name)) NPCS.splice(i,1); } }catch(e){} },200);
@@ -7098,7 +7103,7 @@ function arbMake(i){ const cls=Object.keys(COMPDEF)[(Math.random()*7)|0], D=COMP
   const o={ai:1,arena:1,u,peer:'arb:'+u,n:nm,c:cls,l:me.c.lvl,ti:'Arena Champion',pt:'',x:(sh[0]+(Math.random()-.5)*3)*TS,y:(sh[1]+(Math.random()-.5)*3)*TS,f:0,mhp:Math.round(me.mhp*D.hp*1.05),d:false,sl:0,iv:false,mt:0,b:0,wr:2+(Math.random()*3|0),ar:2+(Math.random()*3|0),z:'arena',atk:0,cast:0,stuck:0,cd:{},swingT:0,vx:0,vy:0};
   o.rx=o.x; o.ry=o.y; o.hp=o.mhp; compResInit(o); others.set(o.peer,o); othersByU.set(u,o); ARB.list.push(o); return o; }
 function arbClear(){ for(const o of ARB.list){ others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); } ARB.list.length=0; }
-function arbFoes(o){ const F=[]; if(me&&!me.dead&&pvpOn(me.x,me.y)) F.push({p:me,x:me.x,y:me.y}); for(const q of ARB.list) if(q!==o&&!q.d&&pvpOn(q.x,q.y)) F.push({p:q,x:q.x,y:q.y}); return F; }
+function arbFoes(o){ const F=[]; if(me&&!me.dead&&pvpOn(me.x,me.y)&&!(me.stealth&&(me.stepHide>now()||dist(o.x,o.y,me.x,me.y)>40))) F.push({p:me,x:me.x,y:me.y}); for(const q of ARB.list) if(q!==o&&!q.d&&pvpOn(q.x,q.y)) F.push({p:q,x:q.x,y:q.y}); return F; }
 function arbHit(o,tg,amt,crit){ const dmg=Math.max(1,Math.round(amt)); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+6);
   if(tg===me){ me.pvpBy={u:o.u,n:o.n,t:now()}; takeDamage(dmg,null,0); }
   else { tg.hp-=dmg; tg.hurtT=now(); fct(tg.rx,tg.ry-26,crit?dmg+'!':dmg,crit?'#ffb02e':'#ff8a6a',crit); if(tg.hp<=0) arbDie(tg,o); } spark(tg===me?me.x:tg.rx,tg===me?me.y:tg.ry,CLS[o.c].col||'#fff'); }
@@ -7127,6 +7132,125 @@ function arbTick(dt){ if(!me||!ARB.on) return; const here=inArena(me.x,me.y);
       if(t>=(o.cd.sig||0)&&compSpend(o,compResT(o)==='mana'?12:30)){ o.cd.sig=t+9; amt*=2.2; fct(o.rx,o.ry-44,{warden:'Shield Slam',barbarian:'Execute',assassin:'Eviscerate',hunter:'Aimed Shot',arcanist:'Arcane Blast',mender:'Smite',bard:'Discord'}[o.c]||'Strike','#ffd36a'); }
       arbHit(o,tg.p,amt,crit); } } }
 { const _u=update; update=function(dt){ _u(dt); try{ arbTick(dt); }catch(e){ if(!arbTick.err){ arbTick.err=1; console.warn('arena bots',e); } } }; }
+
+/* ======================================================================================================
+   v1.20 bots on the portrait: clicking a bot targets it and it greets you (a wave and a line over its head); what you can do
+   with it sits as buttons on its portrait in the target frame, with no pop-up window.
+   ====================================================================================================== */
+function advGreet(o){ if(!o||!me) return; const t=now(); if(t-(o._grT||-99)<4) return; o._grT=t; const A=ADV.list.find(a=>a.o===o);
+  let where=''; try{ if(A){ const {P}=advState(A); where=P.k==='move'?` I'm on my way to ${P.to}.`:` Resting at ${P.at} for a bit, then on to ${P.next}.`; } }catch(e){}
+  try{ if(!o.moving) o.emote={k:'wave',t0:t}; advSay(o,ADVSAY.greet[Math.floor(Math.random()*ADVSAY.greet.length)].replace('{n}',me.c.name)+where,true); }catch(e){} }
+function botActs(ta,o){ const btn=(txt,fn,cls)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls) b.className=cls; b.onclick=ev=>{ ev.stopPropagation(); fn(); ta.dataset.k=''; }; ta.appendChild(b); };
+  if(o.adv){ btn('Invite to group',()=>advInvite(o),'gold'); btn('👋 Wave',()=>{ try{ doEmote('wave'); }catch(e){} o.emote={k:'wave',t0:now()}; advSay(o,`Safe travels, ${me.c.name}!`,true); }); }
+  else if(o.arena){ /* a rival: nothing to offer but a fight */ }
+  else if(o.ai&&COMP.includes(o)){ btn('Dismiss',()=>{ const A=o.advA; compRemove(o); if(!COMP.length) COMPZ=null; chatLine(`${o.n} ${A?'heads back to the road':'heads home'}.`,'c-party'); renderCompHud(); me.target=null; }); } }
+
+/* ======================================================================================================
+   v1.21 Emberclash Fields is 5 against 5. Every team is filled up to five with computer-controlled soldiers; each player who
+   joins a team takes one bot's place. Your team's bots fight beside you as your group (they show in your group frames), the
+   other team's bots go for the points and for you. The battle's score keeper (the first player in, by id) runs the bots and
+   shares them with everyone in the field, so every player sees and fights the same soldiers.
+   ====================================================================================================== */
+const BG_SIZE=5;
+const BGB={list:[],seq:0,mir:new Map(),names:['Aldric','Brenna','Caspian','Dagny','Eamon','Freya','Garrick','Hilde','Ivo','Jorund','Kestra','Lucan','Maren','Nils','Orla','Pell','Quill','Rhosyn','Sorrel','Tamsin','Ulric','Vala','Wynn','Yorick'],cls:['warden','barbarian','assassin','hunter','arcanist','mender','bard']};
+const isBgHost=()=>!!(me&&BGS.host===String(MY_U));
+function bgbNew(id,team,cls,nm,lvl){ const o={ai:1,bb:1,id,u:'bgb-'+id,peer:'bgb:'+id,n:nm,c:cls,l:lvl,bt:team,ti:BG.base[team].n,pt:'',x:0,y:0,rx:0,ry:0,f:team===1?0:Math.PI,hp:100,mhp:100,d:false,sl:0,iv:false,mt:0,b:0,wr:2+(id%3),ar:2+((id>>1)%3),z:'bg',atk:0,cast:0,stuck:0,cd:{},swingT:0,vx:0,vy:0,res:100,mres:100};
+  others.set(o.peer,o); othersByU.set(o.u,o); return o; }
+function bgbDrop(o){ others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); }
+function bgbSpawn(o){ const q=bgSpawnPt(o.bt); o.x=o.rx=q[0]; o.y=o.ry=q[1]; const D=COMPDEF[o.c]; o.mhp=Math.round(bgbRefHp()*D.hp); o.hp=o.mhp; o.d=false; o.cast=0; o.b=0; compResInit(o); o.obj=null; }
+function bgbRefHp(){ const L=bgbLvl(); return CLS.warden?Math.round((CLS.barbarian.hp+CLS.barbarian.hpL*(L-1))*1.6):1000; }
+function bgbLvl(){ return Math.max(10,me?me.c.lvl:10); }
+function bgbAdd(team){ const used=new Set([...BGB.list.map(b=>b.n)]), free=BGB.names.filter(n=>!used.has(n)), nm=free[(Math.random()*free.length)|0]||'Soldier';
+  if(!BGB.comp){ const pool=BGB.cls.slice().sort(()=>Math.random()-.5); BGB.comp=['mender',...pool.filter(c=>c!=='mender')].slice(0,BG_SIZE); }   /* both sides field the same line-up: one healer and four others */
+  const have=BGB.list.filter(b=>b.bt===team).map(b=>b.c).concat(bgMembers().filter(m=>m.t===team).map(m=>m.me?me.c.cls:(m.o&&m.o.c)));
+  const cls=BGB.comp.find(c=>!have.includes(c))||BGB.cls[(Math.random()*7)|0];
+  const o=bgbNew(++BGB.seq,team,cls,nm,bgbLvl()); bgbSpawn(o); BGB.list.push(o); return o; }
+function bgbClear(){ for(const o of BGB.list) bgbDrop(o); BGB.list.length=0; BGB.comp=null; }
+function bgbMirClear(){ for(const o of BGB.mir.values()) bgbDrop(o); BGB.mir.clear(); }
+/* bots count toward points and team sizes on the score keeper's side */
+function bgbPlayers(){ return BGB.list.filter(b=>!b.d).map(b=>({u:b.u,t:b.bt,x:b.x,y:b.y,bot:1})); }
+function bgbMembers(){ return BGB.list.map(b=>({u:b.u,t:b.bt,bot:1,o:b})); }
+/* who a bot can see and fight */
+function bgbFoes(o){ const F=[], vis=(x,y,sl)=>!sl||dist(o.x,o.y,x,y)<40;
+  if(me&&!me.dead&&me.bgTeam&&me.bgTeam!==o.bt&&inBG(me.x,me.y)&&pvpOn(me.x,me.y)&&!(me.stealth&&(me.stepHide>now()||dist(o.x,o.y,me.x,me.y)>40))) F.push({p:me,x:me.x,y:me.y,k:'me'});
+  for(const q of others.values()){ if(q.bb||q.ai||!q.bt||q.bt===o.bt||q.d||!inBG(q.rx,q.ry)||!pvpOn(q.rx,q.ry)||!vis(q.rx,q.ry,q.sl)) continue; F.push({p:q,x:q.rx,y:q.ry,k:'pl'}); }
+  for(const q of BGB.list) if(q.bt!==o.bt&&!q.d&&pvpOn(q.x,q.y)) F.push({p:q,x:q.x,y:q.y,k:'bot'});
+  return F; }
+function bgbDamage(b,amt,by){ if(!b||b.d) return; const d=Math.max(1,Math.round(amt)); b.hp-=d; b.hurtT=now(); if(by&&by!==me&&by.u) b.tgU=by.u; else if(by===me) b.tgU=MY_U;
+  if(compResT(b)==='rage') b.res=Math.min(b.mres,(b.res||0)+4);
+  if(b.hp<=0){ b.hp=0; b.d=true; b.diedAt=now(); b.moving=false; b.cast=0; b.b=0;
+    if(by===me) bgbKillCredit(b); else if(by&&by.remote) pushAct(62,by.u,0,0,b.id,0);
+    if(me&&inBG(me.x,me.y)&&by&&by!==me) sysMsg(`⚔ ${by.n} defeated ${b.n}.`,'c-yell'); } }
+function bgbKillCredit(b){ const P=me.c.pvp=me.c.pvp||{k:0,d:0,best:0,st:0}; P.k++; P.st=(P.st||0)+1; P.best=Math.max(P.best,P.st); stat('pvpKills',1); persist(); try{ pvpKillReward(b); }catch(e){}
+  toast(`You defeated ${b.n}!`); sysMsg(`⚔ You defeated ${b.n}! Kill streak: ${P.st}.`,'c-xp'); if(P.st>=3) banner(P.st>=5?'UNSTOPPABLE':'KILLING SPREE',`${P.st} kills in a row`,'win'); }
+function bgbHit(o,tg,amt,crit){ const dmg=Math.max(1,Math.round(amt)); o.swingT=now(); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+6);
+  if(tg.k==='me'){ me.pvpBy={u:o.u,n:o.n,t:now()}; takeDamage(dmg,null,0); }
+  else if(tg.k==='pl'){ pushAct(60,tg.p.u,dmg,0,o.id,0); fct(tg.x,tg.y-26,crit?dmg+'!':dmg,crit?'#ffb02e':'#ff8a6a',crit); }
+  else { fct(tg.x,tg.y-26,crit?dmg+'!':dmg,crit?'#ffb02e':'#ff8a6a',crit); bgbDamage(tg.p,dmg,o); }
+  spark(tg.x,tg.y,CLS[o.c].col||'#fff'); }
+/* routes across the field: a distance map from each capture point, walked downhill, so soldiers go round the base walls
+   instead of pressing into them */
+const BGNAV={};
+function bgNav(key,tx,ty){ if(BGNAV[key]) return BGNAV[key]; const W=BG.w,H=BG.h,X0=BG.x0,Y0=BG.y0, F=new Int32Array(W*H).fill(-1);
+  const ok=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!isSolidPx((X0+x+.5)*TS,(Y0+y+.5)*TS); const s0=(ty-Y0)*W+(tx-X0); F[s0]=0; const q=[s0];
+  for(let h=0;h<q.length;h++){ const c=q[h], x=c%W, y=(c/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(!ok(nx,ny)) continue; const k=ny*W+nx; if(F[k]>=0) continue; F[k]=F[c]+1; q.push(k); } }
+  return BGNAV[key]=F; }
+function bgNavStep(o,key,tx,ty,spd,dt){ const F=bgNav(key,tx,ty), W=BG.w, x=Math.floor(o.x/TS)-BG.x0, y=Math.floor(o.y/TS)-BG.y0;
+  if(x<0||y<0||x>=W||y>=BG.h||F[y*W+x]<0) return compStep(o,(tx+.5)*TS,(ty+.5)*TS,spd,dt);
+  let cx=x,cy=y; for(let s=0;s<3;s++){ let b=null,bv=F[cy*W+cx]; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){ const nx=cx+dx, ny=cy+dy; if(nx<0||ny<0||nx>=W||ny>=BG.h) continue;
+      if(dx&&dy&&(F[cy*W+nx]<0||F[ny*W+cx]<0)) continue; const v=F[ny*W+nx]; if(v>=0&&v<bv){ bv=v; b=[nx,ny]; } } if(!b) break; cx=b[0]; cy=b[1]; }
+  compStep(o,(BG.x0+cx+.5)*TS,(BG.y0+cy+.5)*TS,spd,dt); }
+/* which point a bot heads for: an enemy or neutral point first, spread over the team */
+function bgbObjective(o){ const S=BGS, mine=BGB.list.filter(b=>b.bt===o.bt&&!b.d&&b!==o);
+  let best=0,bs=1e9; BG.pts.forEach((pt,i)=>{ const px=(pt.x+.5)*TS, py=(pt.y+.5)*TS, n=mine.filter(b=>b.obj===i).length; let s=dist(o.x,o.y,px,py)/TS;
+    if(S.own[i]===o.bt) s+=n?70:4;            // a point we hold keeps one guard; everyone else moves on
+    else s+=n*6;                              // spread a little, but attack in numbers
+    s+=(o.id*7%5); if(s<bs){ bs=s; best=i; } }); return best; }
+function bgbTick(dt){ if(!me) return; const inside=!!(inBG(me.x,me.y)&&me.bgTeam);
+  if(!inside){ if(BGB.list.length) bgbClear(); if(BGB.mir.size) bgbMirClear(); return; }
+  if(!isBgHost()){ if(BGB.list.length) bgbClear(); bgbMirror(dt); return; }
+  if(BGB.mir.size) bgbMirClear();
+  /* team sizes: five a side, players first */
+  const real=[0,0,0]; for(const m of bgMembers()) real[m.t]++;
+  for(let t=1;t<=2;t++){ const want=Math.max(0,BG_SIZE-real[t]); let mine=BGB.list.filter(b=>b.bt===t);
+    while(mine.length<want){ bgbAdd(t); mine=BGB.list.filter(b=>b.bt===t); }
+    while(mine.length>want){ const b=mine.sort((a,c)=>(c.d?1:0)-(a.d?1:0))[0]; bgbDrop(b); BGB.list.splice(BGB.list.indexOf(b),1); mine=BGB.list.filter(q=>q.bt===t); if(me) sysMsg(`${b.n} steps aside for a new arrival.`,'c-sys'); } }
+  const t=now(), sc=compScale(bgbLvl()), live=BGS.st==='live'; const wv=Math.floor(t/15), wf=Math.floor(t/10); BGB.wave=wv!==BGB.lastWave; BGB.lastWave=wv; BGB.waveF=wf!==BGB.lastWaveF; BGB.lastWaveF=wf; const behind=Math.abs(BGS.sc[1]-BGS.sc[2])>=100?(BGS.sc[1]<BGS.sc[2]?1:2):0;
+  for(const o of BGB.list){ const D=COMPDEF[o.c]; o.l=bgbLvl();
+    if(o.d){ if((o.bt===behind?BGB.waveF:BGB.wave)&&t-o.diedAt>=5) bgbSpawn(o); continue; }   /* fallen soldiers return together: every 15 s, or every 10 s for a team 100+ behind */
+    compResTick(o,dt,true);
+    if(o.cast){ if(t>=o.cast){ o.cast=0; o.b&=~4; compSpend(o,4); const h=o.healT; if(h){ const amt=Math.round(COMPD20*D.heal*sc*D.int*.9); if(h===me){ healMe(amt,o.n); } else if(!h.d){ h.hp=Math.min(h.mhp,h.hp+amt); fct(h.rx,h.ry-26,'+'+amt,'#7dff8a'); } } o.healT=null; } continue; }
+    if(!live){ o.moving=false; continue; }
+    // healers look after their side first
+    if(D.heal&&compResCan(o,4)){ const side=[...BGB.list.filter(b=>b.bt===o.bt&&!b.d).map(b=>({p:b,f:b.hp/b.mhp,x:b.x,y:b.y})), ...(me.bgTeam===o.bt&&!me.dead?[{p:me,f:me.hp/me.mhp,x:me.x,y:me.y}]:[])].filter(h=>h.f<(D.heal>.4?.7:.45)&&dist(o.x,o.y,h.x,h.y)<420).sort((a,b)=>a.f-b.f)[0];
+      if(side){ if(dist(o.x,o.y,side.x,side.y)>D.rng){ compStep(o,side.x,side.y,175,dt); continue; } o.moving=false; o.f=Math.atan2(side.y-o.y,side.x-o.x); o.cast=t+1.4; o.b|=4; o.healT=side.p; continue; } }
+    const F=bgbFoes(o); let tg=null;
+    if(F.length){ F.sort((a,b)=>dist(o.x,o.y,a.x,a.y)-dist(o.x,o.y,b.x,b.y)); tg=F[0]; if(o.tgU){ const k=F.find(f=>(f.k==='me'?MY_U:f.p.u)===o.tgU); if(k&&dist(o.x,o.y,k.x,k.y)<dist(o.x,o.y,tg.x,tg.y)+160) tg=k; } if(dist(o.x,o.y,tg.x,tg.y)>(o.tgU?420:300)) tg=null; }
+    if(tg){ o.tgU=tg.k==='me'?MY_U:tg.p.u; const d=dist(o.x,o.y,tg.x,tg.y);
+      if(d>D.rng){ const sx=o.x, sy=o.y; compStep(o,tg.x,tg.y,175,dt); if(Math.hypot(o.x-sx,o.y-sy)<1){ const k='f'+Math.floor(tg.x/TS)+','+Math.floor(tg.y/TS); if(Object.keys(BGNAV).length>60) for(const kk in BGNAV) if(kk[0]==='f') delete BGNAV[kk]; bgNavStep(o,k,Math.floor(tg.x/TS),Math.floor(tg.y/TS),175,dt); } continue; }
+      o.moving=false; o.f=Math.atan2(tg.y-o.y,tg.x-o.x);
+      if(t>=(o.atkT||0)){ o.atkT=t+D.int*(.9+Math.random()*.2); o.atk=(o.atk||0)+1;
+        const crit=Math.random()<.12; let amt=COMPD20*sc*D.dps*D.int*.55*(crit?1.6:1)*(.9+Math.random()*.2);
+        if(t>=(o.cd.sig||0)&&compSpend(o,compResT(o)==='mana'?12:30)){ o.cd.sig=t+9; amt*=2.2; fct(o.rx,o.ry-44,{warden:'Shield Slam',barbarian:'Execute',assassin:'Eviscerate',hunter:'Aimed Shot',arcanist:'Arcane Blast',mender:'Smite',bard:'Discord'}[o.c]||'Strike','#ffd36a'); }
+        bgbHit(o,tg,amt,crit); }
+      continue; }
+    o.tgU=null;
+    if(o.obj==null||t>(o.objT||0)){ o.obj=bgbObjective(o); o.objT=t+6+Math.random()*4; }
+    { const B=BG.base[o.bt], bx=(B.x+.5)*TS, by=(B.y+.5)*TS, atBase=dist(o.x,o.y,bx,by)<12*TS;
+      if(atBase&&BGS.own[o.obj]!==o.bt){ const buddies=BGB.list.filter(b=>b!==o&&b.bt===o.bt&&!b.d&&dist(b.x,b.y,o.x,o.y)<10*TS).length+(me.bgTeam===o.bt&&!me.dead&&dist(me.x,me.y,o.x,o.y)<10*TS?1:0);
+        const outThere=BGB.list.filter(b=>b.bt===o.bt&&!b.d).length; if(!buddies&&outThere>1&&t-(o.waitT||(o.waitT=t))<12){ const gx=bx+(o.bt===1?7:-7)*TS; compStep(o,gx,by+((o.id%3)-1)*TS,140,dt); continue; } } else o.waitT=0; }
+    const pt=BG.pts[o.obj], a=o.id*2.399, px=(pt.x+.5+Math.cos(a)*2.2)*TS, py=(pt.y+.5+Math.sin(a)*2.2)*TS;
+    if(dist(o.x,o.y,(pt.x+.5)*TS,(pt.y+.5)*TS)>3.5*TS) bgNavStep(o,'p'+o.obj,pt.x,pt.y,165,dt); else if(dist(o.x,o.y,px,py)>20) compStep(o,px,py,165,dt); else { o.moving=false; o.f+=Math.sin(t*.7+o.id)*dt*.5; } } }
+/* what the score keeper shares: id, class, team, x, y, hp, max hp, facing, flags, level, name, resource */
+function bgbOut(){ if(!isBgHost()||!BGB.list.length) return null; const t=now();
+  return BGB.list.map(b=>[b.id,BGB.cls.indexOf(b.c),b.bt,Math.round(b.x),Math.round(b.y),Math.round(b.hp),b.mhp,Math.round(b.f*100)/100,(b.moving?1:0)|(b.d?2:0)|(t-(b.swingT||-9)<.4?4:0)|(b.cast?8:0),b.l,BGB.names.indexOf(b.n),Math.round(b.res||0)]); }
+function bgbMirror(dt){ const H=othersByU.get(BGS.host), L=H&&H.last&&Array.isArray(H.last.bb)?H.last.bb:null; const seen=new Set();
+  if(L) for(const r of L){ if(!Array.isArray(r)||r.length<12) continue; const id=r[0]|0; seen.add(id); let o=BGB.mir.get(id);
+    if(!o){ o=bgbNew(id,r[2]===2?2:1,BGB.cls[r[1]]||'warden',BGB.names[r[10]]||'Soldier',r[9]|0); o.mirror=1; o.x=o.rx=+r[3]; o.y=o.ry=+r[4]; BGB.mir.set(id,o); }
+    o.x=+r[3]; o.y=+r[4]; o.hp=r[5]|0; o.mhp=Math.max(1,r[6]|0); o.f=+r[7]||0; o.moving=!!(r[8]&1); const dead=!!(r[8]&2); if(dead&&!o.d) o.diedAt=now(); o.d=dead; if(r[8]&4&&now()-(o.swingT||0)>.45) o.swingT=now(); o.b=(r[8]&8)?4:0; o.l=r[9]|0; o.res=r[11]|0; o.mres=100; }
+  for(const [id,o] of BGB.mir) if(!seen.has(id)){ bgbDrop(o); BGB.mir.delete(id); }
+  for(const o of BGB.mir.values()){ const k=Math.min(1,dt*10); o.rx+=(o.x-o.rx)*k; o.ry+=(o.y-o.ry)*k; } }
+{ const _u=update; update=function(dt){ _u(dt); try{ bgbTick(dt); }catch(e){ if(!bgbTick.err){ bgbTick.err=1; console.warn('battleground bots',e); } } }; }
 
 /* ---- quests are longer: more to kill and gather, a bit more reward ---- */
 setTimeout(()=>{ for(const q of QUESTS){ if(q._v48) continue; q._v48=1;
@@ -7683,7 +7807,7 @@ function npcPortrait(n){ const L=LOOK[n.id]; const c=n.col||'#a07a4a'; return `<
 let invSeq=0, myInv=null, myIr=null, myKick=null, pendInv=null; const PARTY_MAX=5, RAID_MAX=20;
 function isRaidGrp(p){ return /^raid-/.test(p||me&&me.party||''); }
 function groupMax(p){ return isRaidGrp(p??(me&&me.party))?RAID_MAX:PARTY_MAX; }
-function partyMembers(){ const ai=[...others.values()].filter(o=>o.ai&&!o.adv); return (me.party?[...others.values()].filter(o=>!o.ai&&o.pt===me.party&&seenO(o)):[]).concat(ai); }
+function partyMembers(){ const ai=[...others.values()].filter(o=>o.ai&&!o.adv&&!o.arena&&(!o.bb||(me&&me.bgTeam&&o.bt===me.bgTeam&&inBG(me.x,me.y)))); return (me.party?[...others.values()].filter(o=>!o.ai&&o.pt===me.party&&seenO(o)):[]).concat(ai); }
 function amLeader(){ if(!me.party) return false; if(me.lead) return true; return !partyMembers().some(o=>o.pl); }
 function inviteTo(o){ if(!o) return err('Player not found'); if(o.pt&&o.pt===me.party) return err(o.n+' is already in your party');
   if(me.party&&partyMembers().length+1>=groupMax()) return err(isRaidGrp()?'Your raid group is full ('+RAID_MAX+')':'Your party is full ('+PARTY_MAX+'). The leader can turn it into a raid group of up to '+RAID_MAX+'.');
@@ -9204,7 +9328,7 @@ const BIND_DEF={forward:'w',back:'s',left:'a',right:'d',jump:' ',interact:'f',lo
   ab1:'1',ab2:'2',ab3:'3',ab4:'4',ab5:'5',ab6:'6',ab7:'7',ab8:'8',character:'c',talents:'n',professions:'k',bags:'b',map:'m',quests:'l',party:'p',players:'o',help:'h'};
 const BIND_LABEL={forward:'Move forward',back:'Move backward',left:'Strafe left',right:'Strafe right',jump:'Jump',autorun:'Auto-run',interact:'Talk / loot / gather',lootall:'Take all loot',target:'Target enemy (attacking you, in front of you, or enemy players in PvP)',autoatk:'Auto-attack on / off',mount:'Mount / dismount',potion:'Drink potion',sit:'Sit',
   ab1:'Ability 1',ab2:'Ability 2',ab3:'Ability 3',ab4:'Ability 4',ab5:'Ability 5',ab6:'Ability 6',ab7:'Ability 7',ab8:'Ability 8',character:'Character panel',talents:'Talents',professions:'Professions',bags:'Bags',map:'World map',quests:'Quest log',party:'Party',players:'Players online',help:'Help'};
-const OPT=Object.assign({sens:1,invertY:false,camMax:30,questArrow:true,heroModels:true,autoAtk:true,uiScale:innerWidth<760?.62:1,shake:true,names:true,gfx:'auto',fullscreen:true,autoLoot:false},saves.opts||{});
+const OPT=Object.assign({sens:1,invertY:false,camMax:30,questArrow:true,steedModels:true,autoAtk:true,uiScale:innerWidth<760?.62:1,shake:true,names:true,gfx:'auto',fullscreen:true,autoLoot:false},saves.opts||{});
 let BIND=Object.assign({},BIND_DEF,saves.binds||{}); let KEYMAP={}; function rebuildKeymap(){ KEYMAP={}; for(const a in BIND) if(BIND[a]) KEYMAP[BIND[a]]=a; } rebuildKeymap();
 function saveOpts(){ saves.opts=OPT; saves.binds=BIND; saveAll(saves); applyOpts(); }
 function applyOpts(){ document.documentElement.style.setProperty('--uis',OPT.uiScale); try{ setTimeout(hudLayout,30); }catch(e){} }
@@ -9275,7 +9399,7 @@ function renderOptions(){ const w=$('optWin'); if(w.classList.contains('hidden')
   if(optTab==='controls') h+=sl('sens','Mouse / touch look speed',.3,2.5,.1,v=>Math.round(v*100)+'%')+sl('camMax','Max camera zoom out',10,40,1,v=>v)+ck('invertY','Invert camera up/down')+ck('shake','Screen shake')+`<div class="onote">Movement: hold both mouse buttons to run forward, right-drag to steer, left-drag to look around, wheel to zoom. On touch screens use the joystick and drag the screen to look.</div>`;
   if(optTab==='keys'){ h+='<div class="okeys">'+Object.keys(BIND_DEF).map(a=>`<div class="okey"><span>${BIND_LABEL[a]}</span><button data-bind="${a}" class="${capBind===a?'cap':''}">${capBind===a?'Press a key…':(BIND[a]?keyName(BIND[a]):'—')}</button></div>`).join('')+'</div><div class="onote">Arrow keys always move too. Esc cancels. <button id="bindReset">Reset to defaults</button></div>'; }
   if(optTab==='gfx'){ const Q=[['auto','Auto'],['low','Low'],['medium','Medium'],['high','High'],['ultra','Ultra']];
-    h+=`<div class="sndrow"><span>Graphics quality</span><select id="gfxSel">${Q.map(([k,l])=>`<option value="${k}" ${OPT.gfx===k?'selected':''}>${l}</option>`).join('')}</select><b>${GFX.q}</b></div>`+ck('heroModels','Detailed hero models for the seven classes (turn off to see your armour and weapons on the classic figure)')+ck('autoAtk','Auto-attack: keep swinging at your target after you attack (T switches it on and off)')+ck('fullscreen','Start in full screen')+ck('borderless','Windowed borderless: let the mouse leave the game (multi-monitor)')+sl('curSpd','Game cursor speed (full screen)',.4,2.5,.05,v=>Math.round(v*100)+'%')+`<div class="onote"><button id="fsNow">${document.fullscreenElement?'Leave full screen':'Go full screen now'}</button> Quality changes apply after you press <button id="gfxReload">Restart the game</button> (your character is saved). Low is best for phones and older laptops; Ultra needs a gaming graphics card.</div>`; }
+    h+=`<div class="sndrow"><span>Graphics quality</span><select id="gfxSel">${Q.map(([k,l])=>`<option value="${k}" ${OPT.gfx===k?'selected':''}>${l}</option>`).join('')}</select><b>${GFX.q}</b></div>`+ck('steedModels','Detailed mount models (the Stallion, Celestara and the pig)')+ck('autoAtk','Auto-attack: keep swinging at your target after you attack (T switches it on and off)')+ck('fullscreen','Start in full screen')+ck('borderless','Windowed borderless: let the mouse leave the game (multi-monitor)')+sl('curSpd','Game cursor speed (full screen)',.4,2.5,.05,v=>Math.round(v*100)+'%')+`<div class="onote"><button id="fsNow">${document.fullscreenElement?'Leave full screen':'Go full screen now'}</button> Quality changes apply after you press <button id="gfxReload">Restart the game</button> (your character is saved). Low is best for phones and older laptops; Ultra needs a gaming graphics card.</div>`; }
   if(optTab==='sound') h+='<div id="optSound"></div>';
   if(optTab==='ui') h+=sl('uiScale','Interface size',.5,1.3,.02,v=>Math.round(v*100)+'%')+ck('questArrow','Show quest direction arrow')+ck('names','Show player and monster names');
   w.querySelector('.obodywrap').innerHTML=h+'</div>';
@@ -9733,7 +9857,8 @@ const castHex=c=>'#'+c.map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart
 /* cast progress 0..1 for you or another hero, or null when not casting (gathering and crafting show no spell circle) */
 function castProgress(isMe,o){ const t=now();
   if(isMe){ const c=me.cast; if(!c||c.node||c.fin||!c.ab||c.ab.id==='gather'||c.ab.id==='craft') return null; return clamp((t-c.t0)/Math.max(.05,c.dur),0,1); }
-  if(o&&o.cast&&(o.b&4)) return clamp(o.cast.p0/100+(t-o.cast.t0)/Math.max(.05,o.cast.dur),0,1);
+  if(o&&o.cast&&typeof o.cast==='object'&&(o.b&4)) return clamp((+o.cast.p0||0)/100+(t-(+o.cast.t0||t))/Math.max(.05,+o.cast.dur||1),0,1);
+  if(o&&typeof o.cast==='number'&&o.cast>0&&(o.b&4)) return clamp(1-(o.cast-t)/1.4,0,1);   /* companions and bots keep their cast as an end time */
   return (o&&(o.b&4))?.5:null; }
 function castFx(st,X,Y,Z,col,p,face,near){ const t=now(), hex=castHex(col), lowQ=GFX.q==='low';
   if(p!=null){ const e=1-(1-p)*(1-p), pulse=.85+.15*Math.sin(t*9);
