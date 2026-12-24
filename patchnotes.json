@@ -1,9 +1,9 @@
 {
- "version": "v1.26",
- "title": "Make your hero your own",
+ "version": "v1.31",
+ "title": "Charge, hearth and whistle",
  "date": "24 Dec 2026",
- "text": "Choose how your hero looks, and watch them live in the world.\n\n• New: Appearance when creating a hero. Pick skin tone (7), hair colour (6), height (short, average or tall) and a beard. Other players see your choices\n• Eating: food now makes your hero sit down and eat, hand to mouth, restoring health and mana for up to 12 seconds out of combat. Moving or fighting stops the meal. You still get Well Fed straight away\n• Gathering looks like work: kneel and pick herbs, swing a pickaxe at ore, kneel and cut when skinning, and work with your hands when crafting. Weapons stay sheathed while you work\n• Monsters react: beasts rear up and humanoids brace when they first notice you, and stunned monsters sway, droop and wobble\n• Jumps: knees tuck on the way up and legs reach for the ground on the way down, with arms out for balance\n• Turning on the spot now shuffles the feet instead of sliding\n• Includes everything from v1.25: weighty attacks, flinches, real deaths, sheathed weapons, landing and stopping, spring capes",
+ "text": "A few more actions now have their own body language.\n\n• Charge: your hero leans hard into the rush with arms swept back\n• Hearthstone: your hero holds their hands together with a warm glow while the hearth spell gathers\n• Summoning a mount: your hero whistles for it\n• Other players see the hearth and whistle poses too\n• Checked: every class was run through all eight abilities, auto-attacks and incoming hits with no errors",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-24T06:42:50Z"
+ "time": "2026-12-24T07:51:51Z"
 }
