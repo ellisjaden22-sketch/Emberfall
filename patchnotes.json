@@ -1,9 +1,9 @@
 {
- "version": "v1.31",
- "title": "Charge, hearth and whistle",
+ "version": "v1.33",
+ "title": "A proper seat in the saddle",
  "date": "24 Dec 2026",
- "text": "A few more actions now have their own body language.\n\n• Charge: your hero leans hard into the rush with arms swept back\n• Hearthstone: your hero holds their hands together with a warm glow while the hearth spell gathers\n• Summoning a mount: your hero whistles for it\n• Other players see the hearth and whistle poses too\n• Checked: every class was run through all eight abilities, auto-attacks and incoming hits with no errors",
+ "text": "Riding fixed properly this time, checked against real riding posture and how other games handle riders.\n\n• Fixed: every class sat at a different height on the Black Stallion and Celestial Steed, left over from the old 3D hero skins. Some floated above the saddle and some sank into it. Every hero now sits in the saddle at the same height, adjusted for short or tall heroes\n• Fixed: the leg pose. The thighs now go down and out around the mount's body, and the lower legs hang straight down along its sides, heel under the hip, the way a real rider sits. No more chair pose or legs splayed out\n• The rider's upper body now stays upright while the mount rocks underneath, instead of tipping back and forth with it\n• Robes are tucked up over the saddle while riding instead of hanging through the mount\n• Includes everything from v1.25 to v1.32",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-24T07:51:51Z"
+ "time": "2026-12-24T16:24:06Z"
 }
