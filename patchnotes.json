@@ -1,9 +1,9 @@
 {
- "version": "v1.33",
- "title": "A proper seat in the saddle",
- "date": "24 Dec 2026",
- "text": "Riding fixed properly this time, checked against real riding posture and how other games handle riders.\n\n• Fixed: every class sat at a different height on the Black Stallion and Celestial Steed, left over from the old 3D hero skins. Some floated above the saddle and some sank into it. Every hero now sits in the saddle at the same height, adjusted for short or tall heroes\n• Fixed: the leg pose. The thighs now go down and out around the mount's body, and the lower legs hang straight down along its sides, heel under the hip, the way a real rider sits. No more chair pose or legs splayed out\n• The rider's upper body now stays upright while the mount rocks underneath, instead of tipping back and forth with it\n• Robes are tucked up over the saddle while riding instead of hanging through the mount\n• Includes everything from v1.25 to v1.32",
+ "version": "v1.35",
+ "title": "Battlegrounds with a proper start and finish",
+ "date": "25 Dec 2026",
+ "text": "Emberclash Fields now runs in clear rounds.\n\n• Countdown: every battle starts with a 20 second countdown. Everyone waits in their own base and can't leave it until the battle begins, with a big 5, 4, 3, 2, 1 at the end\n• Clear ending: when a battle is won, a victory or defeat screen shows which team won, the final score, and your own kills, deaths, Honor and Conquest for that battle\n• New round: 15 seconds after a battle ends, everyone (players and soldiers) is sent back to their starting base, healed and revived, and the next countdown begins\n• Fixed: leaving the battleground put you inside the house behind Battlemaster Ysolde. You now arrive in Hearthmere next to the fountain\n• Includes the v1.34 arena fixes",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-24T16:24:06Z"
+ "time": "2026-12-25T07:32:09Z"
 }

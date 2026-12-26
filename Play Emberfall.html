@@ -439,7 +439,7 @@ body.touch canvas{touch-action:none}
   <div class="lg-bg"></div><div class="embers" id="embers"></div>
   <svg class="lg-hills" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300 L0 190 L120 150 L210 175 L330 105 L420 140 L520 80 L600 120 L700 95 L790 150 L900 70 L980 110 L1080 60 L1170 120 L1280 90 L1380 140 L1470 110 L1600 160 L1600 300Z" fill="rgba(10,6,4,.75)"/><path d="M0 300 L0 240 L160 215 L300 235 L460 200 L640 230 L760 210 L820 150 L830 128 L842 150 L852 132 L866 150 L880 210 L1040 225 L1200 205 L1380 235 L1600 215 L1600 300Z" fill="#070403"/></svg>
   <div class="lg-wrap">
-    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.33</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
+    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.35</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
     <div id="realmBox" class="hidden"><div class="rbt">Join a realm</div><div class="rbr"><input id="realmIn" placeholder="Realm address, e.g. myrealm.onrender.com or 192.168.1.20:8080" spellcheck="false"><button id="realmGo" class="gold">Join</button><button id="realmSolo">Play solo</button></div></div>
     <div id="dlBar" class="hidden"><span>Get the game app:</span><a href="/downloads/Emberfall-Windows.zip" class="dlb" download>⊞ Windows</a><a href="/downloads/Emberfall-Mac.zip" class="dlb" download> Mac</a><a href="/downloads/Emberfall-Linux.zip" class="dlb" download>🐧 Linux</a><a href="#" class="dlb" id="dlMobile">📱 iPhone · iPad · Android</a><small>or just play right here in your browser</small></div>
     <div class="lg-cols">
@@ -562,7 +562,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 133;
+const VERSION = 135;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -925,17 +925,20 @@ function addBG(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,ry||0,sx
   for(const P of BG.pts){ const x=P.x+.5, z=P.y+.5, y0=hgt(x,z); gAdd(d,RC,x,y0-.05,z,0,3.2,.22,3.2,[.5,.48,.44]); gAdd(d,RC,x,y0+.15,z,0,2.4,.12,2.4,[.6,.57,.52]); } }
 /* ---------- match state ---------- */
 const BGS={st:'wait',sc:[0,0,0],own:[0,0,0],prog:[0,0,0],id:0,t0:0,win:0,endAt:0,acc:0,empty:0,host:''};
-const BGC={lastId:0,part:{},rewarded:{},lastOwn:null,hudSig:''};
+const BGC={lastId:0,part:{},rewarded:{},lastOwn:null,hudSig:'',preId:0,snap:null,okPos:null};
+const BG_PRE=20;
 function bgPlayers(){ const L=[]; if(me&&!me.dead&&inBG(me.x,me.y)&&me.bgTeam) L.push({u:MY_U,t:me.bgTeam,x:me.x,y:me.y,me:1});
   for(const o of others.values()) if(o.bt&&!o.bb&&inBG(o.rx,o.ry)&&!o.d) L.push({u:o.u,t:o.bt,x:o.rx,y:o.ry}); return L; }
 function bgMembers(){ const L=[]; if(me&&inBG(me.x,me.y)&&me.bgTeam) L.push({u:MY_U,t:me.bgTeam,me:1}); for(const o of others.values()) if(o.bt&&!o.bb&&inBG(o.rx,o.ry)) L.push({u:o.u,t:o.bt,o}); return L; }
 function bgHostU(){ const M=bgMembers(); if(!M.length) return ''; return M.map(m=>String(m.u)).sort()[0]; }
-function bgOut(){ const S=BGS; return [S.st==='live'?1:S.st==='over'?2:0,Math.round(S.sc[1]),Math.round(S.sc[2]),S.own.join(''),S.prog.map(v=>Math.round(v*100)),S.id,S.win,Math.round(S.st==='live'?Math.max(0,BG.maxT-(Date.now()-S.t0)/1000):S.st==='over'?Math.max(0,(S.endAt-Date.now())/1000):0)]; }
-function bgIn(a){ if(!Array.isArray(a)||a.length<8) return; const S=BGS; S.st=['wait','live','over'][a[0]|0]||'wait'; S.sc=[0,+a[1]||0,+a[2]||0]; S.own=String(a[3]||'000').split('').map(v=>clamp(v|0,0,2)).concat([0,0,0]).slice(0,3);
+function bgOut(){ const S=BGS; return [S.st==='live'?1:S.st==='over'?2:S.st==='pre'?3:0,Math.round(S.sc[1]),Math.round(S.sc[2]),S.own.join(''),S.prog.map(v=>Math.round(v*100)),S.id,S.win,Math.round(S.st==='live'?Math.max(0,BG.maxT-(Date.now()-S.t0)/1000):S.st==='over'?Math.max(0,(S.endAt-Date.now())/1000):S.st==='pre'?Math.max(0,(S.preEnd-Date.now())/1000):0)]; }
+function bgIn(a){ if(!Array.isArray(a)||a.length<8) return; const S=BGS; S.st=['wait','live','over','pre'][a[0]|0]||'wait'; S.sc=[0,+a[1]||0,+a[2]||0]; S.own=String(a[3]||'000').split('').map(v=>clamp(v|0,0,2)).concat([0,0,0]).slice(0,3);
   S.prog=(Array.isArray(a[4])?a[4]:[0,0,0]).map(v=>clamp((+v||0)/100,-1,1)).concat([0,0,0]).slice(0,3); S.id=+a[5]||0; S.win=a[6]|0; S.left=+a[7]||0; }
 function bgHostTick(dt){ const S=BGS, P=bgPlayers().concat(typeof bgbPlayers==='function'?bgbPlayers():[]), M=bgMembers().concat(typeof bgbMembers==='function'?bgbMembers():[]), n=[0,0,0]; for(const m of M) n[m.t]++;
-  if(S.st==='wait'){ if(n[1]&&n[2]){ Object.assign(S,{st:'live',sc:[0,0,0],own:[0,0,0],prog:[0,0,0],id:Date.now(),t0:Date.now(),win:0,acc:0,empty:0}); } return; }
-  if(S.st==='over'){ if(Date.now()>S.endAt){ S.st='wait'; } return; }
+  const newRound=()=>{ Object.assign(S,{st:'pre',sc:[0,0,0],own:[0,0,0],prog:[0,0,0],id:Date.now(),preEnd:Date.now()+BG_PRE*1000,win:0,acc:0,empty:0}); try{ for(const b of BGB.list) bgbSpawn(b); }catch(e){} };
+  if(S.st==='wait'){ if(n[1]&&n[2]) newRound(); return; }
+  if(S.st==='pre'){ if(!n[1]||!n[2]){ S.st='wait'; return; } if(Date.now()>=S.preEnd){ S.st='live'; S.t0=Date.now(); } return; }
+  if(S.st==='over'){ if(Date.now()>S.endAt){ if(n[1]&&n[2]) newRound(); else S.st='wait'; } return; }
   /* live: points */
   BG.pts.forEach((pt,i)=>{ let a=0,b=0; for(const p of P) if(Math.hypot(p.x/TS-pt.x-.5,p.y/TS-pt.y-.5)<BG.capR){ if(p.t===1) a++; else b++; }
     const rate=1/BG.capT; let g=S.prog[i];
@@ -952,6 +955,10 @@ function bgTick(dt){ if(!me) return; const host=bgHostU(); BGS.host=host; const 
   if(host&&host===String(MY_U)){ bgHostTick(dt); BGS.left=bgOut()[7]; } else if(host){ const o=othersByU.get(host); if(o&&o.bgS) bgIn(o.bgS); }
   else if(!inside){ BGS.st='wait'; }
   if(inside&&me.bgTeam){ const S=BGS;
+    if(S.st==='pre'&&S.id&&BGC.preId!==S.id){ BGC.preId=S.id; bgEndHide(); if(me.dead){ me.dead=false; document.getElementById('deathWin').classList.add('hidden'); } me.hp=me.mhp; me.target=null; me.auto=false; me.dots=[]; const q=bgSpawnPt(me.bgTeam); me.x=q[0]; me.y=q[1]; BGC.okPos=[me.x,me.y]; banner('GET READY','The battle begins in '+Math.max(1,Math.ceil(S.left||BG_PRE))+' seconds','win'); sendPresence(true); }
+    if(S.st==='pre'){ if(bgSafe(me.x,me.y)===me.bgTeam) BGC.okPos=[me.x,me.y]; else { if(!BGC.okPos){ const q=bgSpawnPt(me.bgTeam); BGC.okPos=q; } me.x=BGC.okPos[0]; me.y=BGC.okPos[1]; me.vx=0; me.vy=0; if(now()-(BGC.warnT||0)>2){ BGC.warnT=now(); err('The battle has not started yet. Stay in your base.'); } }
+      const L=Math.ceil(S.left||0); if(L>0&&L<=5&&BGC.cdShown!==S.id+':'+L){ BGC.cdShown=S.id+':'+L; banner(String(L),'Get ready…','win'); try{ snd('coin'); }catch(e){} } }
+    if(S.st==='live'&&S.id&&(!BGC.snap||BGC.snap.id!==S.id)){ const P=me.c.pvp||{}; BGC.snap={id:S.id,k:P.k||0,d:P.d||0,h:me.c.honor||0,q:me.c.conq||0}; }
     if(S.st==='live'&&S.id){ BGC.part[S.id]=me.bgTeam; if(BGC.lastId!==S.id){ BGC.lastId=S.id; BGC.lastOwn=S.own.slice(); banner('THE BATTLE BEGINS','Capture and hold the Sunfall Shrine, the Ashen Forge and Thornfield Mill','win'); try{ snd('horn'); }catch(e){} } }
     if(S.st==='live'&&BGC.lastOwn){ S.own.forEach((v,i)=>{ if(v!==BGC.lastOwn[i]){ const pt=BG.pts[i];
         if(v) sysMsg(`⚑ The ${BG.base[v].n} has taken the ${pt.n}!`,v===me.bgTeam?'c-xp':'c-err');
@@ -959,7 +966,10 @@ function bgTick(dt){ if(!me) return; const host=bgHostU(); BGS.host=host; const 
     if(S.st==='over'&&S.id&&BGC.part[S.id]&&!BGC.rewarded[S.id]){ BGC.rewarded[S.id]=1; const mine=BGC.part[S.id], won=S.win===mine, draw=!S.win;
       const c=me.c, P=c.pvp=c.pvp||{k:0,d:0,best:0,st:0}; if(won){ P.bgw=(P.bgw||0)+1; stat('bgWins',1); } else if(!draw) P.bgl=(P.bgl||0)+1;
       banner(won?'VICTORY':draw?'DRAW':'DEFEAT',`${BG.base[1].n} ${Math.round(S.sc[1])} · ${Math.round(S.sc[2])} ${BG.base[2].n}`,won?'win':'');
-      pvpGain('honor',won?25:draw?15:10,won?'winning Emberclash Fields':'fighting in Emberclash Fields'); pvpGain('conq',won?12:draw?8:5,'fighting in Emberclash Fields'); if(won&&pvpDaily('bw')) pvpGain('honor',40,'your first win today'); try{ checkAch(); }catch(e){} } }
+      pvpGain('honor',won?25:draw?15:10,won?'winning Emberclash Fields':'fighting in Emberclash Fields'); pvpGain('conq',won?12:draw?8:5,'fighting in Emberclash Fields'); if(won&&pvpDaily('bw')) pvpGain('honor',40,'your first win today'); try{ checkAch(); }catch(e){}
+      try{ snd(won?'horn':'die'); }catch(e){} const P2=c.pvp||{}, sn=BGC.snap&&BGC.snap.id===S.id?BGC.snap:{k:P2.k||0,d:P2.d||0,h:c.honor||0,q:c.conq||0};
+      bgEndShow({won,draw,win:S.win,mine,sc:[Math.round(S.sc[1]),Math.round(S.sc[2])],k:(P2.k||0)-sn.k,d:(P2.d||0)-sn.d,h:(c.honor||0)-sn.h,q:(c.conq||0)-sn.q}); }
+    if(S.st==='over'&&BGC.endEl&&BGC.endEl.style.display!=='none'){ const e=$('bgEndT'); if(e) e.textContent=Math.ceil(S.left||0); } }
   bgHud(); }
 /* ---------- joining and leaving ---------- */
 function bgJoin(){ if(!me||me.dead) return; if(me.c.lvl<10) return err('You must be level 10 to fight in Emberclash Fields'); if(COMP.length) compDismissAll(false,'Your companions wait outside the battleground.');
@@ -969,7 +979,8 @@ function bgJoin(){ if(!me||me.dead) return; if(me.c.lvl<10) return err('You must
   if(!team) team=n[1]<n[2]?1:n[2]<n[1]?2:(Math.random()<.5?1:2);
   me.bgTeam=team; const q=bgSpawnPt(team); me.x=q[0]; me.y=q[1]; me.target=null; me.auto=false; me.hp=me.mhp; closeDlg();
   sysMsg(`You join the ${BG.base[team].n} in Emberclash Fields. Capture the three points; the first team to ${BG.goal} wins. Type -o to leave.`,'c-sys'); sendPresence(true); }
-function bgLeave(){ if(!me) return; me.bgTeam=0; const n=NPCS.find(x=>x.id==='ysolde')||{x:SPAWN.x,y:SPAWN.y}; me.x=n.x+40; me.y=n.y+30; me.target=null; me.auto=false; if(me.dead){ me.dead=false; me.hp=Math.round(me.mhp*.5); document.getElementById('deathWin').classList.add('hidden'); }
+function townFountainPt(){ const [x,y]=findOpen(TOWN.x+(Math.random()<.5?-2:2),TOWN.y+2+Math.round(Math.random()*2)); return [x*TS+16,y*TS+16]; }
+function bgLeave(){ if(!me) return; me.bgTeam=0; bgEndHide(); const q=townFountainPt(); me.x=q[0]; me.y=q[1]; me.target=null; me.auto=false; if(me.dead){ me.dead=false; me.hp=Math.round(me.mhp*.5); document.getElementById('deathWin').classList.add('hidden'); }
   sysMsg('You leave Emberclash Fields and return to Hearthmere.','c-sys'); sendPresence(true); }
 /* ---------- currencies, rewards and gear ---------- */
 function pvpGain(kind,n,why){ if(!me||!n) return; const c=me.c; if(kind==='honor'){ c.honor=(c.honor||0)+n; stat('honorEarned',n); } else { c.conq=(c.conq||0)+n; stat('conqEarned',n); }
@@ -991,12 +1002,24 @@ function openPvpShop(kind,n){ const c=me.c, D=PVPSET[kind], have=c[D.cur]||0, cu
   document.querySelectorAll('#dlg [data-buy]').forEach(b=>b.onclick=()=>{ const sl=b.dataset.buy, cost=D.cost[sl]; if((c[D.cur]||0)<cost) return err(`Not enough ${cur}`); if(c.inv.length>=BAGMAX) return err('Bags are full');
     c[D.cur]-=cost; const it=pvpItem(kind,sl,c.cls); c.inv.push(it); chatLine(`You bought [${it.name}] for ${cost} ${cur}.`,'c-loot t'+it.rar); stat(kind==='honor'?'honorBuys':'conqBuys',1); try{ checkAch(); }catch(e){} renderInv(); persist(); openPvpShop(kind,n); }); }
 /* ---------- the score bar and the banner points ---------- */
+function bgEndHide(){ if(BGC.endEl) BGC.endEl.style.display='none'; }
+function bgEndShow(R){ let el=BGC.endEl; if(!el){ el=document.createElement('div'); el.id='bgEnd'; el.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;min-width:380px;max-width:92vw;background:rgba(16,11,8,.94);border:2px solid #8a6a3a;border-radius:14px;padding:18px 26px;color:#f3e6c8;font:600 15px "Alegreya Sans",sans-serif;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)'; document.body.appendChild(el); BGC.endEl=el; }
+  const wc=R.win?BG.base[R.win].c:'#e8dcc0', title=R.won?'VICTORY':R.draw?'DRAW':'DEFEAT', tc=R.won?'#ffd34a':R.draw?'#e8dcc0':'#ff6a5a';
+  const row=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="color:#cbbfa8">${a}</span><b>${b}</b></div>`;
+  el.innerHTML=`<div style="font-size:13px;letter-spacing:.2em;color:#cbbfa8">EMBERCLASH FIELDS · BATTLE OVER</div>
+    <div style="font-size:44px;font-weight:800;color:${tc};margin:4px 0;text-shadow:0 2px 8px rgba(0,0,0,.7)">${title}</div>
+    <div style="font-size:20px;margin-bottom:10px">${R.win?`The <b style="color:${wc}">${BG.base[R.win].n}</b> win the battle!`:'Neither side won.'}</div>
+    <div style="font-size:22px;margin-bottom:12px"><span style="color:${BG.base[1].c}">${BG.base[1].n} ${R.sc[0]}</span> &nbsp;–&nbsp; <span style="color:${BG.base[2].c}">${R.sc[1]} ${BG.base[2].n}</span></div>
+    <div style="text-align:left;max-width:280px;margin:0 auto 12px">${row('You fought for',`<span style="color:${BG.base[R.mine].c}">${BG.base[R.mine].n}</span>`)}${row('Kills',R.k)}${row('Deaths',R.d)}${row('Honor earned','+'+R.h)}${row('Conquest earned','+'+R.q)}</div>
+    <div style="font-size:13px;color:#d8c9a6">Next battle in <b id="bgEndT">15</b>s: everyone returns to their base.</div>
+    <div style="margin-top:10px"><button id="bgEndOk" class="gold">Close</button> <button id="bgEndLeave">Leave battleground</button></div>`;
+  el.style.display='block'; $('bgEndOk').onclick=()=>bgEndHide(); $('bgEndLeave').onclick=()=>{ bgEndHide(); bgLeave(); }; }
 function bgHud(){ let el=$('bgHud'); const on=!!(me&&inBG(me.x,me.y)); if(!on){ if(el) el.style.display='none'; return; }
   if(!el){ el=document.createElement('div'); el.id='bgHud'; el.style.cssText='position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(20,14,10,.82);border:1px solid #6a5232;border-radius:10px;padding:6px 14px;color:#f3e6c8;font:600 14px "Alegreya Sans",sans-serif;text-align:center;pointer-events:auto;min-width:300px'; document.body.appendChild(el); }
   el.style.display='block'; const S=BGS, dot=i=>{ const v=S.own[i], g=S.prog[i], c=v===1?BG.base[1].c:v===2?BG.base[2].c:'#bbb'; const p=Math.round(Math.abs(g)*100), pc=g>0?BG.base[1].c:BG.base[2].c;
     return `<span title="${BG.pts[i].n}" style="display:inline-block;width:22px;height:22px;border-radius:50%;margin:0 4px;background:conic-gradient(${pc} ${v?0:p}%, ${c} 0);border:2px solid ${c};vertical-align:middle"></span>`; };
   const mm=Math.floor((S.left||0)/60), ss=String(Math.floor((S.left||0)%60)).padStart(2,'0');
-  const msg=S.st==='wait'?'Waiting for a player on each team…':S.st==='over'?(S.win?`${BG.base[S.win].n} wins! Next battle in ${Math.ceil(S.left||0)}s`:'A draw! Next battle soon'):`${mm}:${ss} left · first to ${BG.goal}`;
+  const msg=S.st==='wait'?'Waiting for a player on each team…':S.st==='pre'?`<b style="color:#ffd27a">Battle starts in ${Math.ceil(S.left||0)}s</b> · stay in your base`:S.st==='over'?(S.win?`${BG.base[S.win].n} wins! Next battle in ${Math.ceil(S.left||0)}s`:'A draw! Next battle soon'):`${mm}:${ss} left · first to ${BG.goal}`;
   const sig=JSON.stringify([S.st,Math.round(S.sc[1]),Math.round(S.sc[2]),S.own,S.prog.map(v=>Math.round(v*20)),msg,me.bgTeam]); if(sig===BGC.hudSig) return; BGC.hudSig=sig;
   el.innerHTML=`<div><span style="color:${BG.base[1].c}">${BG.base[1].n} ${Math.round(S.sc[1])}</span> ${dot(0)}${dot(1)}${dot(2)} <span style="color:${BG.base[2].c}">${Math.round(S.sc[2])} ${BG.base[2].n}</span></div><div style="font-size:12px;color:#d8c9a6">You fight for the <b style="color:${BG.base[me.bgTeam||1].c}">${BG.base[me.bgTeam||1].n}</b> · ${msg} · <a href="#" id="bgLeaveA" style="color:#ffcf7a">Leave</a></div>`;
   const a=$('bgLeaveA'); if(a) a.onclick=e=>{ e.preventDefault(); bgLeave(); }; }
@@ -1799,7 +1822,7 @@ function sendPresence(force){ if(KICKED) return;
   const p={v:VERSION,u:MY_U,ci:me.c.id||'',js:JOINMS,n:me.c.name,c:me.c.cls,l:me.c.lvl,x:Math.round(me.x),y:Math.round(me.y),f:+me.face.toFixed(2),
     hp:Math.round(me.hp),mhp:me.mhp,rs:[Math.round(me.res),me.mres],tr:tradePres(),pe:me.pet&&me.petOn&&!me.dead?[Math.round(me.pet.x),Math.round(me.pet.y),+(me.pet.face||0).toFixed(2),me.pet.mv?1:0,me.pet.swingT&&now()-me.pet.swingT<.4?1:0]:null,d:me.dead?1:0,pt:me.party||'',mt:me.mounted||null,em:me.emote?me.emote.k:null,wr:me.c.eq.weapon?me.c.eq.weapon.rar:0,ar:me.c.eq.armor?me.c.eq.armor.rar:0,gv:myGearVis(),tk:me.cast?(taskKind(me.cast)||(me.c.cls==='hunter'&&me.cast.ab&&me.cast.ab.proj==='arrow'?'aim':0)):0,ap:me.c.ap?[me.c.ap.s,me.c.ap.h,me.c.ap.b,me.c.ap.br]:null,nc:me.c.nc||null,ix:inspectData(),sg:me.song&&!me.dead?[me.song,+mySongMult().toFixed(2)]:null,bn:me.banner&&me.banner.until>t?[Math.round(me.banner.x),Math.round(me.banner.y),+(me.banner.until-t).toFixed(1),me.banner.song,+me.banner.mult.toFixed(2)]:null,ws:isGM&&gm.wset?[gm.wx,gm.tPh,gm.wset]:null,sl:me.stealth?(me.stepHide>now()?2:1):null,
     b:(me.bulwark>t?1:0)|(me.hots.length?2:0)|(me.cast?4:0)|(me.absorb>0&&me.absorbU>t?8:0)|(me.rootU>t?16:0)|(me.dots.length?32:0)|(me.avatarU>t?64:0),
-    z:gZone(me.x,me.y), ac:ACHEST.at&&!achestUp()?Math.round(ACHEST.at/1000):null, bt:me.bgTeam&&inBG(me.x,me.y)?me.bgTeam:null, bg:inBG(me.x,me.y)&&BGS.host===String(MY_U)?bgOut():null, bb:typeof bgbOut==='function'?bgbOut():null, dm:meterOut(), gm:isGM?1:null, pid:MY_PID, iv:gm.invis?1:null, cs:cosBits()||null, ti:myTitle()||null, own:isRealmOwner()?1:null, au:gm.aura&&isGM&&!gm.invis?1:null, gl:isRealmOwner()&&(saves.gmGrants||[]).length?saves.gmGrants.map(g=>g.gid||g.pid).slice(0,20):null,
+    z:gZone(me.x,me.y), ac:ACHEST.at&&!achestUp()?Math.round(ACHEST.at/1000):null, bt:me.bgTeam&&inBG(me.x,me.y)?me.bgTeam:null, bg:inBG(me.x,me.y)&&BGS.host===String(MY_U)?bgOut():null, bb:typeof bgbOut==='function'?bgbOut():null, ab:typeof arbOut==='function'?arbOut():null, dm:meterOut(), gm:isGM?1:null, pid:MY_PID, iv:gm.invis?1:null, cs:cosBits()||null, ti:myTitle()||null, own:isRealmOwner()?1:null, au:gm.aura&&isGM&&!gm.invis?1:null, gl:isRealmOwner()&&(saves.gmGrants||[]).length?saves.gmGrants.map(g=>g.gid||g.pid).slice(0,20):null,
     inv:myInv, ir:myIr, kk:myKick, pl:me.party&&amLeader()?1:null, cn:me.cast&&!me.cast.node&&!me.cast.fin?[String(me.cast.ab.name||'').slice(0,24),Math.round(clamp((t-me.cast.t0)/me.cast.dur,0,1)*100),Math.round(me.cast.dur*1000)]:null, a:myActs.slice(-28), ch:myChat.slice(-3),
     w: amHost? packMobs(): null, md: amHost? myMd.slice(-32): null, tg: amHost? myTg.slice(-16): null, hs: amHost?1:null, ny: MYNY?1:null, rd: isGM&&RAIDD.stamp?[RAIDD.k,RAIDD.stamp]:null, rs: me?[Math.round(me.res||0),Math.round(me.mres||0)]:null, rf: riftPres(), rr: isGM&&RAIDD.rr&&Date.now()-RAIDD.rr<10000?RAIDD.rr:null };
   const LIM=(room&&room.maxP)||3900; const ixs=JSON.stringify(p.ix); if(ixs===sendPresence.ixs&&t-(sendPresence.ixT||0)<4) delete p.ix; else { sendPresence.ixs=ixs; sendPresence.ixT=t; }
@@ -1893,6 +1916,9 @@ function handleRemoteAct(o,a){
   const kind=a[1],tgt=a[2],amt=a[3]|0,vis=a[4]|0;
   if(kind===60&&me&&!me.dead&&tgt===MY_U&&inBG(me.x,me.y)&&pvpOn(me.x,me.y)){ const b=othersByU.get('bgb-'+(a[5]|0)); if(!(b&&b.bt===me.bgTeam)){ me.pvpBy={u:b?b.u:'bgb',n:b?b.n:'a soldier',t:now()}; takeDamage(Math.min(amt,5000)*(1-(me.resil||0)),null,vis); } return; }
   if(kind===61&&typeof tgt==='string'&&tgt.startsWith('bgb-')&&isBgHost()){ const b=BGB.list.find(q=>q.u===tgt); if(b&&b.bt!==o.bt) bgbDamage(b,Math.min(amt,5000),{u:o.u,n:o.n,remote:1}); return; }
+  if(kind===63&&me&&!me.dead&&tgt===MY_U&&inArena(me.x,me.y)&&pvpOn(me.x,me.y)){ const b=othersByU.get('arb-'+(a[5]|0)); me.pvpBy={u:b?b.u:'arb',n:b?b.n:'an arena champion',t:now()}; takeDamage(Math.min(amt,5000)*(1-(me.resil||0)),null,vis); return; }
+  if(kind===64&&typeof tgt==='string'&&tgt.startsWith('arb-')&&isArbHost()){ const b=ARB.list.find(q=>q.u===tgt); if(b&&!b.d){ b.hp-=Math.min(amt,5000); b.hurtT=now(); b.tgU=o.u; if(compResT(b)==='rage') b.res=Math.min(b.mres,(b.res||0)+4); if(b.hp<=0) arbDie(b,{u:o.u,n:o.n,remote:1}); } return; }
+  if(kind===65&&me&&tgt===MY_U){ const b=othersByU.get('arb-'+(a[5]|0)); arbKillCredit(b||{n:'an arena champion'}); return; }
   if(kind===62&&me&&tgt===MY_U){ const b=othersByU.get('bgb-'+(a[5]|0)); bgbKillCredit(b||{n:'a soldier'}); return; }
   if(amHost && kind!==6 && kind!==7 && kind<12) hostApplyAct(o.u,o.c,a);
   if(kind===12){ o.swingT=vis===0?now():o.swingT; const tp=tgt===MY_U?null:othersByU.get(tgt); if(tp) spark(tp.rx,tp.ry,'#ffd0a0'); }
@@ -2262,7 +2288,8 @@ function arenaEnter(){ if(!me) return; if(me.c.lvl<5) return err('You must be le
   banner('BLOODSAND ARENA','Free-for-all · every hero is your enemy','win'); sysMsg('⚔ You enter the Bloodsand Arena. Inside the ring of stones you are safe; beyond it, any hero not in your party can attack you. Defeat costs nothing: release to return to a shrine. Talk to a Keeper or type -o to leave.','c-xp');
   try{ snd('horn'); }catch(e){} sendPresence(true); }
 function arenaLeave(){ if(!me) return; if(me.dead) release(); me.x=AR.gate.x; me.y=AR.gate.y; me.target=null; me.auto=false; me.rootU=0; sysMsg('You leave the Bloodsand Arena.'); sendPresence(true); }
-function hitPlayer(o,d,vis,crit){ if(o&&o.bb){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(isBgHost()){ const b=BGB.list.find(q=>q.u===o.u); bgbDamage(b,dd*PVP_MUL,me); } else pushAct(61,o.u,Math.round(dd*PVP_MUL),vis||0); return; } if(o&&o.arena){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); o.hp-=dd; o.hurtT=now(); o.tgU=MY_U; fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+4); if(o.hp<=0) arbDie(o,me); return; } pushAct(12,o.u,Math.round(d*(1+pvpGear('d'))),vis||0); fct(o.rx,o.ry-26,crit?d+'!':d,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); }
+function hitPlayer(o,d,vis,crit){ if(o&&o.bb){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(isBgHost()){ const b=BGB.list.find(q=>q.u===o.u); bgbDamage(b,dd*PVP_MUL,me); } else pushAct(61,o.u,Math.round(dd*PVP_MUL),vis||0); return; } if(o&&o.arena&&o.mirror){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); pushAct(64,o.u,dd,vis||0); return; }
+  if(o&&o.arena){ if(o.d) return; const dd=Math.round(d*(1+pvpGear('d'))); o.hp-=dd; o.hurtT=now(); o.tgU=MY_U; fct(o.rx,o.ry-26,crit?dd+'!':dd,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+4); if(o.hp<=0) arbDie(o,me); return; } pushAct(12,o.u,Math.round(d*(1+pvpGear('d'))),vis||0); fct(o.rx,o.ry-26,crit?d+'!':d,crit?'#ffb02e':'#ff8a6a',crit); spark(o.rx,o.ry,'#ffd0a0'); me.lastCombat=now(); }
 function arenaHud(){ let el=$('arenaHud'); const on=!!(me&&inArena(me.x,me.y)); if(!on){ if(el) el.style.display='none'; return; }
   if(!el){ el=document.createElement('div'); el.id='arenaHud'; el.className='panel'; document.body.appendChild(el); } el.style.display='block'; const P=me.c.pvp||{k:0,d:0,best:0,st:0}, safe=arenaSafe(me.x,me.y);
   const foes=[...others.values()].filter(o=>(!o.ai||(o.arena&&!o.d))&&inArena(o.rx,o.ry)&&!(me.party&&o.pt===me.party)).length;
@@ -2405,7 +2432,7 @@ function updateCast(){
   if(c.tick) try{ c.tick(); }catch(e){}
   if(t-c.t0>=c.dur){ me.cast=null; if(c.fin){ c.fin(); return; } if(c.node){ finishGather(c.node); return; } if(c.mount){ mountUp(); return; }
     let tgt=c.tgtEnt; const save=me.target; if(c.ab.hostile||c.ab.friendly){ me.target=c.tgt; const te=targetEnt(); me.target=save;
-      if(c.ab.hostile){ if(!te||!te.hostile){ castFail('Target lost'); return err('Target lost'); } tgt=te; if(dist(me.x,me.y,te.x,te.y)>c.ab.rng+(te.e.t?te.e.t.r:12)+20){ castFail('Out of range'); return err('Out of range'); } }
+      if(c.ab.hostile){ if(!te||!te.hostile){ castFail('Target lost'); return err('Target lost'); } tgt=te; if(dist(me.x,me.y,te.x,te.y)>c.ab.rng+(te.e.t?te.e.t.r:12)+20){ castFail('Out of range'); return err('Out of range'); } if(losBlocked(me.x,me.y,te.x,te.y)){ castFail('Not in line of sight'); return err('Target not in line of sight'); } }
       else { tgt=(te&&te.kind==='p')?te:{kind:'p',self:true,x:me.x,y:me.y,u:MY_U}; } }
     if(me.res<costOf(c.ab)) return err('Not enough '+CLS[me.c.cls].res);
     execAbility(c.ab,tgt);
@@ -7783,22 +7810,43 @@ SEATBACK[1]=.3; SEATBACK[7]=.15;
    8 s after they fall. Kills and deaths against them count on your arena record and give Honor, like a real rival.
    They are local to you (other players see their own), the same as companions.
    ====================================================================================================== */
-const ARB={list:[],seq:0,max:3,on:true,names:['Kael','Brynja','Osric','Mirelle','Thane','Vex','Ilsa','Corvin','Saska','Dorran','Faye','Hollis']};
+const ARB={list:[],mir:new Map(),seq:0,max:3,on:true,names:['Kael','Brynja','Osric','Mirelle','Thane','Vex','Ilsa','Corvin','Saska','Dorran','Faye','Hollis']};
 function arbMake(i){ const cls=Object.keys(COMPDEF)[(Math.random()*7)|0], D=COMPDEF[cls], u='arb-'+(++ARB.seq), sh=AR.shr[(i+1)%2];
   const used=new Set(ARB.list.map(q=>q.n)), free=ARB.names.filter(n=>!used.has(n)), nm=free[(Math.random()*free.length)|0]||ARB.names[0];
-  const o={ai:1,arena:1,u,peer:'arb:'+u,n:nm,c:cls,l:me.c.lvl,ti:'Arena Champion',pt:'',x:(sh[0]+(Math.random()-.5)*3)*TS,y:(sh[1]+(Math.random()-.5)*3)*TS,f:0,mhp:Math.round(me.mhp*D.hp*1.05),d:false,sl:0,iv:false,mt:0,b:0,wr:2+(Math.random()*3|0),ar:2+(Math.random()*3|0),z:'arena',atk:0,cast:0,stuck:0,cd:{},swingT:0,vx:0,vy:0};
+  const o={ai:1,arena:1,idn:ARB.seq,u,peer:'arb:'+u,n:nm,c:cls,l:me.c.lvl,ti:'Arena Champion',pt:'',x:(sh[0]+(Math.random()-.5)*3)*TS,y:(sh[1]+(Math.random()-.5)*3)*TS,f:0,mhp:Math.round(me.mhp*D.hp*1.05),d:false,sl:0,iv:false,mt:0,b:0,wr:2+(Math.random()*3|0),ar:2+(Math.random()*3|0),z:'arena',atk:0,cast:0,stuck:0,cd:{},swingT:0,vx:0,vy:0};
   o.rx=o.x; o.ry=o.y; o.hp=o.mhp; compResInit(o); others.set(o.peer,o); othersByU.set(u,o); ARB.list.push(o); return o; }
+function botChase(o,tx,ty,spd,dt){ const sx=o.x, sy=o.y; compStep(o,tx,ty,spd,dt); if(Math.hypot(o.x-sx,o.y-sy)<spd*dt*.3){ o.side=o.side||((o.idn|0)%2?1:-1); const a=Math.atan2(ty-sy,tx-sx)+o.side*1.35; compStep(o,sx+Math.cos(a)*60,sy+Math.sin(a)*60,spd,dt); if(Math.hypot(o.x-sx,o.y-sy)<1) o.side=-o.side; } }
+function arbHostU(){ if(!me) return ''; let best=String(MY_U); for(const q of others.values()){ if(q.ai||q.bb||q.arena||!q.u) continue; if(!inArena(q.rx??q.x,q.ry??q.y)) continue; if(String(q.u)<best) best=String(q.u); } return best; }
+const isArbHost=()=>!!(me&&inArena(me.x,me.y)&&arbHostU()===String(MY_U));
+function arbOut(){ if(!ARB.list.length||!isArbHost()) return null; const t=now(), C=Object.keys(COMPDEF);
+  return ARB.list.map(b=>[b.idn,C.indexOf(b.c),Math.round(b.x),Math.round(b.y),Math.round(b.hp),b.mhp,Math.round((b.f||0)*100)/100,(b.moving?1:0)|(b.d?2:0)|(t-(b.swingT||-9)<.4?4:0)|(b.cast?8:0),b.l,ARB.names.indexOf(b.n),Math.round(b.res||0),b.wr|0,b.ar|0]); }
+function arbMirror(dt){ const H=othersByU.get(arbHostU()), L=H&&H.last&&Array.isArray(H.last.ab)?H.last.ab:null, seen=new Set(), C=Object.keys(COMPDEF);
+  if(L) for(const r of L){ if(!Array.isArray(r)||r.length<13) continue; const id=r[0]|0, u='arb-'+id; seen.add(id); let o=ARB.mir.get(id);
+    if(!o){ const cls=C[r[1]]||'warden'; o={ai:1,arena:1,mirror:1,idn:id,u,peer:'arb:'+u,n:ARB.names[r[9]]||'Champion',c:cls,l:r[8]|0,ti:'Arena Champion',pt:'',x:+r[2],y:+r[3],rx:+r[2],ry:+r[3],f:0,hp:1,mhp:1,d:false,sl:0,iv:false,mt:0,b:0,wr:r[11]|0,ar:r[12]|0,z:'arena',atk:0,cast:0,cd:{},swingT:0,vx:0,vy:0,res:100,mres:100};
+      others.set(o.peer,o); othersByU.set(u,o); ARB.mir.set(id,o); }
+    o.x=+r[2]; o.y=+r[3]; o.hp=r[4]|0; o.mhp=Math.max(1,r[5]|0); o.f=+r[6]||0; o.moving=!!(r[7]&1); const dead=!!(r[7]&2); if(dead&&!o.d) o.diedAt=now(); o.d=dead; if(r[7]&4&&now()-(o.swingT||0)>.45) o.swingT=now(); o.b=(r[7]&8)?4:0; o.l=r[8]|0; o.res=r[10]|0; }
+  for(const [id,o] of ARB.mir) if(!seen.has(id)){ others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); ARB.mir.delete(id); }
+  for(const o of ARB.mir.values()){ const k=Math.min(1,dt*10); o.rx+=(o.x-o.rx)*k; o.ry+=(o.y-o.ry)*k; } }
+function arbMirClear(){ for(const o of ARB.mir.values()){ others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); } ARB.mir.clear(); }
+function arbKillCredit(o){ const P=me.c.pvp=me.c.pvp||{k:0,d:0,best:0,st:0}; P.k++; P.st=(P.st||0)+1; P.best=Math.max(P.best,P.st); stat('pvpKills',1); persist(); try{ pvpKillReward(o); }catch(e){}
+  toast(`You defeated ${o.n}!`); sysMsg(`⚔ You defeated ${o.n}! Kill streak: ${P.st}.`,'c-xp'); if(P.st>=3) banner(P.st>=5?'UNSTOPPABLE':'KILLING SPREE',`${P.st} kills in a row`,'win'); }
 function arbClear(){ for(const o of ARB.list){ others.delete(o.peer); if(othersByU.get(o.u)===o) othersByU.delete(o.u); } ARB.list.length=0; }
-function arbFoes(o){ const F=[]; if(me&&!me.dead&&pvpOn(me.x,me.y)&&!(me.stealth&&(me.stepHide>now()||dist(o.x,o.y,me.x,me.y)>40))) F.push({p:me,x:me.x,y:me.y}); for(const q of ARB.list) if(q!==o&&!q.d&&pvpOn(q.x,q.y)) F.push({p:q,x:q.x,y:q.y}); return F; }
+function arbFoes(o){ const F=[]; if(me&&!me.dead&&pvpOn(me.x,me.y)&&!(me.stealth&&(me.stepHide>now()||dist(o.x,o.y,me.x,me.y)>STEALTH_SEE))) F.push({p:me,x:me.x,y:me.y});
+  for(const q of others.values()){ if(q.ai||q.bb||q.arena||q.d||!q.u||!inArena(q.rx,q.ry)||!pvpOn(q.rx,q.ry)) continue; if(q.sl&&(q.sl===2||dist(o.x,o.y,q.rx,q.ry)>STEALTH_SEE)) continue; F.push({p:q,x:q.rx,y:q.ry,pl:1}); }
+  for(const q of ARB.list) if(q!==o&&!q.d&&pvpOn(q.x,q.y)) F.push({p:q,x:q.x,y:q.y}); return F; }
+const STEALTH_SEE=22;
 function arbHit(o,tg,amt,crit){ const dmg=Math.max(1,Math.round(amt)); if(compResT(o)==='rage') o.res=Math.min(o.mres,(o.res||0)+6);
   if(tg===me){ me.pvpBy={u:o.u,n:o.n,t:now()}; takeDamage(dmg,null,0); }
+  else if(!tg.arena){ pushAct(63,tg.u,dmg,0,o.idn,0); fct(tg.rx,tg.ry-26,crit?dmg+'!':dmg,crit?'#ffb02e':'#ff8a6a',crit); }
   else { tg.hp-=dmg; tg.hurtT=now(); fct(tg.rx,tg.ry-26,crit?dmg+'!':dmg,crit?'#ffb02e':'#ff8a6a',crit); if(tg.hp<=0) arbDie(tg,o); } spark(tg===me?me.x:tg.rx,tg===me?me.y:tg.ry,CLS[o.c].col||'#fff'); }
 function arbDie(o,by){ if(o.d) return; o.d=true; o.hp=0; o.diedAt=now(); o.moving=false; o.cast=0; o.b=0;
   if(by===me){ const P=me.c.pvp=me.c.pvp||{k:0,d:0,best:0,st:0}; P.k++; P.st=(P.st||0)+1; P.best=Math.max(P.best,P.st); stat('pvpKills',1); persist(); try{ pvpKillReward(o); }catch(e){}
     toast(`You defeated ${o.n}!`); sysMsg(`⚔ You defeated ${o.n}! Kill streak: ${P.st}.`,'c-xp'); if(P.st>=3) banner(P.st>=5?'UNSTOPPABLE':'KILLING SPREE',`${P.st} kills in a row`,'win'); }
-  else if(by) sysMsg(`⚔ ${by.n} defeated ${o.n}.`); }
+  else if(by){ if(by.remote) pushAct(65,by.u,0,0,o.idn,0); sysMsg(`⚔ ${by.n} defeated ${o.n}.`); } }
 function arbTick(dt){ if(!me||!ARB.on) return; const here=inArena(me.x,me.y);
-  if(!here){ if(ARB.list.length) arbClear(); return; }
+  if(!here){ if(ARB.list.length) arbClear(); if(ARB.mir.size) arbMirClear(); return; }
+  if(!isArbHost()){ if(ARB.list.length) arbClear(); arbMirror(dt); return; }
+  if(ARB.mir.size) arbMirClear();
   while(ARB.list.length<ARB.max) arbMake(ARB.list.length);
   const t=now(), sc=compScale(me.c.lvl);
   for(const o of ARB.list){ const D=COMPDEF[o.c]; o.l=me.c.lvl;
@@ -7811,7 +7859,7 @@ function arbTick(dt){ if(!me||!ARB.on) return; const here=inArena(me.x,me.y);
       const sh=AR.shr[o.u.charCodeAt(o.u.length-1)%2]; compStep(o,(sh[0]+(sh[0]<AR.cx?7:-7))*TS,sh[1]*TS,140,dt); continue; }
     F.sort((a,b)=>dist(o.x,o.y,a.x,a.y)-dist(o.x,o.y,b.x,b.y)); let tg=F[0]; if(o.tgU){ const k=F.find(f=>f.p.u===o.tgU||(f.p===me&&o.tgU===MY_U)); if(k&&dist(o.x,o.y,k.x,k.y)<dist(o.x,o.y,tg.x,tg.y)+160) tg=k; } o.tgU=tg.p===me?MY_U:tg.p.u;
     const d=dist(o.x,o.y,tg.x,tg.y), rng=D.rng*(D.rng>100?1:1);
-    if(d>rng){ compStep(o,tg.x,tg.y,175,dt); continue; }
+    if(d>rng||losBlocked(o.x,o.y,tg.x,tg.y)){ botChase(o,tg.x,tg.y,175,dt); continue; }
     o.moving=false; o.f=Math.atan2(tg.y-o.y,tg.x-o.x);
     if(t>=(o.atkT||0)){ o.atkT=t+D.int*(.9+Math.random()*.2); o.swingT=t; o.atk=(o.atk||0)+1;
       const base=COMPD20*sc*D.dps*D.int*.55, crit=Math.random()<.12; let amt=base*(crit?1.6:1)*(.9+Math.random()*.2);
@@ -7857,8 +7905,8 @@ function bgbMirClear(){ for(const o of BGB.mir.values()) bgbDrop(o); BGB.mir.cle
 function bgbPlayers(){ return BGB.list.filter(b=>!b.d).map(b=>({u:b.u,t:b.bt,x:b.x,y:b.y,bot:1})); }
 function bgbMembers(){ return BGB.list.map(b=>({u:b.u,t:b.bt,bot:1,o:b})); }
 /* who a bot can see and fight */
-function bgbFoes(o){ const F=[], vis=(x,y,sl)=>!sl||dist(o.x,o.y,x,y)<40;
-  if(me&&!me.dead&&me.bgTeam&&me.bgTeam!==o.bt&&inBG(me.x,me.y)&&pvpOn(me.x,me.y)&&!(me.stealth&&(me.stepHide>now()||dist(o.x,o.y,me.x,me.y)>40))) F.push({p:me,x:me.x,y:me.y,k:'me'});
+function bgbFoes(o){ const F=[], vis=(x,y,sl)=>!sl||(sl!==2&&dist(o.x,o.y,x,y)<STEALTH_SEE);
+  if(me&&!me.dead&&me.bgTeam&&me.bgTeam!==o.bt&&inBG(me.x,me.y)&&pvpOn(me.x,me.y)&&!(me.stealth&&(me.stepHide>now()||dist(o.x,o.y,me.x,me.y)>STEALTH_SEE))) F.push({p:me,x:me.x,y:me.y,k:'me'});
   for(const q of others.values()){ if(q.bb||q.ai||!q.bt||q.bt===o.bt||q.d||!inBG(q.rx,q.ry)||!pvpOn(q.rx,q.ry)||!vis(q.rx,q.ry,q.sl)) continue; F.push({p:q,x:q.rx,y:q.ry,k:'pl'}); }
   for(const q of BGB.list) if(q.bt!==o.bt&&!q.d&&pvpOn(q.x,q.y)) F.push({p:q,x:q.x,y:q.y,k:'bot'});
   return F; }
@@ -7901,6 +7949,7 @@ function bgbTick(dt){ if(!me) return; const inside=!!(inBG(me.x,me.y)&&me.bgTeam
   for(let t=1;t<=2;t++){ const want=Math.max(0,BG_SIZE-real[t]); let mine=BGB.list.filter(b=>b.bt===t);
     while(mine.length<want){ bgbAdd(t); mine=BGB.list.filter(b=>b.bt===t); }
     while(mine.length>want){ const b=mine.sort((a,c)=>(c.d?1:0)-(a.d?1:0))[0]; bgbDrop(b); BGB.list.splice(BGB.list.indexOf(b),1); mine=BGB.list.filter(q=>q.bt===t); if(me) sysMsg(`${b.n} steps aside for a new arrival.`,'c-sys'); } }
+  if(BGS.st==='pre'||BGS.st==='over'){ for(const o of BGB.list){ o.moving=false; o.cast=0; o.b=0; } return; }
   const t=now(), sc=compScale(bgbLvl()), live=BGS.st==='live'; const wv=Math.floor(t/15), wf=Math.floor(t/10); BGB.wave=wv!==BGB.lastWave; BGB.lastWave=wv; BGB.waveF=wf!==BGB.lastWaveF; BGB.lastWaveF=wf; const behind=Math.abs(BGS.sc[1]-BGS.sc[2])>=100?(BGS.sc[1]<BGS.sc[2]?1:2):0;
   for(const o of BGB.list){ const D=COMPDEF[o.c]; o.l=bgbLvl();
     if(o.d){ if((o.bt===behind?BGB.waveF:BGB.wave)&&t-o.diedAt>=5) bgbSpawn(o); continue; }   /* fallen soldiers return together: every 15 s, or every 10 s for a team 100+ behind */
@@ -7913,7 +7962,7 @@ function bgbTick(dt){ if(!me) return; const inside=!!(inBG(me.x,me.y)&&me.bgTeam
     const F=bgbFoes(o); let tg=null;
     if(F.length){ F.sort((a,b)=>dist(o.x,o.y,a.x,a.y)-dist(o.x,o.y,b.x,b.y)); tg=F[0]; if(o.tgU){ const k=F.find(f=>(f.k==='me'?MY_U:f.p.u)===o.tgU); if(k&&dist(o.x,o.y,k.x,k.y)<dist(o.x,o.y,tg.x,tg.y)+160) tg=k; } if(dist(o.x,o.y,tg.x,tg.y)>(o.tgU?420:300)) tg=null; }
     if(tg){ o.tgU=tg.k==='me'?MY_U:tg.p.u; const d=dist(o.x,o.y,tg.x,tg.y);
-      if(d>D.rng){ const sx=o.x, sy=o.y; compStep(o,tg.x,tg.y,175,dt); if(Math.hypot(o.x-sx,o.y-sy)<1){ const k='f'+Math.floor(tg.x/TS)+','+Math.floor(tg.y/TS); if(Object.keys(BGNAV).length>60) for(const kk in BGNAV) if(kk[0]==='f') delete BGNAV[kk]; bgNavStep(o,k,Math.floor(tg.x/TS),Math.floor(tg.y/TS),175,dt); } continue; }
+      if(d>D.rng||losBlocked(o.x,o.y,tg.x,tg.y)){ const sx=o.x, sy=o.y; compStep(o,tg.x,tg.y,175,dt); if(Math.hypot(o.x-sx,o.y-sy)<1){ const k='f'+Math.floor(tg.x/TS)+','+Math.floor(tg.y/TS); if(Object.keys(BGNAV).length>60) for(const kk in BGNAV) if(kk[0]==='f') delete BGNAV[kk]; bgNavStep(o,k,Math.floor(tg.x/TS),Math.floor(tg.y/TS),175,dt); } continue; }
       o.moving=false; o.f=Math.atan2(tg.y-o.y,tg.x-o.x);
       if(t>=(o.atkT||0)){ o.atkT=t+D.int*(.9+Math.random()*.2); o.atk=(o.atk||0)+1;
         const crit=Math.random()<.12; let amt=COMPD20*sc*D.dps*D.int*.55*(crit?1.6:1)*(.9+Math.random()*.2);
