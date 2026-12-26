@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 135;
+const VERSION = 136;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -3599,7 +3599,7 @@ function drawHumanoid0(o){
       for(let k=0;k<(heavy?7:2);k++) P3(o.x-fx*.1+(Math.random()-.5)*.3*sc,o.y+.05,o.z-fz*.1+(Math.random()-.5)*.3*sc,(Math.random()-.5)*.6-fx*.3,.25+Math.random()*.3,(Math.random()-.5)*.6-fz*.3,heavy?1.1:.55,heavy?.5:.15,heavy?'#9a9488':'#b0a284',{big:heavy,drag:.92});
       if(heavy&&me&&Math.hypot(o.x*TS-me.x,o.z*TS-me.y)<260) shake(1.4); } AN._ff=sg; }
   if(L.robe){ mpush(); mtr(0,.96,0); if(o.ride){ const m=CUR; for(let i=0;i<4;i++){ m[i]*=1.3; m[4+i]*=.42; m[8+i]*=1.45; } } mrz(Math.sin(ph)*.05*mv); P(GEO.frus,.62,.92,.7,L.robe,hitE,0,-.92,0);
-    for(let k=0;k<12;k++){ const a=k/12*6.283+.26; mpush(); mtr(Math.cos(a)*.155,-.02,Math.sin(a)*.17); mry(-a); mrz(.16+Math.sin(ph+k)*.04*mv); P(GEO.limb,.075,.8,.065,L.robe.map(v=>v*(k%2?.86:1.04)),hitE); mpop(); } P(GEO.cyl,.64,.07,.68,L.trim||L.robe,hitE,0,-.9,0); P(GEO.cyl,.645,.025,.685,L.trim||L.robe,hitE+.1,0,-.78,0);
+    for(let k=0;k<12;k++){ const a=k/12*6.283+.26; mpush(); mtr(Math.cos(a)*.155,-.02,Math.sin(a)*.17); mry(-a); mrz(.16+Math.sin(ph+k)*.04*mv); P(GEO.limb,.075,.8,.065,L.robe.map(v=>v*(k%2?.86:1.04)),hitE); mpop(); } P(GEO.cyl,.64,.07,.68,L.trim||L.robe,hitE,0,-.9,0); P(GEO.cyl,.645,.025,.685,L.trim||L.robe,hitE+(L.ashen?1.6+Math.sin(t*5)*.3:.1),0,-.78,0); if(L.ashen){ P(GEO.cyl,.67,.03,.71,[1,.4,.06],1.4+Math.sin(t*4+1)*.3,0,-.9,0); }
     if(L.det==='a') for(let k=0;k<4;k++) P(GEO.box,.02,.06,.06,L.gem||[.82,.62,1],2.2+Math.sin(t*3+k)*.6,.25+k*.02,-.15-k*.18,0);
     if(L.det==='m'){ P(GEO.box,.03,.8,.16,L.trim,hitE+.08,.27,-.45,0); P(GEO.sph,.02,.1,.1,[1,.86,.4],1.2,.29,-.3,0); }
     P(GEO.box,.04,.82,.12,L.trim||L.robe,hitE,.3,-.45,0); mpop(); }
@@ -3673,6 +3673,8 @@ function drawHumanoid0(o){
     for(const s of [-1,1]) P(GEO.limb,.06,.3,.06,[.75,.8,.85],hitE,-.08,.15,s*.13); }
   else { if(L.head==='helm') P(GEO.sph,.27,.3,.26,skin,hitE,0,.15,0); else { P(GEO.head,.3,.3,.3,skin,hitE,0,.15,0); face2(); }
     if(!L.head) P(GEO.hair,.3,.3,.3,o.hair||HAIR[(o.x*7|0)%HAIR.length]||HAIR[0],hitE,0,.15,0);
+    if(L.ashen&&o.dead<0){ const fl=2.6+Math.sin(t*7+o.x)*.6; if(L.head==='helm'||L.head==='rogue'||L.head==='hood'){ for(const q of [-1,1]) P(GEO.sph,.026,.02,.03,[1,.5,.1],fl,.142,.165,q*.056); }
+      if(L.head==='helm'){ for(const q of [-1,1]){ mpush(); mtr(-.02,.3,q*.13); mrx(q*.55); mrz(-.35); for(let k=0;k<4;k++){ P(GEO.cone,.075-k*.014,.12,.075-k*.014,k===3?[1,.45,.1]:[.16,.13,.13],k===3?fl:k===2?.4:0,0,.04,0); mtr(0,.1,0); mrz(-.32); mrx(q*.12); } mpop(); } P(GEO.box,.04,.12,.012,[1,.45,.1],fl,.135,.27,0); } }
     if(o.beard&&(!L.head||L.head==='hat'||L.head==='crown'||L.head==='hoodopen'||L.head==='circlet')){ const bc=o.hair||HAIR[0]; P(GEO.sph,.15,.15,.19,bc,hitE,.105,.03,0); P(GEO.sph,.09,.1,.12,bc,hitE,.13,-.03,0); for(const q of [-1,1]) P(GEO.sph,.05,.025,.07,bc,hitE,.155,.1,q*.05); }
     switch(L.head){
       case 'rogue': { const hd=L.hood; P(GEO.sph,.33,.35,.32,hd,hitE,-.05,.18,0); P(GEO.sph,.3,.3,.36,hd.map(v=>v*.8),hitE,-.02,.16,0); mpush(); mtr(-.2,.22,0); mrz(1.9); P(GEO.cone,.16,.22,.14,hd,hitE); mpop();
@@ -3769,7 +3771,7 @@ function drawHumanoid0(o){
     const SHd=o.sh&&shKind(s>0?L.weapon:L.off); const hw=SHd?null:(s>0?L.weapon:((L.off==='dagger'||L.off==='nightfang')?L.off:null)), gk=hw?(WUP.has(hw)?1:WBLADE.has(hw)?2:WHAFT.has(hw)?3:0):0;
     if(gk){ const th=a+elbow, up=gk===1&&!(s>0&&sw>=0);
       P(GEO.box,.076,.08,.064,hand,hitE,0,-.036,0); mpush(); mtr(0,-.08,0); mrz(up?-th:(gk===2?-1.87:-1.67));
-      drawFist(hand,hitE,s); if(up) mtr(0,-.45,0); if(s>0){ if(!(DD&&DD.wd>0)) drawWeapon(L,o,t); } else drawOff(L,o,t); mpop();
+      drawFist(hand,hitE,s); if(up) mtr(0,-.45,0); if(s>0){ if(!(DD&&DD.wd>0)){ drawWeapon(L,o,t); if(SWG>=0&&AN) wtRec(AN,L,o,t,0); } } else { drawOff(L,o,t); if(SWG>=0&&AN&&(L.off==='dagger'||L.off==='nightfang')) wtRec(AN,L,o,t,1); } mpop();
       if(o.cast){ P(GEO.sph,.17,.17,.17,o.castCol,2.6,0,-.08,0); if(Math.random()<.3) emitTip('#ffffff',0,-.08,0); } }
     else { drawHand(hand,hitE,s,!!bone); if(s>0&&TK==='mine'){ mpush(); mrz(-1.62); P(GEO.cyl,.03,.9,.03,[.42,.28,.15],0,0,-.2,0); mtr(0,.66,0); P(GEO.box,.07,.07,.07,[.5,.5,.52],0,0,0,0); for(const q of [-1,1]){ mpush(); mtr(q*.13,-.02,0); mrz(-q*.35); P(GEO.cone,.05,.22,.05,[.62,.62,.66],.05,0,0,0); mpop(); } mpop(); }
       if(s>0&&TK==='pray'){ P(GEO.sph,.12,.12,.12,[1,.85,.5],2.4+Math.sin(t*6)*.6,.04,-.05,-.12); if(Math.random()<.2) emitTip('#ffe2a0',.04,-.05,-.12); }
@@ -3778,14 +3780,16 @@ function drawHumanoid0(o){
       if(eating&&s>0){ P(GEO.cyl,.035,.12,.035,[.92,.88,.78],0,.06,-.04,0); P(GEO.sph,.1,.13,.1,[.55,.3,.14],0,.06,-.15,0); }
       if(o.cast){ P(GEO.sph,.17,.17,.17,o.castCol,2.6); if(Math.random()<.3) emitTip('#ffffff',0,0,0); }
       if(s<0&&SGk>.35&&!SHd){ mpush(); mrz(-.4); try{ drawOff({...L,off:'horn'},o,t); }catch(e){} mpop(); } else
-      if(!SHd){ if(s>0){ if(!(DD&&DD.wd>0)){ if(BWk>0&&L.weapon==='bow'){ mpush(); mrz(-BWk*1.5); drawWeapon(L,o,t); mpop(); } else drawWeapon(L,o,t); } } else drawOff(L,o,t); } }
+      if(!SHd){ if(s>0){ if(!(DD&&DD.wd>0)){ if(BWk>0&&L.weapon==='bow'){ mpush(); mrz(-BWk*1.5); drawWeapon(L,o,t); mpop(); } else { drawWeapon(L,o,t); if(SWG>=0&&AN) wtRec(AN,L,o,t,0); } } } else drawOff(L,o,t); } }
     mpop(); }
   if(o.sh&&o.dead<0) drawSheathed(L,o,t);
+  if(L.ashen) drawAshen(L,o,t,hitE);
   if(L.stars){ for(let k=0;k<5;k++){ const a=t*.7+k*1.256, r=.6+Math.sin(t+k)*.08; P(GEO.sph,.045,.045,.045,[.75,.9,1],3,Math.cos(a)*r,.55+Math.sin(t*1.3+k*2)*.4,Math.sin(a)*r); } }
   if(L.halo&&!L.pauld) for(const s of [-1,1]) for(let k=0;k<4;k++){ mpush(); mtr(-.06,.68-k*.03,s*(.22+k*.035)); mrx(-s*(.55+k*.28)); mrz(-.35); P(GEO.cone,.07,.3-k*.03,.035,k%2?[.98,.96,.9]:L.trim,hitE+.1); mpop(); }
   if(L.orbs){ for(let k=0;k<2;k++){ const a=t*2.2+k*Math.PI; const ox=Math.cos(a)*.55, oz=Math.sin(a)*.55, oy=1.25+Math.sin(t*3+k)*.12;
       P(GEO.sph,.13,.13,.13,k?[.85,.6,1]:[.55,.85,1],2.6,ox,oy,oz); if(Math.random()<.15) emitTip(k?'#d6b3ff':'#9fd8ff',ox,oy,oz); } }
   mpop();
+  if(AN) wtDraw(AN,t);
   if(DD&&DD.wd>0&&L.weapon&&L.weapon!=='none'&&L.weapon!=='bow'){ const w=DD.wd, h=Math.max(0,1.15*(1-w*w))+.06, sp=w*2.3; mreset(); mtr(o.x,o.y,o.z); mry(-o.face); msc(sc); mtr(.15+w*.45,h,.5+w*.28); mrx(-1.5*Math.min(1,w*1.4)); mrz(-sp); try{ drawWeapon(L,o,t); }catch(e){} }
 }
 function drawHand(c,e,s,bony){ const w=bony?.55:1;
@@ -3869,10 +3873,35 @@ function drawLich(m,X,gy,Z,swing,dd,hit,sc){ const t=now(), e=hit?.9:0; const y=
 
 function drawOff(L,o,t){ const md=MATD; MATD=0; try{ return drawOff0(L,o,t); } finally{ MATD=md; } }
 function hitE0(o){ return 0; }
+/* a heater shield: curved face that tapers to a point, steel rim and rivets, a boss, a painted chevron and crest,
+   and planked wood with leather straps and a grip on the back */
+function drawShield(L,o,t){ const e=hitE0(o), face=L.ashen?[.12,.1,.1]:(L.tabard||[.17,.3,.62]), rim=L.ashen?[.22,.19,.19]:(L.metal||L.trim||[.62,.6,.58]), gold=L.ashen?[1,.42,.08]:(L.trim||[.85,.68,.32]), crest=L.crest||L.gem||[.55,.75,1];
+  const fd=face.map(v=>v*.78), wood=[.42,.29,.17], woodD=[.32,.22,.13], leather=[.3,.19,.1], far=LOD_MID;
+  mpush(); mtr(.08,-.02,-.1);
+  const N=far?5:9, top=.3, bot=-.46, wTop=.54, wOf=y=>{ if(y>-.02) return wTop; const u=Math.min(1,(-.02-y)/(-.02-bot)); return Math.max(.03,wTop*Math.sqrt(Math.max(0,1-Math.pow(u,1.7)))); };
+  const curve=.07, rows=[]; for(let j=0;j<N;j++){ const y0=top-(top-bot)*j/N, y1=top-(top-bot)*(j+1)/N; rows.push([y0,y1,wOf((y0+y1)/2)]); }
+  for(const [y0,y1,w] of rows){ const h=y0-y1+.004, yc=(y0+y1)/2, sw=w*.34;
+    P(GEO.box,sw,h,.05,face,e,0,yc,-.02);
+    for(const q of [-1,1]){ mpush(); mtr(q*(sw/2+sw*.48),yc,-.02+curve*.45); mry(-q*.42); P(GEO.box,sw*1.02,h,.05,j2c(face,q),e,0,0,0); mpop();
+      mpush(); mtr(q*(w/2-.012),yc,-.02+curve); mry(-q*.42); P(GEO.box,.035,h,.07,rim,e+.05,0,0,-.012); mpop(); } }
+  /* top rim and bottom point */
+  P(GEO.box,wTop*.36,.04,.075,rim,e+.05,0,top,-.03); for(const q of [-1,1]){ mpush(); mtr(q*wTop*.34,top,-.03+curve*.5); mry(-q*.42); P(GEO.box,wTop*.36,.04,.075,rim,e+.05,0,0,0); mpop(); }
+  P(GEO.cone,.05,.06,.05,rim,e+.05,0,bot-.01,-.02);
+  /* heraldry: a chevron in the trim colour, a pale stripe, and the crest jewel on the boss */
+  if(!far){ for(const q of [-1,1]){ mpush(); mtr(q*.11,-.14,-.052); mrz(q*.72); P(GEO.box,.06,.34,.012,gold,e+(L.ashen?2.2:.15),0,0,0); mpop(); }
+    P(GEO.box,.07,.6,.01,fd,e,0,-.08,-.049);
+    for(const [y0,y1,w] of rows) for(const q of [-1,1]) P(GEO.sph,.018,.018,.012,gold,e+.2,q*(w/2-.04),(y0+y1)/2,-.06+curve*.9);
+    for(const q of [-1,1]) P(GEO.sph,.018,.018,.012,gold,e+.2,q*.12,top-.02,-.06); }
+  P(GEO.cyl,.1,.03,.1,rim,e+.05,0,.08,-.05); mpush(); mtr(0,.08,-.065); mrx(Math.PI/2); P(GEO.sph,.085,.085,.05,rim,e+.1,0,0,0); P(GEO.sph,.045,.045,.03,L.ashen?[1,.45,.1]:crest,L.ashen?2.6:1.8,0,-.03,0); mpop();
+  if(L.ashen&&!far) for(let k=0;k<3;k++) P(GEO.box,.012,.12+k*.03,.012,[1,.42,.08],2+Math.sin(t*6+k)*.5,-.15+k*.15,-.25+k*.02,-.054);
+  /* back: planks, straps, grip */
+  if(!far){ for(let k=-2;k<=2;k++) P(GEO.box,.095,.62-Math.abs(k)*.1,.02,k%2?wood:woodD,e,k*.1,-.04+Math.abs(k)*.03,.018);
+    for(const y of [.14,-.14]) P(GEO.box,.42,.05,.018,leather,e,0,y,.033); P(GEO.box,.04,.22,.035,leather.map(v=>v*.8),e,0,0,.05); for(const y of [.14,-.14]) for(const q of [-1,1]) P(GEO.sph,.016,.016,.012,rim,e,q*.18,y,.045); }
+  mpop(); }
+function j2c(c,q){ return q<0?c.map(v=>v*.9):c; }
 function drawOff0(L,o,t){
   if(L.off==='dagger'||L.off==='nightfang'){ drawGearWeapon(L.off,L,o,t); return; }
-  if(L.off==='shield'){ P(GEO.box,.5,.62,.07,L.tabard||[.17,.3,.62],0,.08,-.05,-.1); P(GEO.box,.56,.68,.04,L.trim,.1,.08,-.05,-.13); P(GEO.box,.08,.48,.02,L.trim,.3,.08,-.05,-.063); P(GEO.box,.4,.08,.02,L.trim,.3,.08,.04,-.063);
-    for(const [a,b] of [[-.19,-.25],[.35,-.25],[-.19,.21],[.35,.21]]) P(GEO.sph,.04,.04,.03,L.trim,.3,a,b,-.06); P(GEO.sph,.13,.13,.07,L.trim,.3,.08,.04,-.05); P(GEO.sph,.06,.06,.04,L.crest||L.gem||[.5,.7,1],1.8,.08,.04,-.02); }
+  if(L.off==='shield'){ drawShield(L,o,t); }
   else if(L.off==='horn'){ const iv=[.93,.87,.72], gd=L.trim||[.92,.72,.32]; mpush(); mtr(.05,.02,-.12); msc(1.3);
     for(let k=0;k<7;k++){ mpush(); mrz(-.22*k); mtr(0,.09*k,0); P(GEO.cyl,.045+k*.012,.1,.045+k*.012,iv.map(v=>v*(1-k*.03)),hitE0(o),0,0,0); if(k%2===0) P(GEO.cyl,.05+k*.013,.02,.05+k*.013,gd,.4,0,.05,0); mpop(); }
     mpush(); mrz(-1.54); mtr(0,.7,0); P(GEO.cyl,.15,.04,.15,gd,.6,.0,.0,0); P(GEO.cyl,.11,.02,.11,[.1,.06,.03],0,0,.02,0); mpop(); mpop(); }
@@ -4130,6 +4159,31 @@ function proj(from,toFn,kind){ fx.push({k:'proj',x:from.x,y:from.y,to:toFn,kind,
 const PCOL={1:'#ffe88a',2:'#ff8a2a',3:'#d58cff',4:'#c0e8ff',5:'#9dffb0',6:'#c6ffb0',7:'#ff4a3a',10:'#ff6a1a',14:'#8cff4a',15:'#a8e8ff',16:'#b06aff'};
 const TELCOL={1:'#ffb23a',2:'#ff3b2a',3:'#ff7a1a',4:'#ff5a1a',5:'#c13bff',6:'#7ef0ff',7:'#a35cff'};
 function addTel(a){ tels.push({x:+a[1],y:+a[2],r:+a[3],dur:Math.max(.2,(+a[4]||1000)/1000),kind:a[5]|0,t0:now()}); }
+function projElem(k){ return k===2||k===10?'fire':k===15?'frost':k===3?'arcane':k===1?'holy':k===16?'shadow':k===4?'wand':k===7?'blood':'nature'; }
+function projFlair(e,X,Y,Z,dx,dy,dz,s,col,t){ const el=projElem(e.kind), lowQ=GFX.q==='low', hex=PCOL[e.kind]||'#fff', L=Math.hypot(dx,dy,dz)||1;
+  /* a stretched glow along the flight path sells the speed */
+  mreset(); mtr(X,Y,Z); mry(-Math.atan2(dz,dx)); mrz(Math.atan2(dy,Math.hypot(dx,dz))); P(GEO.sph,s*2.6,s*.9,s*.9,col,2.6,-s*1.1,0,0,.45);
+  if(el==='fire'){ for(const [r,c,em,al] of [[1.35,[1,.35,.05],2.4,.5],[1.05,[1,.6,.12],3,.75]]){ const f=1+Math.sin(t*33+r*9)*.12; P(GEO.sph,s*r*f,s*r*(1.1+Math.sin(t*27)*.15),s*r*f,c,em,0,0,0,al); }
+    if(!lowQ){ for(let k=0;k<3;k++) P3(X+(Math.random()-.5)*s,Y+(Math.random()-.5)*s,Z+(Math.random()-.5)*s,(Math.random()-.5)*.6,.9+Math.random(),(Math.random()-.5)*.6,.35+Math.random()*.25,s*(.35+Math.random()*.3),Math.random()<.5?'#ff7a1a':'#ffc24a',{glow:true,drag:.92});
+      if(Math.random()<.6) P3(X,Y,Z,(Math.random()-.5)*.3,.8,(Math.random()-.5)*.3,.9,s*.8,'#3a2a24',{big:true,drag:.96,grav:-.6}); } }
+  else if(el==='frost'){ for(let k=0;k<4;k++){ mreset(); mtr(X,Y,Z); mry(t*7+k*1.57); mrz(t*5+k); P(GEO.box,s*.22,s*1.5,s*.22,[.85,.97,1],2.6,0,s*.5,0,.85); }
+    if(!lowQ) for(let k=0;k<3;k++) P3(X+(Math.random()-.5)*s,Y+(Math.random()-.5)*s,Z+(Math.random()-.5)*s,(Math.random()-.5)*.3,-.2,(Math.random()-.5)*.3,.6,s*(.3+Math.random()*.4),Math.random()<.5?'#e8f8ff':'#a8e0ff',{glow:true,drag:.9}); }
+  else if(el==='arcane'){ for(let k=0;k<3;k++){ const an=t*10+k*2.094; mreset(); mtr(X,Y,Z); P(GEO.box,s*.35,s*.35,s*.05,[1,.75,1],3.5,Math.cos(an)*s*2.2,Math.sin(an*1.3)*s*1.2,Math.sin(an)*s*2.2,.85); }
+    if(!lowQ) for(let k=0;k<2;k++){ const an=t*14+k*Math.PI; P3(X+Math.cos(an)*s*1.4,Y+Math.sin(an)*s*1.4,Z,0,0,0,.4,s*.35,'#e0a8ff',{glow:true,drag:.8}); } }
+  else if(el==='holy'){ mreset(); mtr(X,Y,Z); for(let k=0;k<6;k++){ mpush(); mry(t*3+k*1.047); mrz(.5); P(GEO.box,s*.08,s*3.2,s*.08,[1,.95,.7],3,0,0,0,.4); mpop(); }
+    if(!lowQ&&Math.random()<.7) P3(X,Y,Z,(Math.random()-.5)*.5,(Math.random()-.5)*.5,(Math.random()-.5)*.5,.5,s*.4,'#fff2b0',{glow:true,drag:.9}); }
+  else if(el==='shadow'){ P(GEO.sph,s*1.1,s*1.1,s*1.1,[.12,.02,.18],0,0,0,0,.85); if(!lowQ) for(let k=0;k<2;k++) P3(X+(Math.random()-.5)*s,Y+(Math.random()-.5)*s,Z+(Math.random()-.5)*s,(Math.random()-.5)*.4,.3,(Math.random()-.5)*.4,.55,s*.5,Math.random()<.5?'#7a2ab0':'#2a0a3a',{glow:Math.random()<.5,drag:.93}); }
+  mreset(); }
+function projImpact(kind,X,Y,Z,p){ const el=projElem(kind), hex=PCOL[kind]||'#fff', lowQ=GFX.q==='low', small=kind===4;
+  P3(X,Y,Z,0,0,0,.14,small?.45:.9,'#ffffff',{glow:true,drag:1}); P3(X,Y,Z,0,0,0,.22,small?.6:1.3,hex,{glow:true,drag:1});
+  if(small) return;
+  if(el==='fire'){ FXP({k:'dome',x:p.x,y:p.y,r:.9,col:'#ff8a2a',dur:.35}); burst3(X,Y,Z,'#ffb03a',lowQ?10:26,5.5,{glow:true,up:1.5}); if(!lowQ) for(let k=0;k<7;k++) P3(X+(Math.random()-.5)*.5,Y+(Math.random()-.2)*.4,Z+(Math.random()-.5)*.5,(Math.random()-.5)*.5,.6+Math.random()*.8,(Math.random()-.5)*.5,1.3+Math.random()*.6,.35+Math.random()*.3,'#3b302b',{big:true,drag:.95,grav:-.4});
+    if(Math.hypot(X-CAM.tx,Z-CAM.tz)<14) shake(2.5); }
+  else if(el==='frost'){ for(let k=0;k<(lowQ?8:18);k++){ const a=Math.random()*6.283, b=Math.random()*1.5; P3(X,Y,Z,Math.cos(a)*(2+b*2),1+Math.random()*2.5,Math.sin(a)*(2+b*2),.6+Math.random()*.4,.07+Math.random()*.06,Math.random()<.6?'#e8f8ff':'#9ad8ff',{glow:true,grav:-7,drag:.96}); }
+    FXP({k:'wave',x:p.x,y:p.y,r:40,col:'#bfe8ff',dur:.4,h:.4}); }
+  else if(el==='arcane'){ for(let k=0;k<16;k++){ const a=k/16*6.283; P3(X+Math.cos(a)*1.1,Y,Z+Math.sin(a)*1.1,-Math.cos(a)*3.5,0,-Math.sin(a)*3.5,.3,.09,'#e8b8ff',{glow:true,drag:.97}); } }
+  else if(el==='shadow'){ burst3(X,Y,Z,'#5a1a8a',18,3,{glow:true}); if(!lowQ) for(let k=0;k<5;k++) P3(X,Y,Z,(Math.random()-.5),.5+Math.random(),(Math.random()-.5),.9,.4,'#1a0824',{big:true,drag:.95}); }
+  else if(el==='holy'){ burst3(X,Y,Z,'#fff3b0',18,3.5,{glow:true,up:1.5}); } }
 function areaFx(v,x,y,r){
   const [X,Y,Z]=ph3(x,y,.2); const R=r/TS;
   if(v===8){ FXP({k:'wave',x,y,r,col:'#ffe27a',dur:.7}); FXP({k:'dome',x,y,r:1.3,col:'#fff1b0',dur:.8}); ring(x,y,'#ffe9a0',r); for(let i=0;i<40;i++){ const a=Math.random()*6.283,d=Math.random()*R; P3(X+Math.cos(a)*d,Y,Z+Math.sin(a)*d,0,1.5+Math.random(),0,1.1,.1,'#ffe9a0',{glow:true}); } }
@@ -4356,6 +4410,38 @@ function capeAng(o,AN,mv,t){ if(!AN||o.dead>=0) return .06+mv*.45+(o.ride?.3:0);
 function taskKind(c){ const id=c&&c.ab&&c.ab.id; if(id==='hearth') return 'pray'; if(id==='mount') return 'whistle'; if(id==='gather') return c.node&&MATS[c.node.mat]&&MATS[c.node.mat].kind==='herb'?'herb':'mine'; if(id==='skin') return 'skin'; if(id==='craft') return 'craft'; return 0; }
 function L0bow(cls){ return cls==='hunter'; }
 function shKind(w){ if(!w||w==='none'||w==='lantern'||w==='flames'||w==='horn'||w==='rustshield') return 0; if(w==='shield') return 4; if(w==='dagger'||w==='nightfang') return 3; if(WBLADE.has(w)) return 2; return 1; }
+function drawAshen(L,o,t,hitE){ const fl=2.2+Math.sin(t*6.3+o.x)*.5+Math.sin(t*13.1+o.z)*.25, em=[1,.42,.08], hot=[1,.72,.3], lowQ=GFX.q==='low';
+  /* molten seams down the chest plate */
+  const fx=L.robe?.215:.232; for(const q of [-1,1]){ mpush(); mtr(fx,.38,q*.075); mrx(q*.5); P(GEO.box,.012,.2,.018,em,fl,0,0,0); mpop(); }
+  P(GEO.box,.012,.22,.02,em,fl,fx+.002,.2,0); P(GEO.sph,.045,.045,.03,hot,fl+1,fx+.01,.44,0);
+  for(const q of [-1,1]){ mpush(); mtr(fx-.01,.08,q*.09); mrx(q*.35); P(GEO.box,.01,.13,.016,em,fl*.85,0,0,0); mpop(); }
+  /* smouldering pauldrons: a flicker of flame rises off each shoulder */
+  for(const q of [-1,1]){ const f1=1+Math.sin(t*11+q*2+o.x)*.18, f2=1+Math.sin(t*15+q+o.z)*.22;
+    P(GEO.sph,.05,.05,.05,hot,fl+1.2,.02,.82,q*.3); P(GEO.cone,.09*f1,.26*f1,.09*f1,[1,.3,.04],1.5,-.02,.84,q*.3,.7); P(GEO.cone,.05*f2,.18*f2,.05*f2,[1,.55,.12],1.9,0,.86,q*.3,.8);
+    for(let k=0;k<3;k++) P(GEO.cone,.03,.1,.03,[.14,.12,.12],0,-.03+k*.05,.79,q*(.34+k*.01)); }
+  /* a glowing belt buckle and ember-lit cape clasp */
+  P(GEO.box,.03,.07,.11,[.12,.1,.1],0,.205,-.02,0); P(GEO.sph,.04,.04,.03,hot,fl+.8,.22,-.02,0);
+  if(!lowQ&&o.dead<0&&Math.random()<.32){ const q=Math.random()<.5?-1:1; P3(o.x+(Math.random()-.5)*.4,o.y+(1.6+Math.random()*.3)*(o.sc||1),o.z+(Math.random()-.5)*.4,(Math.random()-.5)*.3,.7+Math.random()*.7,(Math.random()-.5)*.3,1+Math.random()*.6,.03+Math.random()*.025,Math.random()<.6?'#ff7a1a':'#ffc04a',{glow:true,grav:-.25,drag:.98}); }
+  if(Math.hypot(o.x-CAM.tx,o.z-CAM.tz)<16) addLight(o.x,o.y+1.4*(o.sc||1),o.z,2.6,[1.1*fl/2.2,.42*fl/2.2,.1]); }
+const WLEN={sword:1.02,rustsword:.95,greatsword:1.4,spellblade:1.05,dagger:.42,nightfang:.5,axe:.75,greataxe:1.2,fireaxe:1.2,hammer:.85,club:.8,morningstar:.82,spear:1.55,trident:1.5,staff:1.35,staffplain:1.3,wand:.4,cinderheart:.5,solace:1.5,rod:.9,skullstaff:1.3,crystal:1.2,lantern:.4};
+function wtCol(L,o){ if(L.ashenW) return [1,.42,.08]; if(L.wglow) return L.wglow; const r=o.wr||0; if(r>=2) return C3(RARCOL[r]); return [.95,.93,.88]; }
+function wtRec(AN,L,o,t,side){ const w=side?L.off:L.weapon; if(!w||w==='bow'||w==='none'||!(o.swing>=.22&&o.swing<=.78)) return; const len=WLEN[w]||.9, m=CUR;
+  const pt=y=>[m[4]*y+m[12],m[5]*y+m[13],m[6]*y+m[14]]; const T=AN._wt||(AN._wt=[[],[]]); const A=T[side];
+  if(A.length&&A[A.length-1].t===t) return; A.push({t,b:pt(len*.28),p:pt(len),c:wtCol(L,o),sw:o.swing}); while(A.length>14) A.shift(); }
+function wtDraw(AN,t){ const T=AN._wt; if(!T||OPT.trails===false) return; const life=.12;
+  for(const A of T){ while(A.length&&t-A[0].t>life) A.shift(); if(A.length<2) continue;
+    for(let i=1;i<A.length;i++){ const p=A[i-1], q=A[i]; const age=t-q.t, k=Math.max(0,1-age/life)*(i/A.length);
+      const dm=Math.hypot(q.p[0]-p.p[0],q.p[1]-p.p[1],q.p[2]-p.p[2]); if(dm<.015||dm>.9||q.sw<p.sw||q.t-p.t>.09) continue;
+      for(const [f0,f1,al,em] of [[.62,1,.42,2.1],[.3,.62,.16,1.2]]){
+        const lp=(P,f)=>[P.b[0]+(P.p[0]-P.b[0])*f,P.b[1]+(P.p[1]-P.b[1])*f,P.b[2]+(P.p[2]-P.b[2])*f];
+        const a0=lp(p,f0), a1=lp(p,f1), b0=lp(q,f0), b1=lp(q,f1);
+        const A1=[(a1[0]-a0[0]+b1[0]-b0[0])/2,(a1[1]-a0[1]+b1[1]-b0[1])/2,(a1[2]-a0[2]+b1[2]-b0[2])/2], B1=[(b0[0]+b1[0]-a0[0]-a1[0])/2,(b0[1]+b1[1]-a0[1]-a1[1])/2,(b0[2]+b1[2]-a0[2]-a1[2])/2];
+        let N=[A1[1]*B1[2]-A1[2]*B1[1],A1[2]*B1[0]-A1[0]*B1[2],A1[0]*B1[1]-A1[1]*B1[0]]; const nl=Math.hypot(N[0],N[1],N[2])||1; N=N.map(v=>v/nl*.012);
+        const C=[(a0[0]+a1[0]+b0[0]+b1[0])/4,(a0[1]+a1[1]+b0[1]+b1[1])/4,(a0[2]+a1[2]+b0[2]+b1[2])/4];
+        CUR=M4.id(); CUR[0]=A1[0];CUR[1]=A1[1];CUR[2]=A1[2]; CUR[4]=B1[0];CUR[5]=B1[1];CUR[6]=B1[2]; CUR[8]=N[0];CUR[9]=N[1];CUR[10]=N[2]; CUR[12]=C[0];CUR[13]=C[1];CUR[14]=C[2];
+        P(GEO.box,1,1,1,q.c,em,0,0,0,al*k); } }
+    const h=A[A.length-1]; if(GFX.q!=='low'&&t-h.t<.02&&Math.random()<.5) P3(h.p[0],h.p[1],h.p[2],(Math.random()-.5)*.4,.2,(Math.random()-.5)*.4,.22,.035,'#'+h.c.map(v=>Math.round(Math.min(1,v)*255).toString(16).padStart(2,'0')).join(''),{glow:true,drag:.9}); }
+  mreset(); }
 function drawSheathed(L,o,t){ const wk=shKind(L.weapon), ok=shKind(L.off);
   if(ok===4){ mpush(); mtr(-.2,.36,0); mry(Math.PI/2); mrz(.05); try{ drawOff(L,o,t); }catch(e){} mpop(); }
   const back=ok===4?-.08:0;
@@ -4421,12 +4507,12 @@ LOOK.selis={torso:[.16,.3,.32],legs:[.2,.18,.15],arms:[.16,.3,.32],boots:[.24,.1
 /* ---------- v14: equipped gear changes how a hero looks ---------- */
 const GEAR_METAL=[[.5,.49,.48],[.66,.68,.72],[.8,.84,.92],[.34,.33,.42],[.94,.78,.36]];
 const GEAR_TRIM=[[.42,.33,.22],[.62,.56,.46],[.84,.68,.32],[.92,.76,.42],[1,.86,.46]];
-const GEAR_TH={fire:[.72,.2,.07],mire:[.24,.42,.2],dawn:[.92,.8,.45],wolf:[.46,.41,.36],ghost:[.34,.52,.68],arcane:[.42,.24,.72]};
-const GEAR_GLOW={fire:[1,.48,.1],mire:[.5,1,.3],dawn:[1,.88,.45],wolf:[.8,.88,1],ghost:[.5,.95,1],arcane:[.8,.5,1]};
+const GEAR_TH={ashen:[.3,.05,.04],fire:[.72,.2,.07],mire:[.24,.42,.2],dawn:[.92,.8,.45],wolf:[.46,.41,.36],ghost:[.34,.52,.68],arcane:[.42,.24,.72]};
+const GEAR_GLOW={ashen:[1,.4,.06],fire:[1,.48,.1],mire:[.5,1,.3],dawn:[1,.88,.45],wolf:[.8,.88,1],ghost:[.5,.95,1],arcane:[.8,.5,1]};
 const RAR_GLOW=[[.7,.7,.7],[.3,1,.2],[.3,.6,1],[.75,.4,1],[1,.55,.12]];
 /* compact description of an item's looks, sent to other players: base|rarity|theme|upgrade */
 function gearVis(it){ if(!it) return ''; const n=String(it.name||''); const base=it.leg?'L'+it.leg:/Emberfang/.test(n)?'FireAxe':(BASES[it.slot]||[]).find(b=>n.includes(b))||'';
-  const th=/Cinder|Ember|Wyrm/.test(n)?'fire':/Mire/.test(n)?'mire':/Dawn/.test(n)?'dawn':/Wolf/.test(n)?'wolf':/Hollow|Moonlit/.test(n)?'ghost':/Runed|Vaelborn/.test(n)?'arcane':'';
+  const th=/Ashen Champion/.test(n)?'ashen':/Cinder|Ember|Wyrm/.test(n)?'fire':/Mire/.test(n)?'mire':/Dawn/.test(n)?'dawn':/Wolf/.test(n)?'wolf':/Hollow|Moonlit/.test(n)?'ghost':/Runed|Vaelborn/.test(n)?'arcane':'';
   return base+'|'+(it.rar|0)+'|'+th+'|'+(it.up|0); }
 function myGearVis(){ const e=me.c.eq; return [gearVis(e.weapon),gearVis(e.armor),gearVis(e.trinket)]; }
 function parseGV(a){ if(!Array.isArray(a)) return null; return a.slice(0,3).map(s=>typeof s==='string'?s.slice(0,40):''); }
@@ -4452,9 +4538,13 @@ function playerLook(cls,u,gv){ const B=LOOK[cls]||LOOK.warden; if(!gv||!(gv[0]||
       else if(at==='leather'&&cls==='assassin') L.head='rogue'; else if(cls==='bard') L.head='bardcap'; else if(at==='plate'&&cls==='warden') L.head='helm'; }
     L.trim=trim; L.hood=cloth.map(v=>v*.9); if(L.head==='hat') L.hat=dark; if(L.head==='helm'&&!L.metal) L.metal=metal;
     if(A.r>=2&&!L.cape) L.cape=tc.map(v=>v*.7); if(A.r>=2) L.gem=GEAR_GLOW[A.th]||cc; L.crest=GEAR_GLOW[A.th]||cc.map(v=>v*.85);
-    if(A.r>=3){ L.rune=GEAR_GLOW[A.th]||cc; L.spikes=!!L.pauld; const rg=L.rune; L.aura='#'+rg.map(v=>Math.round(Math.min(1,v)*255).toString(16).padStart(2,'0')).join(''); }  if(L.metal) METALS.add(L.metal); if(L.pauld&&L.metal) METALS.add(L.pauld); if(L.gloves&&L.metal) METALS.add(L.gloves); }
+    if(A.th==='ashen'){ const ob=[.13,.115,.12], ob2=[.2,.17,.17], em=[1,.42,.08];
+      for(const k of ['torso','arms','legs','gloves','boots']) if(L[k]) L[k]=(L.metal||k==='gloves'||k==='boots')?(k==='legs'?ob.map(v=>v*.8):k==='torso'?ob2:ob):L[k].map((v,i)=>[.3,.05,.04][i]*(k==='legs'?.6:1));
+      if(L.metal) L.metal=ob2; if(L.pauld) L.pauld=[.17,.14,.14]; L.tabard=[.34,.05,.04]; if(L.robe) L.robe=[.24,.04,.035]; if(L.mantle) L.mantle=[.15,.12,.12]; L.cape=[.28,.04,.03]; L.hood=[.2,.06,.05]; if(L.hat) L.hat=[.16,.05,.04];
+      L.trim=[.95,.4,.1]; L.gem=em; L.crest=em; L.rune=em; L.spikes=!!L.pauld; L.ashen=1; L.aura='#ff6a14'; L.fur=false; METALS.add(L.metal||ob2); METALS.add(L.pauld||ob2); }
+    if(A.r>=3&&A.th!=='ashen'){ L.rune=GEAR_GLOW[A.th]||cc; L.spikes=!!L.pauld; const rg=L.rune; L.aura='#'+rg.map(v=>Math.round(Math.min(1,v)*255).toString(16).padStart(2,'0')).join(''); }  if(L.metal) METALS.add(L.metal); if(L.pauld&&L.metal) METALS.add(L.pauld); if(L.gloves&&L.metal) METALS.add(L.gloves); }
   if(W){ const map={Longsword:'sword',Warstaff:'staff',Spellblade:'spellblade',Morningstar:'morningstar',Wand:'wand',Greataxe:'greataxe',FireAxe:'fireaxe',Daggers:'dagger',Dirks:'dagger','Hand Axe':'axe',Warspear:'spear','Longbow':'bow','Recurve Bow':'bow',Lbard:'axe',Lbarbarian:'greataxe',Lhunter:'bow',Lwarden:'dawnwarden',Lmender:'solace',Larcanist:'cinderheart',Lassassin:'nightfang'};
-    L.weapon=map[W.b]||L.weapon; L.wcol=GEAR_METAL[W.r]; L.wglow=GEAR_GLOW[W.th]||(W.r>=2?RAR_GLOW[W.r]:null); L.wup=W.up;
+    L.weapon=map[W.b]||L.weapon; L.wcol=W.th==='ashen'?[.17,.15,.16]:GEAR_METAL[W.r]; if(W.th==='ashen') L.ashenW=1; L.wglow=GEAR_GLOW[W.th]||(W.r>=2?RAR_GLOW[W.r]:null); L.wup=W.up;
     if(['greataxe','fireaxe','staff','solace'].includes(L.weapon)&&L.off) L.off=null; else if(L.weapon==='nightfang') L.off='nightfang'; else if(L.weapon==='dagger') L.off='dagger';
     else if(cls==='warden'&&!L.off&&['sword','spellblade','morningstar','dawnwarden'].includes(L.weapon)) L.off='shield';
     if(L.orbs&&L.weapon!=='wand'&&L.weapon!=='cinderheart') L.orbs=L.weapon==='spellblade'; }
@@ -4534,7 +4624,7 @@ function buildScene(dt){
   const drawP=(o,isMe)=>{ const x=isMe?me.x:o.rx, y=isMe?me.y:o.ry; const cls=isMe?me.c.cls:o.c, u=isMe?MY_U:o.u; const dead=isMe?me.dead:o.d;
     const st=isMe?me:o; animState(st,dt,x,y,isMe?me.moving:o.moving); if(!isMe&&typeof o.hp==='number'){ if(st._lhp!=null&&o.hp<st._lhp-1){ st.hurtT=t; st.hurtK=clamp((st._lhp-o.hp)/Math.max(1,o.mhp||100)*6,.35,1.6); st.hurtS=Math.random()<.5?-1:1; st.hurtA=(Math.random()-.5)*1.2; } st._lhp=o.hp; }
     if(dead&&!st.deadAt) st.deadAt=t; if(!dead) st.deadAt=0;
-    if(!dead&&MELEE_CLS[cls]&&st.swingT&&t-st.swingT>=.18&&t-st.swingT<.5&&st._arcT!==st.swingT&&!(st._mdlT&&t-st._mdlT<.5)&&!(isMe?me.mounted:o.mt)&&Math.hypot(x/TS-CAM.tx,y/TS-CAM.tz)<40){ st._arcT=st.swingT; const wr=isMe?(me.c.eq.weapon?me.c.eq.weapon.rar:0):(o.wr||0); const L0=LOOK[cls]||{}; slashArc(x,y,smoothFace(st,isMe?me.face:o.f),(st.swingN||0)%3,wr>=2?RARCOL[wr]:'#f4f0e6',isMe&&HSU>t,cls==='assassin'); }
+    if(OPT.oldArc&&!dead&&MELEE_CLS[cls]&&st.swingT&&t-st.swingT>=.18&&t-st.swingT<.5&&st._arcT!==st.swingT&&!(st._mdlT&&t-st._mdlT<.5)&&!(isMe?me.mounted:o.mt)&&Math.hypot(x/TS-CAM.tx,y/TS-CAM.tz)<40){ st._arcT=st.swingT; const wr=isMe?(me.c.eq.weapon?me.c.eq.weapon.rar:0):(o.wr||0); const L0=LOOK[cls]||{}; slashArc(x,y,smoothFace(st,isMe?me.face:o.f),(st.swingN||0)%3,wr>=2?RARCOL[wr]:'#f4f0e6',isMe&&HSU>t,cls==='assassin'); }
     if(isMe&&HSU>t&&me.swingT&&t-me.swingT<.5){ me.swingT+=dt; st._swT0=me.swingT; }
     if(st.swingT!==st._swT0){ st._swT0=st.swingT; st.swingN=(st.swingN||0)+1; } const castF=isMe?!!me.cast:!!(o.b&4); if(castF) st._wasCast=1; else if(st._wasCast){ st._wasCast=0; st.relT=t; }
     const sw=(t-(st.swingT||0))/.5; const spin=false; const castCol=C3(CLS[cls].col);
@@ -4567,7 +4657,7 @@ function buildScene(dt){
   LOD_FAR=false; LOD_MID=false; CAST_SH=false;
   // fx geometry
   for(let i=fx.length-1;i>=0;i--){ const e=fx[i]; const a=(t-e.t)/e.dur; if(a<0) continue;
-    if(a>1){ if(e.k==='proj'){ const p=e.to(); if(p){ const [X,Y,Z]=ph3(p.x,p.y,1.1); burst3(X,Y,Z,PCOL[e.kind]||'#fff',e.kind===4?8:24,e.kind===4?2:4.5,{glow:true}); fx.push({k:'lflash',X,Y,Z,col:C3(PCOL[e.kind]||'#fff'),r:e.kind===4?4:8,t:now(),dur:.25}); if(e.kind!==4) ring(p.x,p.y,PCOL[e.kind]||'#fff',40);
+    if(a>1){ if(e.k==='proj'){ const p=e.to(); if(p){ const [X,Y,Z]=ph3(p.x,p.y,1.1); try{ projImpact(e.kind,X,Y,Z,p); }catch(err){} burst3(X,Y,Z,PCOL[e.kind]||'#fff',e.kind===4?8:24,e.kind===4?2:4.5,{glow:true}); fx.push({k:'lflash',X,Y,Z,col:C3(PCOL[e.kind]||'#fff'),r:e.kind===4?4:8,t:now(),dur:.25}); if(e.kind!==4) ring(p.x,p.y,PCOL[e.kind]||'#fff',40);
         if(e.kind===1) fx.push({k:'pillar',x:p.x,y:p.y,r:22,t:now(),dur:.55}); else if(e.kind===2){ scorches.push({x:p.x,y:p.y,r:22,t:now()}); burst3(X,Y,Z,'#ffd36a',14,2.5,{glow:true,up:2}); } else if(e.kind===3) FXP({k:'wave',x:p.x,y:p.y,r:45,col:'#d58cff',dur:.35,h:.8}); else if(e.kind===15||e.kind===16) FXP({k:'wave',x:p.x,y:p.y,r:35,col:PCOL[e.kind],dur:.35,h:.8}); } }
       if(e.k==='meteor'){ const [X,Y,Z]=ph3(e.x,e.y,.3); burst3(X,Y,Z,'#ff8a2a',70,8,{glow:true,up:2}); burst3(X,Y,Z,'#5a4c46',30,5,{grav:-9}); ring(e.x,e.y,'#ffb03a',e.r*1.2); scorches.push({x:e.x,y:e.y,r:e.r*.8,t:now()}); shake(9); }
       fx.splice(i,1); continue; }
@@ -4579,6 +4669,7 @@ function buildScene(dt){
           /* v95: a bright streak follows the arrow, and it strikes with a puff of splinters */ if(GFX.q!=='low'){ const px=e._px??X, py=e._py??Y, pz=e._pz??Z; for(let k=0;k<4;k++){ const f=k/4; P3(px+(X-px)*f,py+(Y-py)*f,pz+(Z-pz)*f,0,0,0,.16,.05-.008*k,k<2?'#fff4d0':'#ffd890',{glow:true,drag:.85}); } e._px=X; e._py=Y; e._pz=Z; }
           if(a>.93&&!e._hit){ e._hit=1; try{ burst3(X1,Y1,Z1,'#e8d8b0',9,2.4,{}); burst3(X1,Y1,Z1,'#fff2c0',5,1.6,{glow:true}); }catch(err){} } break; }
         const X=lerp(X0,X1,a), Z=lerp(Z0,Z1,a), Y=lerp(Y0,Y1,a)+Math.sin(a*Math.PI)*.5; const col=C3(PCOL[e.kind]||'#fff'); const s=e.kind===4?.14:(e.kind===2||e.kind===10)?.32:.24;
+        try{ projFlair(e,X,Y,Z,X1-X0,Y1-Y0,Z1-Z0,s,col,t); }catch(err){}
         if(GFX.q!=='low'){ for(let k=0;k<(e.kind===4?1:2);k++) P3(X+(Math.random()-.5)*s,Y+(Math.random()-.5)*s,Z+(Math.random()-.5)*s,(Math.random()-.5)*.5,(Math.random()-.5)*.5+(e.kind===2?.6:0),(Math.random()-.5)*.5,.3+Math.random()*.2,s*.32,PCOL[e.kind]||'#fff',{glow:true,drag:.9}); addLight(X,Y,Z,e.kind===4?2.5:4.5,col.map(v=>v*1.4)); }
         for(let k=1;k<=(e.kind===4?3:6);k++){ const q=a-k*.04; if(q<0) break; const ss=s*(1-k*.13); mreset(); mtr(lerp(X0,X1,q),lerp(Y0,Y1,q)+Math.sin(q*Math.PI)*.5,lerp(Z0,Z1,q)); P(GEO.sph,ss,ss,ss,col,3,0,0,0,.55*(1-k/7)); }
         if(e.kind===3) for(let k=0;k<2;k++){ const an=t*16+k*3.14; mreset(); mtr(X,Y,Z); P(GEO.sph,.06,.06,.06,[1,.85,1],4,Math.cos(an)*s*1.7,Math.sin(an)*s*1.7,Math.sin(an+1)*s); }
