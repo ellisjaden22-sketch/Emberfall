@@ -419,3 +419,28 @@ body.touch canvas{touch-action:none}
 #dlBar.flash{animation:dlf 1.2s ease-in-out 3}@keyframes dlf{50%{filter:drop-shadow(0 0 14px #ffb84a)}}
 #realmBox{margin:0 auto 14px;max-width:620px;text-align:left}#realmBox .rbt{font-family:Cinzel,serif;color:var(--gold);font-size:14px;margin-bottom:4px}
 #realmBox .rbr{display:flex;gap:6px}#realmIn{flex:1;padding:8px 10px;background:rgba(0,0,0,.45);border:1px solid #6a4a20;border-radius:5px;color:#fff3d8;font-size:15px}
+/* v1.40 character creation: finger-sized controls */
+#apBox{margin:8px 0 10px;padding:10px 12px;border:1px solid rgba(224,180,90,.25);border-radius:10px;background:rgba(0,0,0,.3);text-align:left;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#apBox .apHead{color:#e0b45a;margin-bottom:6px;letter-spacing:.08em;font-size:13px}
+#apBox .apRow{display:flex;align-items:center;gap:8px;margin:6px 0}
+#apBox .apLab{flex:0 0 84px;color:#b8a98f;font-size:13px}
+#apBox .apOpts{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+#apBox button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+#apBox .apSw{width:30px;height:30px;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.28);position:relative}
+#apBox .apSw::after{content:'';position:absolute;inset:-8px}
+#apBox .apSw.on{border-color:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.45),0 0 10px #ffd27a}
+#apBox .apBt{min-height:32px;padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.2);color:#cbbfa8;font-size:14px}
+#apBox .apBt.on{border-color:#ffd27a;color:#ffd27a;background:rgba(255,210,122,.1)}
+.ccard{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse),(max-width:900px){
+  #apBox{padding:12px}
+  #apBox .apRow{flex-direction:column;align-items:stretch;gap:6px;margin:10px 0}
+  #apBox .apLab{flex:none;font-size:14px}
+  #apBox .apOpts{gap:10px}
+  #apBox .apSw{width:42px;height:42px}
+  #apBox .apSw::after{inset:-5px}
+  #apBox .apBt{min-height:44px;padding:8px 16px;font-size:16px;flex:1 1 auto}
+  #nameIn{min-height:46px;font-size:16px!important}
+  #enterBtn{min-height:50px;font-size:17px}
+  .ccard:hover{transform:none}
+}
