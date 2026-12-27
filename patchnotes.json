@@ -1,9 +1,9 @@
 {
- "version": "v1.66",
- "title": "Smart targeting for touch and PvP",
+ "version": "v1.68",
+ "title": "Chapter XV: The Traitor in the Ice",
  "date": "27 Dec 2026",
- "text": "Emberfall v1.66\n\n• Smart targeting: if you use an attack spell with nothing selected, the game picks an enemy for you. It chooses whoever is hitting you first (players come first in PvP zones), then the closest enemy in front of you within that spell's range and line of sight. On a tablet or phone you can keep one thumb on the joystick and just tap spells, with no need to tap a target mid-fight.\n• Checked: other players walk and face smoothly on your screen (the spinning bug from v1.65 stays fixed).",
+ "text": "Emberfall v1.68\n\n• Saga Chapter XV, The Traitor in the Ice (level 20, after The Choir in the Ash). Someone inside the Frost Vanguard is helping the Choir. Walk Jarl Hakon's posts with him and find the old night-watch roster at Frostpeak Pass. Two new quests, a new Chronicle page, and new lines from Hakon and Thalia.\n• A new Kindled vision at level 20: The Girl on the Road.\n• Low health warning: the edges of the screen pulse red when you drop below 30% health, and stronger the lower you go.\n• Settings, Graphics tab: you can now turn Smart targeting, the PvP hit arc and the low health warning on or off. All three are on by default.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-27T10:56:31Z"
+ "time": "2026-12-27T11:52:47Z"
 }
