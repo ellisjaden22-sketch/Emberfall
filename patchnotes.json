@@ -1,9 +1,9 @@
 {
- "version": "v1.48",
- "title": "A living forest floor, lighter scenery",
- "date": "26 Dec 2026",
- "text": "• Deep forest: fern clumps, sawn tree stumps with growth rings and roots, fairy rings of red-capped toadstools, autumn leaf litter and fallen branches.\n• All the new swamp, ash, frost, forest and roadside scenery has been rebuilt with lighter shapes and spaced out a little: about 40% fewer scenery triangles than in v1.47, with the same look.\n• On phone quality settings only about 40% of that extra scatter is placed, so older phones don't have to draw it all.",
+ "version": "v1.56",
+ "title": "Wildflower meadows",
+ "date": "27 Dec 2026",
+ "text": "• Meadows and the eastern coastlands: drifts of wildflowers, clover patches with little white blooms, round hay bales and stacked stone cairns. Kept light so it only adds a little drawing work, and only near you.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-26T23:46:00Z"
+ "time": "2026-12-27T05:09:03Z"
 }
