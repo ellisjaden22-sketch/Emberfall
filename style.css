@@ -487,6 +487,13 @@ body.touch .win button{min-height:34px}
 #sagaWin .sgWho{margin-top:2px;color:#a99d86;font-size:12px}
 #sagaWin .sgWhere{float:right;font-weight:400;font-size:12px;color:#a99d86}
 #sagaWin .sgHint{font-size:13px;color:#a99d86;margin:0 0 8px}
+#sagaCard.vision .sgBox{background:radial-gradient(ellipse at top,#3a2a4a,#120b14);border-color:rgba(200,150,255,.45)}
+#sagaCard.vision .sgHead{color:#c9a0ff}
+#sagaCard.vision .sgTitle{color:#f0dcff;text-shadow:0 0 18px rgba(180,120,255,.4)}
+#sagaCard.vision .sgText{font-style:italic}
+#sagaSub{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:55;max-width:min(760px,calc(100vw - 30px));padding:10px 18px;border-radius:10px;background:rgba(8,5,3,.72);color:#f3e6c8;font-size:17px;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .8s;text-shadow:0 1px 2px #000}
+#sagaSub b{color:#ff9a5a}
+#sagaSub.hidden{display:none}
 #dlg .qsaga{margin:-4px 0 8px;font-size:12px;letter-spacing:.06em;color:#d9a85a;text-transform:uppercase}
 #sagaWin .sgCh.side .sgNum{color:#7fc8d8}#sagaWin .sgCh.side.cur{border-color:rgba(127,200,216,.5)}
 

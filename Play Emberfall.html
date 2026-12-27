@@ -430,7 +430,7 @@ body.touch canvas{touch-action:none}
 #realmBox{margin:0 auto 14px;max-width:620px;text-align:left}#realmBox .rbt{font-family:Cinzel,serif;color:var(--gold);font-size:14px;margin-bottom:4px}
 #realmBox .rbr{display:flex;gap:6px}#realmIn{flex:1;padding:8px 10px;background:rgba(0,0,0,.45);border:1px solid #6a4a20;border-radius:5px;color:#fff3d8;font-size:15px}
 
-/* v1.61 character creation: finger-sized controls */
+/* v1.66 character creation: finger-sized controls */
 #apBox{margin:8px 0 10px;padding:10px 12px;border:1px solid rgba(224,180,90,.25);border-radius:10px;background:rgba(0,0,0,.3);text-align:left;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #apBox .apHead{color:#e0b45a;margin-bottom:6px;letter-spacing:.08em;font-size:13px}
 #apBox .apRow{display:flex;align-items:center;gap:8px;margin:6px 0}
@@ -457,7 +457,7 @@ body.touch canvas{touch-action:none}
 }
 body.touch #mini .mzb{left:-30px;top:96px;gap:8px}body.touch #mini .mzb button{width:32px;height:32px;font-size:20px;position:relative;touch-action:manipulation}@media (max-height:500px){body.touch #chatlog{font-size:11px;line-height:1.25}body.touch #netline{display:none}body.touch #zoneName{font-size:11px}}body.touch #mini .mzb button::after{content:'';position:absolute;inset:-8px}
 
-/* v1.61 windows always fit the screen: centred and scrollable on phones, never taller than the viewport anywhere */
+/* v1.66 windows always fit the screen: centred and scrollable on phones, never taller than the viewport anywhere */
 .win:not(.hidden){max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
 @media (max-height:600px),(max-width:820px){
   .win:not(.hidden){position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;max-width:calc(100vw - 12px)!important;max-height:calc(100dvh - 12px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;z-index:45}
@@ -467,7 +467,7 @@ body.touch .win button{min-height:34px}
 
 #ov{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 52%,rgba(0,0,0,.2) 100%)}
 
-/* v1.61 The Emberfall Saga */
+/* v1.66 The Emberfall Saga */
 #sagaCard{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(5,3,2,.55);backdrop-filter:blur(2px);animation:sgIn .5s ease}
 #sagaCard.hidden{display:none}
 @keyframes sgIn{from{opacity:0}to{opacity:1}}
@@ -498,6 +498,13 @@ body.touch .win button{min-height:34px}
 #sagaWin .sgWho{margin-top:2px;color:#a99d86;font-size:12px}
 #sagaWin .sgWhere{float:right;font-weight:400;font-size:12px;color:#a99d86}
 #sagaWin .sgHint{font-size:13px;color:#a99d86;margin:0 0 8px}
+#sagaCard.vision .sgBox{background:radial-gradient(ellipse at top,#3a2a4a,#120b14);border-color:rgba(200,150,255,.45)}
+#sagaCard.vision .sgHead{color:#c9a0ff}
+#sagaCard.vision .sgTitle{color:#f0dcff;text-shadow:0 0 18px rgba(180,120,255,.4)}
+#sagaCard.vision .sgText{font-style:italic}
+#sagaSub{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:55;max-width:min(760px,calc(100vw - 30px));padding:10px 18px;border-radius:10px;background:rgba(8,5,3,.72);color:#f3e6c8;font-size:17px;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .8s;text-shadow:0 1px 2px #000}
+#sagaSub b{color:#ff9a5a}
+#sagaSub.hidden{display:none}
 #dlg .qsaga{margin:-4px 0 8px;font-size:12px;letter-spacing:.06em;color:#d9a85a;text-transform:uppercase}
 #sagaWin .sgCh.side .sgNum{color:#7fc8d8}#sagaWin .sgCh.side.cur{border-color:rgba(127,200,216,.5)}
 
@@ -511,7 +518,7 @@ body.touch .win button{min-height:34px}
   <div class="lg-bg"></div><div class="embers" id="embers"></div>
   <svg class="lg-hills" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300 L0 190 L120 150 L210 175 L330 105 L420 140 L520 80 L600 120 L700 95 L790 150 L900 70 L980 110 L1080 60 L1170 120 L1280 90 L1380 140 L1470 110 L1600 160 L1600 300Z" fill="rgba(10,6,4,.75)"/><path d="M0 300 L0 240 L160 215 L300 235 L460 200 L640 230 L760 210 L820 150 L830 128 L842 150 L852 132 L866 150 L880 210 L1040 225 L1200 205 L1380 235 L1600 215 L1600 300Z" fill="#070403"/></svg>
   <div class="lg-wrap">
-    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.61</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
+    <div class="lg-logo"><div class="lg-rule"><span></span><b>✦</b><span></span></div><h1>EMBERFALL</h1><div class="lg-tag">O N L I N E <span class="beta">BETA v1.66</span></div><div class="sub">An open world of ash and frost. Gather friends, hunt beasts, face the Cinderlord.</div><button id="quickBtn" title="A ready level 10 hero with Rare gear and two companions, straight into an Ember Run. Pick a class below first if you like." style="margin:10px auto 0;display:block;padding:9px 20px;font:700 15px Cinzel,serif;letter-spacing:1px;color:#ffe2b8;background:linear-gradient(180deg,#8a300e,#3a1206);border:1px solid #ff8a3a;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,110,30,.45)">⚡ QUICK RUN · jump straight into the Ashen Rift</button></div>
     <div id="realmBox" class="hidden"><div class="rbt">Join a realm</div><div class="rbr"><input id="realmIn" placeholder="Realm address, e.g. myrealm.onrender.com or 192.168.1.20:8080" spellcheck="false"><button id="realmGo" class="gold">Join</button><button id="realmSolo">Play solo</button></div></div>
     <div id="dlBar" class="hidden"><span>Get the game app:</span><a href="/downloads/Emberfall-Windows.zip" class="dlb" download>⊞ Windows</a><a href="/downloads/Emberfall-Mac.zip" class="dlb" download> Mac</a><a href="/downloads/Emberfall-Linux.zip" class="dlb" download>🐧 Linux</a><a href="#" class="dlb" id="dlMobile">📱 iPhone · iPad · Android</a><small>or just play right here in your browser</small></div>
     <div class="lg-cols">
@@ -633,7 +640,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 161;
+const VERSION = 166;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -1967,7 +1974,7 @@ function syncPeers(){
     if(o.last===pr) continue; o.last=pr;
     o.n=clean(pr.n).slice(0,14)||'Stranger'; o.c=CLS[pr.c]?pr.c:'warden'; o.l=clamp(pr.l|0,1,MAXLVL);
     { const nx=+pr.x||0, ny=+pr.y||0, tn=now(), dtp=tn-(o.tr||0); if(o.tr&&dtp>.03&&dtp<1){ o.vx=clamp((nx-o.x)/dtp,-700,700); o.vy=clamp((ny-o.y)/dtp,-700,700); } else { o.vx=0; o.vy=0; } o.tr=tn; o.x=nx; o.y=ny; netSnap(o,nx,ny); }o.f=+pr.f||0;o.hp=+pr.hp||0;o.mhp=Math.max(1,+pr.mhp||1);{ const nd=!!pr.d; if(nd&&!o.d){ o.diedAt=now(); if(me&&me.target&&me.target.kind==='p'&&me.target.id===o.u) me.cp=0; } o.d=nd; }
-    o.sl=pr.sl|0; o.pe=Array.isArray(pr.pe)&&pr.pe.length>=4?pr.pe.map(Number):null; if(o.pe&&pr.pe[4]) o.peSw=now(); o.tr=pr.tr&&typeof pr.tr==='object'?pr.tr:null; if(Array.isArray(pr.ws)&&pr.gm&&p.gm!==false) applyWorldWs(pr.ws); o.wr=clamp(pr.wr|0,0,4); o.ar=clamp(pr.ar|0,0,4); o.gv=parseGV(pr.gv); o.ap=parseAp(pr.ap); o.tk=['herb','mine','skin','craft','aim','pray','whistle'].includes(pr.tk)?pr.tk:0; o.nc=clamp(pr.nc|0,0,12); o.sg=Array.isArray(pr.sg)?[clamp(pr.sg[0]|0,0,3),clamp(+pr.sg[1]||1,0,3)]:null; o.bn=Array.isArray(pr.bn)?{x:+pr.bn[0]||0,y:+pr.bn[1]||0,until:now()+clamp(+pr.bn[2]||0,0,25),song:clamp(pr.bn[3]|0,0,3),mult:clamp(+pr.bn[4]||1,0,3)}:null; if(Array.isArray(pr.ix)) o.ix=pr.ix.slice(0,3); o.pid=typeof pr.pid==='string'?pr.pid.slice(0,16):''; o.cs=pr.cs|0; o.rs=Array.isArray(pr.rs)?[+pr.rs[0]||0,Math.max(1,+pr.rs[1]||1)]:null; o.rf=+pr.rf||0; o.ti=typeof pr.ti==='string'?clean(pr.ti).slice(0,20):''; o.own=!!pr.own&&!!pr.gm; o.au=!!pr.au&&!!pr.gm; o.iv=!!pr.iv; o.pl=!!pr.pl; if(Array.isArray(pr.cn)){ const nm=clean(pr.cn[0]).slice(0,24); if(!o.cast||o.cast.nm!==nm||Math.abs((pr.cn[1]|0)-o.cast.p0)>15&&(pr.cn[1]|0)<o.cast.p0) o.cast={nm,p0:clamp(pr.cn[1]|0,0,100),t0:t,dur:clamp(+pr.cn[2]||1000,200,10000)/1000}; } else o.cast=null; o.pt=clean(pr.pt).slice(0,20); o.gm=!!pr.gm&&(p.gm===undefined||!!p.gm); o.b=pr.b|0; o.wr=clamp(pr.wr|0,0,4); o.ar=clamp(pr.ar|0,0,3); o.mt=clamp(pr.mt|0,0,MOUNTS.length-1); { const ek=EMOTES[pr.em]?pr.em:''; if(ek!==(o.emk||'')){ o.emk=ek; o.emote=ek?{k:ek,t0:t}:null; if(ek&&me) chatLine(`${o.n} ${EMOTES[ek]}`,'c-say'); } } o.z=ZONES[pr.z]?pr.z:'meadow'; o.bt=pr.bt===1||pr.bt===2?pr.bt:0; if(pr.ac) try{ achestPres(o,pr.ac); }catch(e){} o.bgS=Array.isArray(pr.bg)?pr.bg.slice(0,8):null; o.seenAt=t; o.dm=Array.isArray(pr.dm)&&pr.dm.length===4?pr.dm.map(v=>+v||0):null; if(o.gm) try{ raidNetIn(pr); }catch(e){}
+    o.sl=pr.sl|0; o.pe=Array.isArray(pr.pe)&&pr.pe.length>=4?pr.pe.map(Number):null; if(o.pe&&pr.pe[4]) o.peSw=now(); o.tr=pr.tr&&typeof pr.tr==='object'?pr.tr:null; if(Array.isArray(pr.ws)&&pr.gm&&p.gm!==false) applyWorldWs(pr.ws); o.wr=clamp(pr.wr|0,0,4); o.ar=clamp(pr.ar|0,0,4); o.gv=parseGV(pr.gv); o.ap=parseAp(pr.ap); o.tk=['herb','mine','skin','craft','aim','pray','whistle'].includes(pr.tk)?pr.tk:0; o.nc=clamp(pr.nc|0,0,12); o.sg=Array.isArray(pr.sg)?[clamp(pr.sg[0]|0,0,3),clamp(+pr.sg[1]||1,0,3)]:null; o.bn=Array.isArray(pr.bn)?{x:+pr.bn[0]||0,y:+pr.bn[1]||0,until:now()+clamp(+pr.bn[2]||0,0,25),song:clamp(pr.bn[3]|0,0,3),mult:clamp(+pr.bn[4]||1,0,3)}:null; if(Array.isArray(pr.ix)) o.ix=pr.ix.slice(0,3); o.pid=typeof pr.pid==='string'?pr.pid.slice(0,16):''; o.cs=pr.cs|0; o.rs=Array.isArray(pr.rs)?[+pr.rs[0]||0,Math.max(1,+pr.rs[1]||1)]:null; o.rbag=+pr.rf||0; /* rift bag value: must not share a name with the smoothed facing (o.rf), or other players spin on every update */ o.ti=typeof pr.ti==='string'?clean(pr.ti).slice(0,20):''; o.own=!!pr.own&&!!pr.gm; o.au=!!pr.au&&!!pr.gm; o.iv=!!pr.iv; o.pl=!!pr.pl; if(Array.isArray(pr.cn)){ const nm=clean(pr.cn[0]).slice(0,24); if(!o.cast||o.cast.nm!==nm||Math.abs((pr.cn[1]|0)-o.cast.p0)>15&&(pr.cn[1]|0)<o.cast.p0) o.cast={nm,p0:clamp(pr.cn[1]|0,0,100),t0:t,dur:clamp(+pr.cn[2]||1000,200,10000)/1000}; } else o.cast=null; o.pt=clean(pr.pt).slice(0,20); o.gm=!!pr.gm&&(p.gm===undefined||!!p.gm); o.b=pr.b|0; o.wr=clamp(pr.wr|0,0,4); o.ar=clamp(pr.ar|0,0,3); o.mt=clamp(pr.mt|0,0,MOUNTS.length-1); { const ek=EMOTES[pr.em]?pr.em:''; if(ek!==(o.emk||'')){ o.emk=ek; o.emote=ek?{k:ek,t0:t}:null; if(ek&&me) chatLine(`${o.n} ${EMOTES[ek]}`,'c-say'); } } o.z=ZONES[pr.z]?pr.z:'meadow'; o.bt=pr.bt===1||pr.bt===2?pr.bt:0; if(pr.ac) try{ achestPres(o,pr.ac); }catch(e){} o.bgS=Array.isArray(pr.bg)?pr.bg.slice(0,8):null; o.seenAt=t; o.dm=Array.isArray(pr.dm)&&pr.dm.length===4?pr.dm.map(v=>+v||0):null; if(o.gm) try{ raidNetIn(pr); }catch(e){}
     if(o.isNew){ o.isNew=false; o.rx=o.x; o.ry=o.y; if(me&&seenOnline(o)) sysMsg(`${o.n} the ${CLS[o.c].name} has entered Emberfall.`); }
     else if(o.wasVis!==undefined&&o.wasVis!==seenOnline(o)&&me) sysMsg(seenOnline(o)?`${o.n} the ${CLS[o.c].name} has entered Emberfall.`:`${o.n} has left the realm.`); o.wasVis=seenOnline(o);
     partyNet(o,pr);
@@ -2379,6 +2386,15 @@ function arenaHud(){ let el=$('arenaHud'); const on=!!(me&&inArena(me.x,me.y)); 
   if(!el){ el=document.createElement('div'); el.id='arenaHud'; el.className='panel'; document.body.appendChild(el); } el.style.display='block'; const P=me.c.pvp||{k:0,d:0,best:0,st:0}, safe=arenaSafe(me.x,me.y);
   const foes=[...others.values()].filter(o=>(!o.ai||(o.arena&&!o.d))&&inArena(o.rx,o.ry)&&!(me.party&&o.pt===me.party)).length;
   el.innerHTML=`<b>⚔ Bloodsand Arena</b> <span class="${safe?'safe':'war'}">${safe?'Safe zone':'PvP active'}</span><br><small>Kills ${P.k} · Deaths ${P.d} · Streak ${P.st||0} (best ${P.best}) · ${foes} rival${foes===1?'':'s'} here</small><br><small>${achestStatus()}</small>`; }
+function autoPick(ab){
+  if(OPT.autoTgt===false) return false;
+  const f=me.face||0, fx=Math.cos(f), fy=Math.sin(f), t=now(); let best=null, bs=1e9;
+  const consider=(k,id,x,y,r,bonus)=>{ const dx=x-me.x, dy=y-me.y, d=Math.hypot(dx,dy)||1; if(d>ab.rng+r+(ab.melee?MELEE_SLACK:0)) return; if(ab.minRng&&d<ab.minRng) return; if(losBlocked(me.x,me.y,x,y)) return;
+    const dot=(dx*fx+dy*fy)/d; const sc=d*(1.7-dot)*bonus; if(sc<bs){ bs=sc; best={kind:k,id}; } };
+  const pvp=typeof pvpOn==='function'&&pvpOn(me.x,me.y);
+  if(pvp) for(const o of others.values()){ if(o.d||!seenO(o)||!pvpFoe(o)) continue; const hitMe=me.pvpBy&&o.u===me.pvpBy.u&&t-me.pvpBy.t<6; consider('p',o.u,o.rx,o.ry,12,hitMe?.15:.35); }
+  for(const m of mobs){ if(m.dead||m.t.critter) continue; const att=m.tgt===MY_U||(m.threat&&m.threat[MY_U]>0); if(!att&&m.t.passive) continue; consider('m',m.id,m.rx,m.ry,m.t.r||12,att?.3:1); }
+  if(!best) return false; me.target=best; return true; }
 function targetEnt(){
   const tg=me.target; if(!tg) return null;
   if(tg.kind==='m'){ const m=mobById[tg.id]; return m&&!m.dead?{kind:'m',e:m,x:m.rx,y:m.ry,hostile:true}:null; }
@@ -2407,7 +2423,7 @@ function useAbility0(i){
   if((ab.encore||ab.banner)&&!me.song) return err('Start a song first');
   if(!gm.god&&me.res<costOf(ab)) return err('Not enough '+CLS[me.c.cls].res);
   let tgt=null;
-  if(ab.hostile){ const te=targetEnt(); if(!te||!te.hostile) return err('You have no target');
+  if(ab.hostile){ let te=targetEnt(); if(!te||!te.hostile){ /* no enemy selected: pick one in range (the one hitting you first, then whoever is closest in front), so touch players never have to tap a target mid-fight */ if(autoPick(ab)) te=targetEnt(); if(!te||!te.hostile) return err('You have no target'); }
     const d=dist(me.x,me.y,te.x,te.y); if(d>ab.rng+(te.e.t?te.e.t.r:12)+(ab.melee?MELEE_SLACK:0)) return err('Out of range'); if(losBlocked(me.x,me.y,te.x,te.y)) return err('Target not in line of sight'); if(ab.minRng && d<ab.minRng) return err('Too close'); tgt=te; me.auto=OPT.autoAtk!==false; }
   if(ab.friendly){ const te=targetEnt(); if(te&&te.kind==='p'&&te.e&&!canHelp(te.e)) return err('In the arena you can only help your own party'); tgt=(te&&te.kind==='p'&&!(te.e&&te.e.d))?te:{kind:'p',self:true,x:me.x,y:me.y,u:MY_U};
     if(dist(me.x,me.y,tgt.x,tgt.y)>ab.rng) return err('Out of range'); }
@@ -6499,7 +6515,7 @@ function buildBar(){
   curAbils().forEach((ab,i)=>{ const s=document.createElement('div'); s.className='slot';
     s.style.background=`radial-gradient(circle at 35% 30%,${shade(col,.18)},${shade(col,-.62)})`;
     s.innerHTML=`<span class="k">${i+1}</span><span class="ic">${abilIcon(ab)}</span><div class="cd"></div><div class="cdt"></div><div class="lock">🔒<br>Lv ${ab.lvl}</div>`;
-    s.onclick=()=>useAbility(i);
+    s.onclick=()=>useAbility(i); if(('ontouchstart' in window)||navigator.maxTouchPoints>0) s.addEventListener('touchstart',e=>{ e.preventDefault(); e.stopPropagation(); useAbility(i); flashSlot(i); },{passive:false}); /* fires straight away even while another finger holds the joystick */
     s.onmouseenter=e=>showTip(e,`<div class="nm">${ab.name}</div><div style="color:var(--dim);font-size:13px">${ab.cost?costLabel(ab):'No cost'}${ab.cast?' · '+ab.cast+'s cast':' · Instant'}${ab.cd?' · '+ab.cd+'s cooldown':''}${ab.rng?' · '+ab.rng+' yd':''}</div><div>${ab.desc}</div>${abilTipStats(ab)}${me.c.lvl<ab.lvl?`<div style="color:#ff7a6a">Learned at level ${ab.lvl}</div>`:''}`);
     s.onmouseleave=hideTip; bar.appendChild(s); });
   const p=document.createElement('div'); p.className='slot'; p.style.background='radial-gradient(circle at 35% 30%,#ff8a8a,#5a0f12)'; p.innerHTML=`<span class="k">Q</span><span class="ic">${iconSVG('potion')}</span><span class="cnt" id="potCnt"></span><div class="cd"></div><div class="cdt"></div>`;
@@ -6533,7 +6549,7 @@ function buildAuraBar(){ const ab=$('auraBar'), on=me.c.cls==='bard'; document.b
   ab.insertAdjacentHTML('beforeend','<span class="albl">SONGS</span>');
   BARD_SONGS.forEach((S,i)=>{ const s=document.createElement('div'); s.className='slot'; const col=SONGDEF[S.song].col; s.style.background=`radial-gradient(circle at 35% 30%,${shade(col,.1)},${shade(col,-.68)})`;
     s.innerHTML=`<span class="k">⇧${i+1}</span><span class="ic">${abilIcon(S)}</span><div class="cd"></div><div class="cdt"></div><div class="lock">🔒<br>Lv ${S.lvl}</div>`;
-    s.onclick=()=>useAbility(S); s.onmouseenter=e=>showTip(e,`<div class="nm">${S.name} <span style="color:var(--dim);font-size:12px">(aura)</span></div><div style="color:var(--dim);font-size:13px">Shift+${i+1} · click again to stop</div><div>${S.desc}</div>${abilTipStats(S)}${me.c.lvl<S.lvl?`<div style="color:#ff7a6a">Learned at level ${S.lvl}</div>`:''}`); s.onmouseleave=hideTip; ab.appendChild(s); }); }
+    s.onclick=()=>useAbility(S); if(('ontouchstart' in window)||navigator.maxTouchPoints>0) s.addEventListener('touchstart',e=>{ e.preventDefault(); e.stopPropagation(); useAbility(S); },{passive:false}); s.onmouseenter=e=>showTip(e,`<div class="nm">${S.name} <span style="color:var(--dim);font-size:12px">(aura)</span></div><div style="color:var(--dim);font-size:13px">Shift+${i+1} · click again to stop</div><div>${S.desc}</div>${abilTipStats(S)}${me.c.lvl<S.lvl?`<div style="color:#ff7a6a">Learned at level ${S.lvl}</div>`:''}`); s.onmouseleave=hideTip; ab.appendChild(s); }); }
 function updateAuraBar(){ if(me.c.cls!=='bard') return; const sl=$('auraBar').querySelectorAll('.slot'), t=now(); BARD_SONGS.forEach((S,i)=>{ const s=sl[i]; if(!s) return; s.classList.toggle('on',me.song===S.song); s.classList.toggle('locked',me.c.lvl<S.lvl);
   const rem=(me.cds[S.id]||0)-t; s.children[2].style.height=rem>0?(Math.min(1,rem/S.cd)*100)+'%':'0'; }); }
 addEventListener('keydown',e=>{ if(!me||me.c.cls!=='bard'||!e.shiftKey||e.ctrlKey||e.altKey) return; const ae=document.activeElement; if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')) return;
@@ -6693,9 +6709,9 @@ const SAGA_TALK={
  marla:{c3:"\"The Sisters? Oh, I knew them. Bright girls. They saw too much, and Vael punished them for saying it. Mind their poison, dear. Grief turns to venom, given time.\"",after:"\"'Built to keep it in.' I've not slept right since you told me that.\""},
  ithren:{c4:"\"Eleven years I've dug here, and in one season the dead wake and the Archive climbs out of the ground. Whatever is happening, it is happening now.\"",c5:"\"If that skeleton on the throne is Corvane, then the stories were true. He drank the fire. Gods, he really drank it.\"",after:"\"I'll be writing about the fall of Vael for the rest of my life. You've given me the ending, at least for now.\""},
  vok:{c6:"\"Forty years I've watched this Gate. Warm in summer, that's all it ever was. Now it hums. Like something on the other side is breathing.\"",after:"\"The Gate's still cracked. I can hear it, at night, like coals settling.\""},
- hakon:{c9:"\"Kindled. My grandmother said your kind were the Ember's dogs, coming back again and again because it wouldn't let you go. Prove her wrong.\"",c10:"\"The cold coming out of Hollowdeep isn't winter. It's grief, and it's old. Morvath's grief. Bring friends.\"",after:"\"The ice will hold. It has to.\""},
+ hakon:{c14:"\"Ilsabet's letter. I hoped I would never have to show it to anyone, least of all one of the Kindled.\"",c9:"\"Kindled. My grandmother said your kind were the Ember's dogs, coming back again and again because it wouldn't let you go. Prove her wrong.\"",c10:"\"The cold coming out of Hollowdeep isn't winter. It's grief, and it's old. Morvath's grief. Bring friends.\"",after:"\"The ice will hold. It has to.\""},
  ysolde:{c11:"\"The Legion came east to master the Ember. Out here, I'm starting to think it's mastering everyone else.\"",c12:"\"That bird on the roost has been singing for three nights. Every time it does, the ground under Emberwatch gets warmer.\"",after:"\"Hakon wants it frozen. I wanted it tamed. After Cinderhold, I'm not sure either of us was right.\""},
- thalia:{c13:"\"My family has watched this Gate since the Ashfall. It's not a forge behind that glass. It's a heart, and it's beating.\"",after:"\"It's quiet behind the Gate now. I keep listening anyway.\""},
+ thalia:{c14:"\"I can still feel it through the glass. Fainter than before, but it's there. Something is still warm.\"",c13:"\"My family has watched this Gate since the Ashfall. It's not a forge behind that glass. It's a heart, and it's beating.\"",after:"\"It's quiet behind the Gate now. I keep listening anyway.\""},
  selis:{s1:"\"The Vault didn't flood by accident, you know. Someone opened the sluices from the inside. I think he wanted to drown something.\""},
  ysra:{s2:"\"Those bells are ringing again. There's been no bell in the Drowned Shrine for a hundred years.\""}
 };
@@ -7709,7 +7725,7 @@ function riftDraw(near,t){ if(!me) return; riftSetup(); const G=RIFT.gate;
     mtr(0,.82,-.5); mrx(-open); P_(GEO.box,1.52,.3,1.02,[.3,.15,.07],0,0,.15,.5); P_(GEO.box,.2,.2,.08,[1,.85,.4],2,0,.14,1.02);
     if(up){ addLight(X,Y+1.4,Z,8+3*Math.sin(t*3),[1.9,1.2,.4]); if(Math.random()<.4) P3(X+(Math.random()-.5)*1.4,Y+1,Z+(Math.random()-.5)*1,0,1.2,0,1.2,.09,'#ffe08a',{glow:true}); } }
   { const L=RIFT.land; if(L&&near(L.x,L.y,40)){ const X=L.x/TS, Z=L.y/TS, Y=groundY(L.x,L.y); mreset(); mtr(X,Y,Z); P_(GEO.cyl,3.2,.05,3.2,[.4,.9,.5],.8,0,.04,0,.35); mry(t*.2); for(let k=0;k<6;k++){ const a=k/6*6.283; P_(GEO.box,.3,.04,.12,[.6,1,.6],1.4,Math.cos(a)*2.6,.07,Math.sin(a)*2.6); } } }
-  for(const o of others.values()){ if(o.ai||!(o.rf>=150)||!inRift(o.rx,o.ry)||!near(o.rx,o.ry,60)) continue; const X=o.rx/TS, Z=o.ry/TS, Y=groundY(o.rx,o.ry); mreset(); mtr(X,Y,Z); P_(GEO.cyl,.28,10,.28,[1,.8,.3],2.4,0,7,0,.35); addLight(X,Y+3,Z,4,[1.6,1.2,.4]); }
+  for(const o of others.values()){ if(o.ai||!(o.rbag>=150)||!inRift(o.rx,o.ry)||!near(o.rx,o.ry,60)) continue; const X=o.rx/TS, Z=o.ry/TS, Y=groundY(o.rx,o.ry); mreset(); mtr(X,Y,Z); P_(GEO.cyl,.28,10,.28,[1,.8,.3],2.4,0,7,0,.35); addLight(X,Y+3,Z,4,[1.6,1.2,.4]); }
   if(RRUN.on&&bagV(RRUN.bag)>=150&&!me.dead){ const X=me.x/TS, Z=me.y/TS, Y=groundY(me.x,me.y); mreset(); mtr(X,Y,Z); P_(GEO.cyl,.28,10,.28,[1,.8,.3],2.4,0,7,0,.25); } }
 const P_=(...a)=>P(...a);
 { const _dx=drawExtras; drawExtras=function(near,t){ _dx(near,t); try{ riftDraw(near,t); }catch(e){ frameErr&&frameErr(e,'rift'); } }; }
@@ -9086,7 +9102,7 @@ const BOSSY={
   lich:{title:'Master of Hollowdeep',pull:'"The living trespass in my halls. Kneel, and be preserved forever."',p50:'"Rise, my servants! Rise and feast!"',p20:'"Death is only the beginning!"',die:'"This... is not... the end..."'}};
 const TELNAME={1:'Ground Slam',2:'Crushing Blow',3:'Flame Breath',4:'Meteor',5:'Shadow Nova',6:'Frost Orb',7:'Death Nova'};
 let bossEng=null;
-function bossYell(m,line,big){ if(!line) return; const say=line[0]==='*'; chatLine(say?line.replace(/\*/g,''):`${m.t.name} yells: ${line}`,'c-yell'); m.bubble=line.replace(/\*/g,''); m.bubbleT=now()+5; if(big) shake(4); }
+function bossYell(m,line,big){ if(!line) return; const say=line[0]==='*'; try{ if(typeof sagaSub==='function'&&dist(me.x,me.y,m.rx,m.ry)<TS*24) sagaSub(line.replace(/\*/g,''),say?'':m.t.name+':'); }catch(e){} chatLine(say?line.replace(/\*/g,''):`${m.t.name} yells: ${line}`,'c-yell'); m.bubble=line.replace(/\*/g,''); m.bubbleT=now()+5; if(big) shake(4); }
 function updateBoss(t){ const bf=$('bossFrame'); let b=null,bd=1e9;
   for(const m of mobs){ if(m.dead||!(m.t.boss||m.t.elite)||m.t.summon) continue; const d=dist(me.x,me.y,m.rx,m.ry); if(d>1100) continue;
     const mine=m.tgt&&(m.tgt===MY_U||(othersByU.get(m.tgt)&&me.party&&othersByU.get(m.tgt).pt===me.party)); const eng=mine||(m.tag&&m.hp<m.mhp&&d<700)||(me.target&&me.target.kind==='m'&&me.target.id===m.id&&d<700);
@@ -11559,6 +11575,9 @@ const SAGA=[
  {id:'c13',num:'Chapter XII',title:'Heart of the Tyrant',req:['cinder1','cinder2'],who:'Emberwarden Thalia (the Cinderhold raid: level 20, five to eight heroes)',
   intro:"The Ember was never just a fallen star. It is Vyrathos, the Ember Tyrant: a mind of fire that fell from the sky, slept beneath the mountains and whispered to kings, cults and warlords for a thousand years, waiting for someone to carry it out into the world.\n\nCorvane carried it. Gorrakh tried to. Now it has woken in the forge-halls of Cinderhold to carry itself.",
   done:"Vyrathos is broken, and for the first time in a thousand years the Ember is silent.\n\nThe valley is a little cooler. The Kindled still rise, but more slowly, as if the warmth that brings you back is fading. Hakon says the ice will hold. Ysolde says the Ember can still be mastered. And deep under Cinderhold, something is glowing in the ash.\n\nThe story of Emberfall is not over."},
+ {id:'c14',num:'Chapter XIII',title:'Afterglow',req:['after1','after2'],who:'Emberwarden Thalia, then Jarl Hakon',
+  intro:"The Tyrant is broken, yet the Kindled still rise. If the Ember is silent, what is it that keeps lifting you back up?\n\nThalia wants to walk the old places where the Ember burned brightest, and Hakon says the Vanguard keep a letter they have never shown an outsider.",
+  done:"The letter was written three hundred years ago by Ilsabet, the wounded girl Ser Halvard carried out of burning Vael. She became the first Jarl of the Frost Vanguard, and she was Kindled too.\n\n\"It does not need a king,\" she wrote. \"It never did. Every one of us it lifts from death carries a spark of it away. One day there will be enough of us, and it will not need to wake at all. It will simply be everywhere.\"\n\nYou look at the warmth in your palm that has never faded.\n\nTo be continued."},
  {id:'c8',num:'Epilogue',title:'Embers to Come',req:null,who:'Kessa (Rift Contracts), Battlemaster Ysolde, and the raids',
   intro:"The Tyrant has fallen, but the Ember is not gone. Close Rifts for Kessa, take a side between the Ember Legion and the Frost Vanguard in the battlegrounds and the arena, and push your hero to the limit.\n\nNew chapters of the Saga will be written here."}
 ];
@@ -11578,11 +11597,14 @@ const CHRON=[
  {id:'p_reach',name:'A Zealot sermon',where:"Skarn's Warcamp",text:"You call it the Ember, as if it were a coal in a grate. It is the Tyrant. It fell from the dark between the stars and it chose this land, and it has been patient with you for a thousand years.\n\nWhen it rises it will not ask who was a king and who was a beggar. It will ask only who knelt."},
  {id:'p_roost',name:"The Herald's song",where:"The Herald's Roost",text:"(Written down by one of Fenwick's scouts, who listened to the great bird sing from the cliffs for a whole night before she ran.)\n\n\"Wake, wake, the ash is warm. Wake, wake, the Gate is thin. Every king who drank of you is dust. Every warlord who chained you is dust. Wake, and walk out of the mountain yourself.\""},
  {id:'p_cinder',name:"Thalia's oath",where:'The Cinderhold Gate',text:"My mother watched this Gate, and her father before her, back to the first Emberwarden who sealed it after the Ashfall. We were told it held a forge.\n\nIt does not hold a forge. It holds a heart, and I have felt it beat through the glass. If it ever opens, I will go in first. I only pray I will not go in alone."},
+ {id:'p_ilsabet',name:"Ilsabet's letter",where:'Rimewater',text:"To whichever Jarl comes after me,\n\nI was eight when Ser Halvard carried me out of Vael. I died twice on the road north and woke both times with ash in my mouth. The others called me blessed. I know better.\n\nIt does not need a king. It never did. Every one of us it lifts from death carries a spark of it away. One day there will be enough of us, and it will not need to wake at all. It will simply be everywhere.\n\nKeep the ice thick. Watch the Kindled. Watch yourself.\n\nIlsabet, first of the Vanguard"},
  {id:'p_frost',name:'Frost Vanguard field orders',where:'Frostpeak',text:"Ice does not burn. Ice does not bargain. Ice does not listen to songs from under the mountain.\n\nThe Vanguard has one purpose: to bury the Ember so deep that no king, cult or warlord will ever reach it again. Anyone who would wield it is our enemy. That includes the Legion."},
  {id:'p_coast',name:'Ember Legion recruiting bill',where:'the eastern coast',text:"VAEL FELL BECAUSE ONE MAN WAS GREEDY. WE WILL NOT BE.\n\nThe Ember is the greatest power this world has ever known, and we are letting cultists and orcs fight over it. Join the Ember Legion. Master the flame. Rebuild what Vael could have been.\n\nPay: two silver a week and a share of the Rifts."}
 ];
 /* Chronicle quests: the people who care most about the old stories ask you to find the pages */
 QUESTS.push(
+ {id:'after1',giver:'thalia',pre:'cinder2',title:'Ash and Afterglow',type:'explore',pois:['cinderhold','gate','throne'],n:3,xp:6000,gold:80,lvl:20,text:'The Tyrant is broken, but I can still feel warmth through the glass. Walk the places where the Ember burned brightest: the Cinderhold Gate, the old Ember Gate above the Caldera, and the Throne of Vael. Tell me if any of them are still warm.'},
+ {id:'after2',giver:'hakon',pre:'after1',title:"Ilsabet's Letter",type:'lore',pages:['p_ilsabet'],n:1,xp:6000,gold:80,lvl:20,epic:true,text:'Our first Jarl left a letter. We keep it at Rimewater, under the ice, and we have never shown it to an outsider. You have earned the right to read it. I am not sure you will thank me.'},
  {id:'lore1',giver:'oriel',title:'Songs and Ledgers',type:'lore',pages:['p_town','p_mill','p_tower'],n:3,xp:200,gold:4,lvl:1,text:'When the Ember last stirred, folk wrote things down. A rhyme the children sing here in town, the miller\'s ledger out at Amberfield Mill, the last report from the Thornwood watchtower. Find those pages. Look for a glowing page and walk over it.'},
  {id:'lore2',giver:'bram',pre:'crabs',title:'The Merciful',type:'lore',pages:['p_dock'],n:1,xp:450,gold:6,lvl:4,text:'The prison barge that went down was called the Merciful. Its manifest washed up years ago, and my father kept it in the boathouse by the dock. If you can find it, I want you to read what he wrote in the margin.'},
  {id:'lore3',giver:'ithren',title:'Fragments of Vael',type:'lore',pages:['p_hollow','p_archive','p_throne'],n:3,xp:1100,gold:14,lvl:5,text:'Three writings survive from the night Vael fell: a seer\'s verse carved in Witch\'s Hollow, a royal decree in the Sunken Archive, and a knight\'s oath left at the foot of the Throne. Bring their words back to me.'},
@@ -11596,11 +11618,28 @@ function sagaTitles(){ try{ if(!me) return; const C=cos(); C.titles=C.titles||[]
   const c7=SAGA.find(c=>c.id==='c7'), c13=SAGA.find(c=>c.id==='c13');
   if(c7&&sagaDone(c7)) give('the Kindled','finished Act I of the Emberfall Saga'); if(c13&&sagaDone(c13)) give('Tyrantbane','finished the Emberfall Saga');
   if((me.c.lore||[]).length>=CHRON.length) give('Chronicler','found every Chronicle page'); }catch(e){} }
+
+/* Kindled visions: as you grow stronger, the Ember shows you moments from Vael's last days */
+const VISIONS=[
+ {lvl:3,id:'v1',title:'A Star Falling',text:"You dream of a night long before Vael. A star falls burning over the northern mountains and does not go out. Where it lands, the snow melts for a hundred miles, and in the glow of the crater something opens one eye.\n\nYou wake with the taste of smoke in your mouth."},
+ {lvl:6,id:'v2',title:'The Crowned Flame',text:"You stand in a great hall of white stone, banners of a crowned flame on every pillar. A young king with a tired face holds a cup of something that glows like a forge. His twin brother grips his arm. \"Corvane, don't. Listen to it. Really listen.\"\n\nThe king drinks."},
+ {lvl:9,id:'v3',title:'The Night of Ash',text:"The city burns without flames. People turn grey and still where they stand. On the walls, robed magi sing to the sky, and their song is not their own.\n\nA knight in red armour carries a wounded girl out through the gate and does not look back. Behind him, the king is laughing."},
+ {lvl:12,id:'v4',title:'Chains in the Lava',text:"Deep under the Caldera, knights hammer glowing chains around a roaring orc as tall as a door. Their captain, Halvard, presses his palm to the last link and whispers, \"As long as the Gate holds.\"\n\nThe orc stops roaring and smiles. \"Gates break, little knight. I can wait.\""},
+ {lvl:15,id:'v5',title:'The Cold Road',text:"An old man in a scorched robe walks north through the snow, a black glass shard in his fist. He stops at the edge of a frozen lake, opens his robe and presses the shard to his own chest until the frost climbs over his heart.\n\n\"There,\" says Morvath. \"Nothing left to warm.\""},
+ {lvl:18,id:'v6',title:'The Voice Below',text:"There is no place in this dream. Only heat, and a voice that has been patient for a very long time.\n\n\"Kindled. I made you. Every time you fall, I lift you up again. Have you never wondered why?\"\n\nYou wake up and, for a moment, you can't remember which of you is dreaming."}
+];
+/* coming back after a while: a short 'previously in Emberfall' recap of where the story stands */
+let SAGA_RECAP=null;
+{ const _ew2=enterWorld; enterWorld=function(name,cls,existing){ let lt=0; try{ lt=existing&&existing.lastT||0; }catch(e){} const r=_ew2.apply(this,arguments); try{ if(me&&me.c&&me.c.saga&&lt&&Date.now()-lt>10*3600e3) SAGA_RECAP=now()+5; }catch(e){} return r; }; }
+function sagaRecapTick(){ if(!SAGA_RECAP||now()<SAGA_RECAP||!me) return; if($('sagaCard')&&!$('sagaCard').classList.contains('hidden')) return; SAGA_RECAP=null;
+  let last=null; for(const ch of SAGA) if(!ch.side&&sagaDone(ch)) last=ch; const cur=sagaCurrent(); if(!last) return; const step=sagaNextStep(cur);
+  sagaCard('recap',null,{title:'Previously in Emberfall',text:last.done+'\n\nNow: '+cur.num+', '+cur.title+'.'+(step?' '+step:'')}); }
+function sagaVisionTick(){ if(!me||!me.c||!me.c.saga) return; const c=me.c; for(const v of VISIONS){ if(c.lvl>=v.lvl&&!c.saga.includes(v.id)){ if(me.dead||inCombat()) return; if($('sagaCard')&&!$('sagaCard').classList.contains('hidden')) return; c.saga.push(v.id); persist(); sagaCard('vision',null,v); return; } } }
 let SAGA_PTS=null;
 function sagaPlaces(){ if(SAGA_PTS) return SAGA_PTS; const P={}; const at=(id,x,y)=>{ try{ const q=findOpen(Math.round(x),Math.round(y)); P[id]=[q[0]*TS+16,q[1]*TS+16]; }catch(e){} };
   const po=id=>POIS.find(p=>p.id===id);
   at('p_town',TOWN.x+3,TOWN.y+3);
-  for(const [pid,poi,dx,dy] of [['p_vault','vault',2,2],['p_crypt','crypt',2,3],['p_shrine','dshrine',2,2],['p_reach','scorchspire',3,2],['p_roost','roost',3,3],['p_cinder','cinderhold',0,4],['p_mill','windmill',2,2],['p_tower','watchtower',2,1],['p_dock','dock',-2,0],['p_hollow','hollow',2,2],['p_archive','archive',2,0],['p_throne','throne',0,3],['p_gate','gate',0,3],['p_lair','lair',3,3]]){ const p=po(poi); if(p) at(pid,p.x+dx,p.y+dy); }
+  for(const [pid,poi,dx,dy] of [['p_ilsabet','rimewater',0,0],['p_vault','vault',2,2],['p_crypt','crypt',2,3],['p_shrine','dshrine',2,2],['p_reach','scorchspire',3,2],['p_roost','roost',3,3],['p_cinder','cinderhold',0,4],['p_mill','windmill',2,2],['p_tower','watchtower',2,1],['p_dock','dock',-2,0],['p_hollow','hollow',2,2],['p_archive','archive',2,0],['p_throne','throne',0,3],['p_gate','gate',0,3],['p_lair','lair',3,3]]){ const p=po(poi); if(p) at(pid,p.x+dx,p.y+dy); }
   for(const [pid,zn] of [['p_frost','frost'],['p_coast','coast']]){ let sx=0,sy=0,n=0; for(let y=4;y<OWH-4;y+=3)for(let x=4;x<MW-4;x+=3) if(zmap[y*MW+x]===zn&&!SOLID.has(map[y*MW+x])&&map[y*MW+x]!==T.WATER){ sx+=x; sy+=y; n++; } if(n) at(pid,sx/n,sy/n); }
   return SAGA_PTS=P; }
 function sagaDone(ch){ return !!(ch.req&&ch.req.every(id=>me.c.qs[id]&&me.c.qs[id].st==='complete')); }
@@ -11614,26 +11653,27 @@ function sagaNextStep(ch){ if(!ch.req) return 'Explore the Rifts, the battlegrou
 const sagaEsc=t=>esc(t).replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
 let SAGA_LASTK='', SAGA_LASTT=0;
 function sagaCard(kind,ch,extra){ const key=kind+(ch?ch.id:'')+(extra&&extra.id||''); if(key===SAGA_LASTK&&now()-SAGA_LASTT<5) return; SAGA_LASTK=key; SAGA_LASTT=now(); let el=$('sagaCard'); if(!el){ el=document.createElement('div'); el.id='sagaCard'; document.body.appendChild(el); }
-  const head=kind==='lore'?'Chronicle page found':kind==='done'?`${ch.num} complete`:ch.num;
-  const title=kind==='lore'?extra.name:ch.title, body=kind==='lore'?extra.text:kind==='done'?ch.done:ch.intro;
+  const head=kind==='lore'?'Chronicle page found':kind==='recap'?'The Emberfall Saga':kind==='vision'?'A Kindled vision':kind==='done'?`${ch.num} complete`:ch.num;
+  const title=(kind==='lore'||kind==='vision'||kind==='recap')?(extra.name||extra.title):ch.title, body=(kind==='lore'||kind==='vision'||kind==='recap')?extra.text:kind==='done'?ch.done:ch.intro;
   el.innerHTML=`<div class="sgBox"><div class="sgHead">${esc(head)}</div><div class="sgTitle">${esc(title)}</div><div class="sgRule"></div><div class="sgText"><p>${sagaEsc(body)}</p></div>${kind==='done'&&extra?`<div class="sgNext"><b>Next: ${esc(extra.num)} · ${esc(extra.title)}</b></div>`:''}<div class="sgBtns"><button class="sgGo">Continue</button><button class="sgOpen">Open Saga (J)</button></div></div>`;
   el.classList.remove('hidden'); el.querySelector('.sgGo').onclick=()=>{ el.classList.add('hidden'); if(kind==='done'&&extra&&!(me.c.saga||[]).includes('i_'+extra.id)){ (me.c.saga=me.c.saga||[]).push('i_'+extra.id); persist(); setTimeout(()=>sagaCard('intro',extra),350); } };
-  el.querySelector('.sgOpen').onclick=()=>{ el.classList.add('hidden'); toggleWin('sagaWin',true); }; sfx(kind==='lore'?'accept':'quest'); }
+  el.querySelector('.sgOpen').onclick=()=>{ el.classList.add('hidden'); toggleWin('sagaWin',true); }; sfx(kind==='lore'?'accept':kind==='vision'?'legend':'quest'); if(kind==='vision') el.classList.add('vision'); else el.classList.remove('vision'); }
 let SAGA_TAB='story';
 function renderSaga(){ const w=$('sagaWin'); if(!w||!me) return; const cur=sagaCurrent(), lore=me.c.lore||[];
-  let h=`<button class="close" onclick="toggleWin('sagaWin',false)">×</button><h2>The Emberfall Saga</h2><div class="sgTabs"><button class="${SAGA_TAB==='story'?'on':''}" data-t="story">Story</button><button class="${SAGA_TAB==='chron'?'on':''}" data-t="chron">Chronicle (${lore.length}/${CHRON.length})</button></div>`;
+  let h=`<button class="close" onclick="toggleWin('sagaWin',false)">×</button><h2>The Emberfall Saga</h2><div class="sgTabs"><button class="${SAGA_TAB==='story'?'on':''}" data-t="story">Story</button><button class="${SAGA_TAB==='chron'?'on':''}" data-t="chron">Chronicle (${lore.length}/${CHRON.length})</button><button class="${SAGA_TAB==='vis'?'on':''}" data-t="vis">Visions (${VISIONS.filter(v=>(me.c.saga||[]).includes(v.id)).length}/${VISIONS.length})</button></div>`;
   if(SAGA_TAB==='story'){ for(const ch of SAGA){ const done=sagaDone(ch), isCur=ch===cur||(ch.side&&!done&&sagaSideOpen(ch)), locked=!done&&!isCur;
       h+=`<div class="sgCh ${done?'done':isCur?'cur':'locked'}${ch.side?' side':''}"><div class="sgChH"><span class="sgNum">${esc(ch.num)}</span> ${locked?'<span class="sgQ">? ? ?</span>':esc(ch.title)}${done?' <span class="sgTick">✓</span>':''}</div>`;
       if(!locked){ h+=`<div class="sgChT"><p>${sagaEsc(ch.intro)}</p>${done&&ch.done?`<p class="sgDoneT">${sagaEsc(ch.done)}</p>`:''}</div>`; if(isCur){ const st=sagaNextStep(ch); if(st) h+=`<div class="sgStep">▶ ${esc(st)}</div>`; h+=`<div class="sgWho">Who to see: ${esc(ch.who)}</div>`; } }
       h+=`</div>`; } }
-  else { h+=`<div class="sgHint">Glowing pages lie where the old stories happened. Walk over one to read it.</div>`; for(const p of CHRON){ const got=lore.includes(p.id); h+=`<div class="sgPage ${got?'got':''}"><div class="sgChH">${got?esc(p.name):'Undiscovered page'} <span class="sgWhere">${esc(p.where)}</span></div>${got?`<div class="sgChT"><p>${sagaEsc(p.text)}</p></div>`:''}</div>`; } }
+  else if(SAGA_TAB==='vis'){ h+=`<div class="sgHint">The Ember shows the Kindled moments from long ago as they grow stronger.</div>`; for(const v of VISIONS){ const got=(me.c.saga||[]).includes(v.id); h+=`<div class="sgPage ${got?'got':''}"><div class="sgChH">${got?esc(v.title):'A vision yet to come'} <span class="sgWhere">level ${v.lvl}</span></div>${got?`<div class="sgChT"><p>${sagaEsc(v.text)}</p></div>`:''}</div>`; } }
+  else { h+=`<div class="sgHint">Glowing pages lie where the old stories happened. Walk over one to read it.</div>`; for(const p of CHRON){ const got=lore.includes(p.id); if(p.id==='p_ilsabet'&&!got&&!(me.c.qs.after1&&me.c.qs.after1.st==='complete')) continue; h+=`<div class="sgPage ${got?'got':''}"><div class="sgChH">${got?esc(p.name):'Undiscovered page'} <span class="sgWhere">${esc(p.where)}</span></div>${got?`<div class="sgChT"><p>${sagaEsc(p.text)}</p></div>`:''}</div>`; } }
   w.innerHTML=h; w.querySelectorAll('.sgTabs button').forEach(b=>b.onclick=()=>{ SAGA_TAB=b.dataset.t; renderSaga(); fitWin(w); }); }
 function sagaInit(){ if($('sagaWin')) return; const w=document.createElement('div'); w.id='sagaWin'; w.className='win panel hidden'; document.body.appendChild(w);
   const mb=$('menuBtns'); if(mb&&!mb.querySelector('[data-k="saga"]')){ const b=document.createElement('button'); b.dataset.k='saga'; b.textContent='Saga'; b.title='The Emberfall Saga (J)'; b.onclick=()=>{ document.body.classList.remove('menuOpen'); toggleWin('sagaWin'); b.blur(); }; mb.insertBefore(b,mb.children[2]||null); } }
 { const _tw=toggleWin; toggleWin=function(id,force){ const r=_tw(id,force); if(id==='sagaWin'&&!$('sagaWin').classList.contains('hidden')){ renderSaga(); requestAnimationFrame(()=>fitWin($('sagaWin'))); } return r; }; }
 /* pages in the world: a slowly turning glowing page with motes, picked up by walking over it */
 function sagaDraw(t){ if(!me) return; const PL=sagaPlaces(), lore=me.c.lore||[];
-  for(const p of CHRON){ if(lore.includes(p.id)) continue; const q=PL[p.id]; if(!q) continue; const d=dist(me.x,me.y,q[0],q[1]); if(d>TS*45) continue;
+  for(const p of CHRON){ if(lore.includes(p.id)) continue; if(p.id==='p_ilsabet'&&!(me.c.qs.after1&&me.c.qs.after1.st==='complete')) continue; const q=PL[p.id]; if(!q) continue; const d=dist(me.x,me.y,q[0],q[1]); if(d>TS*45) continue;
     const X=q[0]/TS, Z=q[1]/TS, Y=groundY(q[0],q[1])+1.05+Math.sin(t*1.6)*.12; mreset(); mtr(X,Y,Z); mry(t*.9); mrz(.12);
     P(GEO.box,.36,.48,.02,[1,.93,.72],1.6); P(GEO.box,.3,.02,.025,[.6,.42,.2],.6,0,.12,0); P(GEO.box,.3,.02,.025,[.6,.42,.2],.6,0,.02,0); P(GEO.box,.22,.02,.025,[.6,.42,.2],.6,0,-.08,0);
     P(GEO.sph,.9,.9,.9,[1,.75,.35],1.2,0,0,0,.12);
@@ -11652,9 +11692,26 @@ let SAGA_T=0;
 function sagaTick(){ if(!me||!me.c) return; if(!$('sagaWin')) sagaInit(); const c=me.c;
   if(!c.saga){ if(!SAGA_T) SAGA_T=now(); if(now()-SAGA_T<4) return;
     /* first time this character meets the Saga: chapters already behind them count as read, and they get the opening of the chapter they are on */
-    c.saga=[]; for(const ch of SAGA) if(sagaDone(ch)) c.saga.push('i_'+ch.id,'d_'+ch.id); const cur=sagaCurrent(); c.saga.push('i_'+cur.id); persist(); sagaCard('intro',cur); return; }
+    c.saga=[]; for(const ch of SAGA) if(sagaDone(ch)) c.saga.push('i_'+ch.id,'d_'+ch.id); for(const v of VISIONS) if(c.lvl>=v.lvl&&c.lvl>3) c.saga.push(v.id); const cur=sagaCurrent(); c.saga.push('i_'+cur.id); persist(); sagaCard('intro',cur); return; }
   for(let i=0;i<SAGA.length;i++){ const ch=SAGA[i]; if(!ch.req) continue; if(sagaDone(ch)&&!c.saga.includes('d_'+ch.id)){ c.saga.push('d_'+ch.id); persist(); sagaTitles(); const nx=ch.side?null:sagaNextMain(i); if($('sagaCard')&&!$('sagaCard').classList.contains('hidden')) return; sagaCard('done',ch,nx); return; } } }
-setInterval(()=>{ try{ sagaTick(); }catch(e){} },700);
+/* the story's villains speak: a line when you engage them, another when they fall, shown as a subtitle and in chat */
+const SAGA_SAY={
+ bogwitch:{a:'"Another one come to drown us? We saw you coming, Kindled. We see everything."',d:'"Tell Marla... we were right..."'},
+ hking:{a:'"KNEEL. I am Corvane, Flame King of Vael, and I do not die. I drank the dawn itself!"',d:'"The fire... it is leaving me... No. NO. It was MINE..."'},
+ wyrm:{a:'"Three hundred years in chains, and the first thing I see is a Kindled. The fire sends its little dogs to fetch me back."',d:'"Soft kings... chained me... and still... the fire... chose... none of us..."'},
+ vaelith:{a:'"Who opens the Vault? Go back! Close the door! It must stay in the water!"',d:'"Brother... I tried..."'},
+ lich:{a:'"You are Kindled. I can feel it calling through you, child. Let me make you cold, so it cannot."',d:'"Warm... after all this time... it is warm..."'},
+ blackwake:{a:'"Every ship I sank, I sank because the bells told me to. You hear them too, don\'t you?"',d:'"The bells... have stopped..."'},
+ skarn:{a:'"The Tyrant is rising, and I will be standing at his right hand when he does!"',d:'"He... promised..."'},
+ pyraxis:{a:'The Herald spreads its burning wings and sings: "Wake, wake, the ash is warm!"',d:'The Herald\'s song breaks off, and for a moment the whole Reach is silent.'},
+ vyrathos:{a:'A voice like a forge speaks from everywhere at once: "I HAVE WHISPERED TO YOUR KINGS FOR A THOUSAND YEARS. NOW I WILL SPEAK FOR MYSELF."',d:'"THE EMBER... DOES NOT... END..."'}
+};
+for(const k in SAGA_SAY){ if(BOSSY[k]){ BOSSY[k].pull=SAGA_SAY[k].a.startsWith('"')?SAGA_SAY[k].a:'*'+SAGA_SAY[k].a+'*'; BOSSY[k].die=SAGA_SAY[k].d.startsWith('"')?SAGA_SAY[k].d:'*'+SAGA_SAY[k].d+'*'; delete SAGA_SAY[k]; } }
+function sagaSub(text,who){ let el=$('sagaSub'); if(!el){ el=document.createElement('div'); el.id='sagaSub'; document.body.appendChild(el); } el.innerHTML=(who?`<b>${esc(who)}</b> `:'')+esc(text); el.classList.remove('hidden'); el.style.opacity=1; clearTimeout(sagaSub.t); sagaSub.t=setTimeout(()=>{ el.style.opacity=0; },5200); }
+function sagaBossTick(){ if(!me) return; for(const m of mobs){ const S=SAGA_SAY[m.t.key]; if(!S) continue; const d=dist(me.x,me.y,m.rx,m.ry); if(d>TS*22){ if(m.dead) m._sgD=1; continue; }
+    if(!m.dead){ m._sgD=0; const engaged=m.tgt===MY_U||(m.hp<m.mhp&&d<TS*14); if(engaged&&!m._sgA){ if(m.t.key==='bogwitch'&&sagaBossTick.w){ m._sgA=2; continue; } m._sgA=1; if(m.t.key==='bogwitch') sagaBossTick.w=1; sagaSub(S.a,m.t.name+':'); chatLine(`${m.t.name}: ${S.a}`,'c-yell'); } if(!engaged&&m.hp>=m.mhp) m._sgA=0; }
+    else if(!m._sgD){ m._sgD=1; if(m._sgA===1){ sagaSub(S.d,m.t.name+':'); chatLine(`${m.t.name}: ${S.d}`,'c-yell'); } m._sgA=0; } } }
+setInterval(()=>{ try{ sagaTick(); sagaBossTick(); sagaRecapTick(); sagaVisionTick(); }catch(e){} },700);
 
 requestAnimationFrame(frame);
 connectRoom();
