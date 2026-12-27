@@ -1,9 +1,9 @@
 {
- "version": "v1.41",
- "title": "Big performance boost, woodsman's hood",
+ "version": "v1.48",
+ "title": "A living forest floor, lighter scenery",
  "date": "26 Dec 2026",
- "text": "• Much less lag: characters, weapons and effects used to be drawn piece by piece — around 9,000 separate draw calls every frame in town. They are now drawn in batches, about 10x fewer calls, with the same look. Biggest gains on phones, tablets and laptops.\n• Shade hood rebuilt after the classic woodsman's look: a loose hood rising to a point at the back, a deep brim that keeps the face in shadow (only the glowing eyes show), and a long shoulder cape falling past the shoulders.",
+ "text": "• Deep forest: fern clumps, sawn tree stumps with growth rings and roots, fairy rings of red-capped toadstools, autumn leaf litter and fallen branches.\n• All the new swamp, ash, frost, forest and roadside scenery has been rebuilt with lighter shapes and spaced out a little: about 40% fewer scenery triangles than in v1.47, with the same look.\n• On phone quality settings only about 40% of that extra scatter is placed, so older phones don't have to draw it all.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-26T11:52:03Z"
+ "time": "2026-12-26T23:46:00Z"
 }
