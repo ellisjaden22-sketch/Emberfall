@@ -1,9 +1,9 @@
 {
- "version": "v1.68",
- "title": "Chapter XV: The Traitor in the Ice",
- "date": "27 Dec 2026",
- "text": "Emberfall v1.68\n\n• Saga Chapter XV, The Traitor in the Ice (level 20, after The Choir in the Ash). Someone inside the Frost Vanguard is helping the Choir. Walk Jarl Hakon's posts with him and find the old night-watch roster at Frostpeak Pass. Two new quests, a new Chronicle page, and new lines from Hakon and Thalia.\n• A new Kindled vision at level 20: The Girl on the Road.\n• Low health warning: the edges of the screen pulse red when you drop below 30% health, and stronger the lower you go.\n• Settings, Graphics tab: you can now turn Smart targeting, the PvP hit arc and the low health warning on or off. All three are on by default.",
+ "version": "v1.90",
+ "title": "v1.90 — Sigrun fights like a boss",
+ "date": "28 Dec 2026",
+ "text": "• Sigrun, Voice of the Choir now has her own four-part fight, with warnings on screen:\n  – Paper birds: a circle lands on every hero near her. Move out.\n  – Hymn of Gathering: a big ring around her. Get away.\n  – Ash rain: eight circles fall around the Throne.\n  – She pulls at your spark, hurting you and healing herself.\n  Below 35% health she uses them faster.\n• Shade: the cowl's capelet is narrower and drapes lower, so it no longer looks like a mushroom cap.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-27T11:52:47Z"
+ "time": "2026-12-28T02:10:17Z"
 }
