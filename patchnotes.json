@@ -1,9 +1,9 @@
 {
- "version": "v2.10",
- "title": "v2.10 — Separate male and female heads",
+ "version": "v2.15",
+ "title": "v2.15 — A real body for every hero",
  "date": "28 Dec 2026",
- "text": "• Men and women now have completely different sculpted heads, not the same head with different details.\n• Men: a longer, deeper skull, a broad square jaw with a strong angle under the ears, a wide square chin, a heavy brow ridge, hollow cheeks, a big nose and thin lips.\n• Women: a smaller, rounder skull with a high forehead, a narrow jaw tapering to a small chin, high full cheekbones, a small nose and softer, fuller lips.\n• Men's short hair sits properly on the head, with no floating piece over the forehead.\n• Fixed the open holes at the top of bare shoulders.",
+ "text": "Heroes now wear a proper sculpted human body instead of tubes and balls. The body follows every animation, so walking, casting and fighting show real shoulders, arms, hands, legs and feet. Gear, robes and armour sit on top as before. Male and female each have their own build, and the character creator shows the new body in underclothes.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-28T09:19:58Z"
+ "time": "2026-12-28T11:05:22Z"
 }
