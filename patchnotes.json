@@ -1,9 +1,9 @@
 {
- "version": "v1.90",
- "title": "v1.90 — Sigrun fights like a boss",
+ "version": "v2.10",
+ "title": "v2.10 — Separate male and female heads",
  "date": "28 Dec 2026",
- "text": "• Sigrun, Voice of the Choir now has her own four-part fight, with warnings on screen:\n  – Paper birds: a circle lands on every hero near her. Move out.\n  – Hymn of Gathering: a big ring around her. Get away.\n  – Ash rain: eight circles fall around the Throne.\n  – She pulls at your spark, hurting you and healing herself.\n  Below 35% health she uses them faster.\n• Shade: the cowl's capelet is narrower and drapes lower, so it no longer looks like a mushroom cap.",
+ "text": "• Men and women now have completely different sculpted heads, not the same head with different details.\n• Men: a longer, deeper skull, a broad square jaw with a strong angle under the ears, a wide square chin, a heavy brow ridge, hollow cheeks, a big nose and thin lips.\n• Women: a smaller, rounder skull with a high forehead, a narrow jaw tapering to a small chin, high full cheekbones, a small nose and softer, fuller lips.\n• Men's short hair sits properly on the head, with no floating piece over the forehead.\n• Fixed the open holes at the top of bare shoulders.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-28T02:10:17Z"
+ "time": "2026-12-28T09:19:58Z"
 }
