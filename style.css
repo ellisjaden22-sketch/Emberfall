@@ -668,3 +668,4 @@ body.csel #ov{opacity:0!important}
 @media (pointer:coarse){ #charWin.wowc .apEd .apSw{width:30px;height:30px} #charWin.wowc .apEd .apBt{padding:7px 11px;font-size:12.5px} #charWin.wowc .apEd .apOpts{gap:6px} }
 
 @media (pointer:coarse){ #tActs button{min-height:34px;padding:6px 12px;font-size:13px} #tActs{gap:6px;flex-wrap:wrap} }
+#quitScr .qhow{font-size:16px;color:#e8c98a;max-width:520px;margin:0 auto 22px;padding:10px 14px;border:1px solid rgba(224,180,90,.4);border-radius:8px;background:rgba(0,0,0,.25)}#quitScr p{max-width:560px;margin-left:auto;margin-right:auto;padding:0 14px}#quitScr button{min-height:48px;padding:10px 26px;font-size:17px}

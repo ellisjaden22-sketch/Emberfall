@@ -1,9 +1,9 @@
 {
- "version": "v2.15",
- "title": "v2.15 — A real body for every hero",
+ "version": "v2.17",
+ "title": "v2.17 — Tablet fixes: Quit and a sharper picture",
  "date": "28 Dec 2026",
- "text": "Heroes now wear a proper sculpted human body instead of tubes and balls. The body follows every animation, so walking, casting and fighting show real shoulders, arms, hands, legs and feet. Gear, robes and armour sit on top as before. Male and female each have their own build, and the character creator shows the new body in underclothes.",
+ "text": "Quit Game now really leaves on tablets and phones: it saves, disconnects, stops the game and all sound, and shows how to close the tab or app on that device, with a Play again button. Tablets no longer drop to a blurry low resolution when busy. The picture stays sharp, and shadows and grass are trimmed a little to keep it smooth.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-28T11:05:22Z"
+ "time": "2026-12-28T12:39:13Z"
 }
