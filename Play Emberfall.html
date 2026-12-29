@@ -813,7 +813,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 231;
+const VERSION = 240;
 const TS = 32, MW = 448, OWH = 292, MH = OWH+98;   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -4186,6 +4186,41 @@ function gAxeBlade(u0,u1){ const d=G0(), NU=8, NV=18, R=(v)=>[.07,.075-.15*v], E
   const ring=[]; for(let i=0;i<=NU;i++) ring.push([i,0]); for(let j=1;j<=NV;j++) ring.push([NU,j]); for(let i=NU-1;i>=0;i--) ring.push([i,NV]); for(let j=NV-1;j>=1;j--) ring.push([0,j]);
   for(let k=0;k<ring.length;k++){ const [i0,j0]=ring[k], [i1,j1]=ring[(k+1)%ring.length], F=B[0], K=B[1], a=F+j0*(NU+1)+i0, b=F+j1*(NU+1)+i1, c=K+j0*(NU+1)+i0, e=K+j1*(NU+1)+i1; d.i.push(a,c,b,b,c,e); }
   return gNormals(d); }
+/* v2.32: a lofted animal head along +x: an elliptical section swept from the back of the skull to the nose; W, H, C give half-width, half-height and centre height at x; the bottom is a little flatter than the top */
+function gLoftHead(x0,x1,W,H,C,flat){ const d=G0(), NX=30, A=26;
+  for(let i=0;i<=NX;i++){ const u=i/NX, x=x0+(x1-x0)*u, w=Math.max(W(x),1e-4), h=Math.max(H(x),1e-4), c=C(x);
+    for(let j=0;j<A;j++){ const a=j/A*Math.PI*2, sy=Math.sin(a), y=c+h*sy*(sy<0?flat:1), z=w*Math.cos(a); gPush(d,x,y,z,0,sy,Math.cos(a)); } }
+  for(let i=0;i<NX;i++)for(let j=0;j<A;j++){ const a=i*A+j, b=i*A+(j+1)%A, c=a+A, e=b+A; d.i.push(a,c,b,b,c,e); }
+  return gNormals(d); }
+const LSM=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+function gCanineHead(){ /* domed cranium, a stop at the brow, a long tapering muzzle ending in a rounded nose */
+  const end=(x,x0,x1)=>Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x0-x)/(x0-x1),2)))*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-x1)/.04,2)));
+  const W=x=>{ const back=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,-.02-x)/.19,2))), tip=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-.47)/.05,2))); return (.19+(.115-.19)*LSM(-.02,.16,x)+(.05-.115)*LSM(.16,.47,x))*back*tip; };
+  const H=x=>{ const back=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,-.02-x)/.18,2))), tip=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-.47)/.05,2))); return (.17+(.085-.17)*LSM(-.02,.18,x)+(.06-.085)*LSM(.18,.47,x))*back*tip; };
+  const C=x=>-.055*LSM(.0,.2,x)+.01*LSM(.2,.47,x);
+  return gLoftHead(-.2,.52,W,H,C,.82); }
+function gBearHead(){ /* a broad, round skull and a short, deep muzzle */
+  const bk=(x,a,r)=>Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,a-x)/r,2))), tp=x=>Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-.44)/.05,2)));
+  const W=x=>(.26+(.11-.26)*LSM(0,.3,x)+(.08-.11)*LSM(.3,.44,x))*bk(x,0,.26)*tp(x), H=x=>(.23+(.1-.23)*LSM(0,.3,x)+(.085-.1)*LSM(.3,.44,x))*bk(x,0,.26)*tp(x), C=x=>-.075*LSM(.05,.3,x);
+  return gLoftHead(-.26,.49,W,H,C,.85); }
+function gDeerHead(){ /* a narrow skull and a long, fine muzzle */
+  const bk=x=>Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,-.02-x)/.13,2))), tp=x=>Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-.34)/.04,2)));
+  const W=x=>(.12+(.05-.12)*LSM(0,.34,x))*bk(x)*tp(x), H=x=>(.13+(.055-.13)*LSM(0,.3,x))*bk(x)*tp(x), C=x=>-.06*LSM(.04,.34,x);
+  return gLoftHead(-.15,.38,W,H,C,.85); }
+function gTailB(){ /* a bushy tail along +x: slim at the root, full in the middle, tapering to a soft tip */
+  const W=x=>(.045+.075*Math.sin(Math.PI*Math.min(1,x/.72)*.85))*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-.68)/.07,2))), C=x=>-.03*x*x;
+  return gLoftHead(0,.75,W,W,C,1); }
+function gBraid(){ /* a woven braid along +x: tapering, with the crossing bumps of the plaits */
+  const W=x=>(.045-.018*x)*(1+.22*Math.abs(Math.sin(x*Math.PI*7)))*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-.95)/.05,2)));
+  return gLoftHead(0,1,W,x=>W(x)*.85,x=>0,1); }
+function gHairTail(){ /* a soft, full tail of hair along +x */
+  const W=x=>(.04+.05*Math.sin(Math.PI*Math.min(1,x*1.1)*.75))*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,x-.88)/.12,2)));
+  return gLoftHead(0,1,W,x=>W(x)*.8,x=>-.02*x*x,1); }
+function gBoarHead(){ /* a heavy wedge of a skull running straight into a thick snout that ends flat */
+  const W=x=>{ const back=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,-.05-x)/.2,2))); return (.24+(.1-.24)*LSM(-.05,.36,x))*back*(x>.44?.92:1); };
+  const H=x=>{ const back=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,-.05-x)/.2,2))); return (.22+(.09-.22)*LSM(-.05,.36,x))*back*(x>.44?.92:1); };
+  const C=x=>.04-.17*LSM(-.05,.44,x);
+  return gLoftHead(-.25,.45,W,H,C,.9); }
 /* hanging cloth panel (tabards, loincloths, tassets): faces +x, width 1 along z, hangs 1 down from y=0, curves back at the edges and ripples toward the hem */
 function gPanel(curve,fold,vee){ const d=G0(), NJ=12, NI=16, th=.02;
   const pt=(i,j,back)=>{ const u=i/NI*2-1, t=j/NJ; const x=-curve*u*u+fold*Math.sin(u*7.5+.6)*t-(back?th:0), y=-t-vee*(1-Math.abs(u))*t*t; return [x,y,u*.5*(1-.06*t)]; };
@@ -4225,7 +4260,7 @@ function gMask(){ const d=G0(), NJ=16, NI=14;
   return gNormals(d); }
 const TORSO_PROF=[[0,.3],[.04,.4],[.12,.44],[.24,.4],[.36,.37],[.5,.42],[.64,.49],[.78,.52],[.88,.5],[.95,.39],[.99,.2],[1,.05]]; /* v1.94: a stronger taper from chest to waist */
 const TORSO_PROF_F=[[0,.32],[.04,.44],[.12,.48],[.24,.43],[.36,.35],[.5,.38],[.64,.44],[.78,.45],[.88,.42],[.95,.34],[.99,.18],[1,.05]]; /* hourglass: wider hips, narrow waist */
-const GEO={axeB:mkVAO(gAxeBlade(0,.86)),axeE:mkVAO(gAxeBlade(.86,1)),hoodM:mkVAO(HEADK.hoodGeo(64,56)),liri:mkVAO(gLiri()),capelet:mkVAO(gCapelet()),hoodRH:mkVAO(gHoodRH(72,60)),hoodAS:mkVAO(gHoodAS(72,60)),cape2:mkVAO(gCape2()),head:mkVAO(HEADK.geo(72,64)),headF:mkVAO(HEADKF.geo(72,64)),beard:mkVAO(HEADK.beardGeo(64,56,true)),hair:mkVAO(HEADK.hairGeo(72,64,0)),hairL:mkVAO(HEADK.hairGeo(72,64,1)),foot:mkVAO(gFoot()),torso:mkVAO(gLoft(GFX.q==='low'?28:40,TORSO_PROF)),torsoF:mkVAO(gLoft(GFX.q==='low'?28:40,TORSO_PROF_F)),uarm:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.16],[.05,.4],[.22,.5],[.5,.46],[.8,.38],[.95,.34],[1,.16]],1)),farm:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.16],[.05,.42],[.22,.5],[.55,.42],[.85,.32],[.96,.3],[1,.14]],1)),thigh:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.2],[.05,.44],[.2,.5],[.55,.44],[.85,.36],[.96,.34],[1,.16]],1)),shin:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.18],[.05,.4],[.25,.5],[.5,.42],[.8,.31],[.95,.29],[1,.14]],1)),box:mkVAO(gRBox(.2)),cube:mkVAO(gBox()),sph:mkVAO(GFX.q==='low'?gSphere(28,18):GFX.q==='ultra'?gSphere(44,30):gSphere(34,22)),lsph:mkVAO(gSphere(12,8)),msph:mkVAO(gSphere(22,15)),mbox:mkVAO(gRBox(.2,1)),mcyl:mkVAO(gCyl(14,.5,.5)),mlimb:mkVAO(gLimb(14)),cyl:mkVAO(gCyl(GFX.q==='low'?24:36,.5,.5)),lcyl:mkVAO(gCyl(10,.5,.5)),cone:mkVAO(gCyl(GFX.q==='low'?24:36,0,.5)),lcone:mkVAO(gCyl(10,0,.5)),limb:mkVAO(gLimb(GFX.q==='low'?20:30)),llimb:mkVAO(gLimb(8)),wing:mkVAO(gWing()),prism:mkVAO(gPrism()),frus:mkVAO(gCyl(26,.32,.5)),blob:mkVAO(gBlob(22,15,.22,5,1.6)),pauld:mkVAO(gPauld()),hairP:mkVAO(gPanel(-.16,.03,.1)),capeP:mkVAO(gPanel(-.1,.022,0)),capeE:mkVAO(gPanel(-.1,.022,.08)),brim:mkVAO(gBrim()),mask:mkVAO(gMask()),ghelm:mkVAO(gGreatHelm()),wingF:mkVAO(gWingF(0)),wingH:mkVAO(gWingF(1)),sbox:mkVAO(gRBox(.42)),qbody:mkVAO(gQBody()),delt:mkVAO(gLoft(28,[[0,.22],[.05,.42],[.18,.5],[.4,.46],[.7,.32],[.9,.22],[1,.14]],1)),panel:mkVAO(gPanel(.12,.018,.12)),plate:mkVAO(gPanel(.2,0,.0)),shield:mkVAO(gShield()),skirtW:mkVAO(gSkirt(.5,.8,10,.09)),skirt:mkVAO(gSkirt(.5,.62,9,.07)),sleeve:mkVAO(gSkirt(.34,.5,7,.08)),band:mkVAO(gBand())};
+const GEO={braid:mkVAO(gBraid()),hairT:mkVAO(gHairTail()),tailB:mkVAO(gTailB()),canH:mkVAO(gCanineHead()),bearH:mkVAO(gBearHead()),deerH:mkVAO(gDeerHead()),boarH:mkVAO(gBoarHead()),axeB:mkVAO(gAxeBlade(0,.86)),axeE:mkVAO(gAxeBlade(.86,1)),hoodM:mkVAO(HEADK.hoodGeo(64,56)),liri:mkVAO(gLiri()),capelet:mkVAO(gCapelet()),hoodRH:mkVAO(gHoodRH(72,60)),hoodAS:mkVAO(gHoodAS(72,60)),cape2:mkVAO(gCape2()),head:mkVAO(HEADK.geo(72,64)),headF:mkVAO(HEADKF.geo(72,64)),beard:mkVAO(HEADK.beardGeo(64,56,true)),hair:mkVAO(HEADK.hairGeo(72,64,0)),hairL:mkVAO(HEADK.hairGeo(72,64,1)),foot:mkVAO(gFoot()),torso:mkVAO(gLoft(GFX.q==='low'?28:40,TORSO_PROF)),torsoF:mkVAO(gLoft(GFX.q==='low'?28:40,TORSO_PROF_F)),uarm:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.16],[.05,.4],[.22,.5],[.5,.46],[.8,.38],[.95,.34],[1,.16]],1)),farm:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.16],[.05,.42],[.22,.5],[.55,.42],[.85,.32],[.96,.3],[1,.14]],1)),thigh:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.2],[.05,.44],[.2,.5],[.55,.44],[.85,.36],[.96,.34],[1,.16]],1)),shin:mkVAO(gLoft(GFX.q==='low'?18:28,[[0,.18],[.05,.4],[.25,.5],[.5,.42],[.8,.31],[.95,.29],[1,.14]],1)),box:mkVAO(gRBox(.2)),cube:mkVAO(gBox()),sph:mkVAO(GFX.q==='low'?gSphere(28,18):GFX.q==='ultra'?gSphere(44,30):gSphere(34,22)),lsph:mkVAO(gSphere(12,8)),msph:mkVAO(gSphere(22,15)),mbox:mkVAO(gRBox(.2,1)),mcyl:mkVAO(gCyl(14,.5,.5)),mlimb:mkVAO(gLimb(14)),cyl:mkVAO(gCyl(GFX.q==='low'?24:36,.5,.5)),lcyl:mkVAO(gCyl(10,.5,.5)),cone:mkVAO(gCyl(GFX.q==='low'?24:36,0,.5)),lcone:mkVAO(gCyl(10,0,.5)),limb:mkVAO(gLimb(GFX.q==='low'?20:30)),llimb:mkVAO(gLimb(8)),wing:mkVAO(gWing()),prism:mkVAO(gPrism()),frus:mkVAO(gCyl(26,.32,.5)),blob:mkVAO(gBlob(22,15,.22,5,1.6)),pauld:mkVAO(gPauld()),hairP:mkVAO(gPanel(-.16,.03,.1)),capeP:mkVAO(gPanel(-.1,.022,0)),capeE:mkVAO(gPanel(-.1,.022,.08)),brim:mkVAO(gBrim()),mask:mkVAO(gMask()),ghelm:mkVAO(gGreatHelm()),wingF:mkVAO(gWingF(0)),wingH:mkVAO(gWingF(1)),sbox:mkVAO(gRBox(.42)),qbody:mkVAO(gQBody()),delt:mkVAO(gLoft(28,[[0,.22],[.05,.42],[.18,.5],[.4,.46],[.7,.32],[.9,.22],[1,.14]],1)),panel:mkVAO(gPanel(.12,.018,.12)),plate:mkVAO(gPanel(.2,0,.0)),shield:mkVAO(gShield()),skirtW:mkVAO(gSkirt(.5,.8,10,.09)),skirt:mkVAO(gSkirt(.5,.62,9,.07)),sleeve:mkVAO(gSkirt(.34,.5,7,.08)),band:mkVAO(gBand())};
 
 /* =====================================================================
    3D WORLD
@@ -4522,9 +4557,12 @@ function treeGeo(kind,lo){ const d=G0(); const R=mulberry32(kind*77+1); const SG
   if(kind===2){ gAdd(d,RFR,0,0,0,0,.3,1.4,.3,[.3,.2,.12]); for(let k=0;k<7;k++){ if(lo&&k%2===1){ R(); continue; } const SK=sk(16,9+k%3,k+3); gAdd(d,SK,0,.65+k*.5,0,R()*3,2.0-k*.25,lo?1.55:1.0,2.0-k*.25,[.07,.18,.11]); gAdd(d,SK,0,(lo?1.1:.86)+k*.5,0,R()*3,1.62-k*.22,lo?.9:.62,1.62-k*.22,[.9,.94,1]); } gAdd(d,sk(14,5,2),0,4.1,0,0,.5,.8,.5,[.92,.95,1]); }
   else if(kind===1){ gAdd(d,RFR,0,0,0,0,.3,1.5,.3,[.3,.2,.12]); for(let k=0;k<8;k++){ const sh=.85+R()*.3; if(lo&&k%2===1){ R(); continue; } gAdd(d,sk(18,9+k%4,k+11),0,.62+k*.48,0,R()*3,2.05-k*.23,lo?1.45:.95,2.05-k*.23,[(.07+k*.01)*sh,(.2+k*.022)*sh,.1*sh]); } gAdd(d,sk(14,5,9),0,4.3,0,0,.45,.8,.45,[.1,.28,.13]); }
   else { gAdd(d,RFR,0,0,0,0,.42,2.0,.42,[.34,.24,.15]); gAdd(d,RC,.25,1.5,0,0,.16,1.0,.16,[.34,.24,.15],0,-.7); gAdd(d,RC,-.2,1.6,.1,0,.14,.9,.14,[.34,.24,.15],0,.8);
-    const bl=[[0,2.9,0,1.9],[.8,2.5,.3,1.3],[-.75,2.6,-.2,1.35],[.1,3.6,-.15,1.4],[-.3,2.4,.75,1.2],[.35,2.5,-.8,1.2]];
-    for(const [x,y,z,s] of bl){ const sh=.85+R()*.3; gAdd(d,blb(14,10,.32,Math.floor(R()*999),1.5),x,y,z,R()*3,s*1.05,s*.88,s*1.05,[.2*sh,.4*sh,.15*sh]); }
-    for(let k=0;k<9;k++){ const a=R()*6.28, r=.9+R()*.7, sh=.9+R()*.3; gAdd(d,blb(10,7,.3,Math.floor(R()*999),2),Math.cos(a)*r,2.3+R()*1.3,Math.sin(a)*r,R()*3,.75,.62,.75,[.22*sh,.43*sh,.16*sh]); } }
+    /* v2.36: a crown of many smaller, rougher leaf clumps spread through an irregular shell, so the outline breaks up like real foliage instead of a few round balloons */
+    gAdd(d,blb(12,8,.3,Math.floor(R()*999),1.6),0,2.95,0,R()*3,1.55,1.2,1.55,[.16,.33,.12]);
+    for(let k=0;k<(lo?10:24);k++){ const u=(k+.5)/(lo?10:24), yy=1-2*u*.82, rr=Math.sqrt(Math.max(0,1-yy*yy)), a=k*2.39996+R()*.5, rad=1.25+R()*.35, sz=.55+R()*.35, sh=.82+R()*.36;
+      const x=Math.cos(a)*rr*rad*1.05, y=2.95+yy*1.05+(R()-.5)*.2, z=Math.sin(a)*rr*rad*1.05, lit=.85+.3*clamp((yy+1)/2,0,1);
+      gAdd(d,blb(9,6,.42,Math.floor(R()*999),2.6),x,y,z,R()*3,sz*(1.1+R()*.3),sz*(.8+R()*.25),sz*(1.1+R()*.3),[.2*sh*lit,.41*sh*lit,.15*sh*lit]); }
+    for(let k=0;k<3;k++){ const a=k*2.1+R(); gAdd(d,RC,Math.cos(a)*.35,2.1,Math.sin(a)*.35,0,.09,.9,.09,[.32,.22,.14],0,-Math.cos(a)*.75,Math.sin(a)*.75); } }
   for(let i=0;i<d.p.length/3;i++){ const k=.58+.42*clamp(d.p[i*3+1]/4.2,0,1); d.c[i*4]*=k; d.c[i*4+1]*=k; d.c[i*4+2]*=k; } return d; }
 function chunkInst(geo,arr,cs,geoLo){ const by=new Map(); for(let i=0;i<arr.length;i+=11){ const k=Math.floor(arr[i]/cs)*1000+Math.floor(arr[i+2]/cs); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } for(let j=0;j<11;j++) a.push(arr[i+j]); }
   const chunks=[]; for(const [k,a] of by){ const v=mkVAO(geo,a); const ch={cx:(Math.floor(k/1000)+.5)*cs,cz:(k%1000+.5)*cs,vao:v.vao,n:v.n,count:v.count}; if(geoLo){ const w=mkVAO(geoLo,a); ch.lo={vao:w.vao,n:w.n}; } chunks.push(ch); } return {chunks,count:arr.length/11,n:0}; }
@@ -4618,15 +4656,15 @@ function hairLocks(hc,dk,e,n,len,fem){ if(LOD_MID) return; for(let k=0;k<n;k++){
     mpush(); mtr(x,y,z); mry(-u*1.1); mrz(-.12); P(GEO.hairP,.18,len*(1-Math.abs(u)*.35)*(k%2?.82:1),.07,k%2?dk:hc,e); mpop(); } }
 function drawHair(st,hc,e){ const dk=hc.map(v=>v*.82);
   if(st===6){ P(GEO.sph,.255,.2,.25,dk.map(v=>v*.9),e,-.01,.2,0,.55); return; }
-  if(st===3){ P(GEO.sph,.25,.12,.24,dk,e,-.02,.24,0,.6); for(let k=0;k<7;k++) P(GEO.box,.06,.1+Math.sin(k*.45)*.03,.035,hc,e,.1-k*.045,.34+Math.sin(k*.45)*.02,0); return; }
+  if(st===3){ P(GEO.sph,.25,.12,.24,dk,e,-.02,.24,0,.6); for(let k=0;k<11;k++){ const u=k/10, x=.12-u*.3, y=.3+Math.sin(u*Math.PI)*.05; for(const q of [-1,0,1]){ mpush(); mtr(x,y,q*.012); mrz(.15+u*.5); mrx(q*.15); P(GEO.cone,.035,(.12+Math.sin(u*Math.PI)*.06)*(q?.85:1),.02,(k+q)%2?hc:dk,e); mpop(); } } return; } /* v2.39: a mohawk of tapered spikes, not boxes */
   if(st===0&&!DRAWFEM){ P(GEO.hair,.3,.29,.3,hc,e,-.006,.17,0); hairLocks(hc,dk,e,5,.045,false); return; }
   P(GEO.hair,.3,.3,.3,hc,e,0,.15,0); if(st!==4&&st!==2) hairLocks(hc,dk,e,DRAWFEM?7:5,DRAWFEM?.052:.045,DRAWFEM);
   if(st===1){ /* v1.94: long hair falls as soft locks, not balls */ P(GEO.sph,.2,.2,.27,hc,e,-.1,.16,0); P(GEO.hairP,1,.42,.3,hc,e,-.135,.2,0); for(const q of [-1,1]){ mpush(); mtr(-.03,.18,q*.13); mry(q*Math.PI/2.2); P(GEO.hairP,1,.36,.12,dk,e,0,0,0); mpop(); } }
   else if(st===2){ P(GEO.sph,.07,.07,.07,dk,e,-.16,.22,0); mpush(); mtr(-.19,.21,0); mrz(-.35); P(GEO.hairP,1,.36,.09,hc,e,-.01,0,0); mpush(); mry(Math.PI/2); P(GEO.hairP,1,.34,.07,dk,e,0,0,0); mpop(); mpop(); }
   else if(st===4){ P(GEO.sph,.12,.11,.12,hc,e,-.1,.33,0); P(GEO.cyl,.07,.025,.07,[.6,.2,.15],e,-.08,.28,0); }
-  else if(st===7){ for(let k=0;k<14;k++){ const a=k/14*6.283, yy=.13+.07*Math.sin(k*2.3); if(Math.cos(a)>.5) continue; P(GEO.sph,.065,.065,.065,k%2?dk:hc,e,Math.cos(a)*.15-.02,yy,Math.sin(a)*.16); } for(let k=0;k<6;k++){ const a=k/6*6.283; P(GEO.sph,.07,.06,.07,k%2?hc:dk,e,Math.cos(a)*.08-.03,.27,Math.sin(a)*.09); } for(const q of [-1,1]) for(let k=0;k<3;k++) P(GEO.sph,.055,.055,.055,k%2?dk:hc,e,-.07-k*.03,-.02-k*.07,q*.15); }
-  else if(st===8){ for(const q of [-1,1]){ P(GEO.sph,.04,.04,.04,[.75,.2,.3],e+.1,-.07,.22,q*.15); mpush(); mtr(-.09,.2,q*.16); mrx(q*.3); for(let k=0;k<7;k++) P(GEO.sph,.055-k*.004,.055,.055-k*.004,k%2?dk:hc,e,-k*.01,-k*.05,q*k*.008); mpop(); } }
-  else if(st===5){ for(const q of [-1,1]){ mpush(); mtr(-.06,.1,q*.15); for(let k=0;k<5;k++) P(GEO.sph,.05,.055,.05,k%2?dk:hc,e,0,-k*.07,0); P(GEO.cyl,.035,.03,.035,[.7,.55,.25],e+.2,0,-.36,0); mpop(); } } }
+  else if(st===7){ /* v2.39: rough, irregular curls */ for(let k=0;k<14;k++){ const a=k/14*6.283, yy=.13+.07*Math.sin(k*2.3); if(Math.cos(a)>.5) continue; P(GEO.blob,.07,.068,.07,k%2?dk:hc,e,Math.cos(a)*.15-.02,yy,Math.sin(a)*.16); } for(let k=0;k<6;k++){ const a=k/6*6.283; P(GEO.blob,.075,.065,.075,k%2?hc:dk,e,Math.cos(a)*.08-.03,.27,Math.sin(a)*.09); } for(const q of [-1,1]) for(let k=0;k<3;k++) P(GEO.blob,.06,.06,.06,k%2?dk:hc,e,-.07-k*.03,-.02-k*.07,q*.15); }
+  else if(st===8){ /* v2.38: smooth, tapered twin tails */ for(const q of [-1,1]){ P(GEO.sph,.04,.04,.04,[.75,.2,.3],e+.1,-.07,.22,q*.15); mpush(); mtr(-.09,.2,q*.16); mrx(-q*.32); mrz(-Math.PI/2-.12); P(GEO.hairT,.42,.62,.62,hc,e,0,0,0); mpop(); } }
+  else if(st===5){ /* v2.38: woven braids */ for(const q of [-1,1]){ mpush(); mtr(-.06,.1,q*.15); mpush(); mrz(-Math.PI/2); P(GEO.braid,.36,1,1,hc,e,0,0,0); mpop(); P(GEO.cyl,.035,.03,.035,[.7,.55,.25],e+.2,0,-.34,0); mpop(); } } }
 function apSkin(ap,u){ return SKIN[ap?ap.s:hashU(u)%5]; } function apHair(ap,u){ return HAIR[ap?ap.h:hashU(u)%HAIR.length]; } function apScale(ap){ return ap?AP_HS[ap.b]:1; }
 let selAp={s:Math.floor(Math.random()*5),h:Math.floor(Math.random()*HAIR.length),b:1,br:0,hs:Math.floor(Math.random()*6),g:Math.random()<.5?1:0,mk:0,ec:Math.floor(Math.random()*5)};
 function apUI(){ const box=$('classCards'); if(!box||$('apBox')) return; const d=document.createElement('div'); d.id='apBox';
@@ -4661,7 +4699,7 @@ function drawHumanoid(o){ const md=MATD, sb=SOFTB; MATD=(o.L.bone||o.L.rock)?0:1
           mat[r]= c===BBK.s||(r===3&&!L.gloves&&!plate) ? SK : r===6||r===7&&!fbar ? (plate&&r===7?ME:CL) : plate&&r!==6 ? ME : (r===3||r===4||r===8||fbar&&r===7) ? LE : CL; }
         if(L.wdGear) for(const r of [0,2,7,9]) if(mat[r]) mat[r]=SK; /* the Witch Doctor's grey is ash-daubed skin, not cloth */
         cols.mat=mat; }
-      { const L=o.L, ly=[]; if(L.metal){ ly.push({r:[0,7],c:L.metal.map(v=>v*1.04),e:.04,sp:.8,mt:3}); } if(L.pauld) ly.push({p:1,c:L.pauld.map(v=>v*1.06),e:.05,sp:.8,mt:3}); else if(L.gearK==='barb') ly.push({p:1,c:[.46,.42,.38],sp:.05,mt:6}); /* v2.28: a fur mantle shaped over the shoulders */
+      { const L=o.L, ly=[]; if(L.metal){ ly.push({r:[0,7],c:L.metal.map(v=>v*1.04),e:.04,sp:.8,mt:3}); } if(L.pauld) ly.push({p:1,c:L.pauld.map(v=>v*1.06),e:.05,sp:.8,mt:3}); else if(L.gearK==='barb') ly.push({p:1,c:[.46,.42,.38],sp:.05,mt:6}); if(L.det==='m'&&L.cape){ ly.push({m:1,c:L.cape,sp:.12,mt:1}); ly.push({m:2,c:L.trim||[.95,.78,.32],e:.12,sp:.8,mt:3}); } /* v2.34: the Mender's mantle shaped over the shoulders */ /* v2.28: a fur mantle shaped over the shoulders */
         if(!L.plain&&!L.bone&&!L.robeOnly){ const AT=costumeType(L); if(AT==='plate') ly.push({r:[2,8,4],c:L.metal.map(v=>v*.97),e:.03,sp:.8,mt:3}); else if(L.boots) ly.push({r:[4,8],c:L.boots,sp:.2,mt:2}); /* v2.31: boots are a shell over the foot, so toes don't show through */ else if(AT!=='cloth'&&!L.wdGear&&!L.druidGear&&L.gearK!=='bard') ly.push({r:[2],c:(L.gearK==='hunt'||L.gearK==='barb')?[.3,.19,.1]:(L.gloves||L.torso).map(v=>v*.8),sp:.2,mt:2}); }
         if(ly.length) cols.layers=ly; }
       cols.grip=!!(o.L.weapon&&o.L.weapon!=='none'); if(!bbFinish(o,cols)) o.__bbOff=true; } return r; }
@@ -4752,8 +4790,8 @@ function drawHumanoid0(o){
       P(GEO.box,.07,.52,.09,[.24,.15,.08],hitE,-.06,-.12,-.29); P(GEO.box,.08,.06,.1,L.trim,hitE+.15,-.06,.15,-.29);
       mpush(); mtr(.215,.34,0); mrx(.785); P(GEO.box,.02,.13,.13,L.crest||L.trim,hitE+.5,0,0,0); P(GEO.box,.025,.07,.07,L.trim,hitE+.4,0,0,0); mpop(); }
     if(L.det==='m'){ /* v1.89: a fitted shoulder mantle and a long embroidered stole, not a wide collar */
-      P(GEO.cape2,.74,.3,.74,L.cape,hitE,-.02,.71,0); P(GEO.cape2,.72,.29,.72,L.cape.map(v=>v*.7),hitE,-.02,.705,0);
-      for(let k=0;k<20;k++){ const a=k/20*6.283; P(GEO.sph,.018,.018,.018,L.trim,hitE+.4,Math.cos(a)*.25-.02,.58+.01*Math.sin(a*9),Math.sin(a)*.36); }
+      if(!BBH){ P(GEO.cape2,.74,.3,.74,L.cape,hitE,-.02,.71,0); P(GEO.cape2,.72,.29,.72,L.cape.map(v=>v*.7),hitE,-.02,.705,0); }
+      if(!BBH) for(let k=0;k<20;k++){ const a=k/20*6.283; P(GEO.sph,.018,.018,.018,L.trim,hitE+.4,Math.cos(a)*.25-.02,.58+.01*Math.sin(a*9),Math.sin(a)*.36); }
       for(const q of [-1,1]){ P(GEO.box,.025,.62,.085,L.cape,hitE,.205,.2,q*.1); P(GEO.box,.028,.62,.012,L.trim,hitE+.3,.207,.2,q*.1+q*.045); P(GEO.box,.028,.62,.012,L.trim,hitE+.3,.207,.2,q*.1-q*.045);
         for(let k=0;k<3;k++){ mpush(); mtr(.225,.38-k*.17,q*.1); mrx(.785); P(GEO.box,.012,.035,.035,L.trim,hitE+.6,0,0,0); mpop(); } P(GEO.box,.03,.03,.1,L.trim,hitE+.4,.205,-.12,q*.1); } P(GEO.sph,.06,.06,.03,L.trim,hitE+.6,.2,.6,0);
       for(const s of [-1,1]) P(GEO.box,.03,.66,.07,L.trim,hitE+.12,.19,.22,s*.1);
@@ -4953,7 +4991,7 @@ function drawHumanoid0(o){
     if(L.longArms) a+=.15; if(s>0&&WUP.has(L.weapon)&&!(o.sh&&shKind(L.weapon))&&sw<0&&!o.cast&&!o.ride&&!o.swim&&!EM&&!o.air){ a=.1-armA*.25; elbow=1.2; spread=.16; }
     mrz(a); mrx(-s*spread);
     const ua=L.longArms?.42:.31, la=L.longArms?.4:.29;
-    if(!bone&&!L.pauld&&!BBH){ const dw=limbW*(L.robe||L.lean?1.32:1.55); P(GEO.delt,dw,.24,dw*.95,armCol,hitE,0,.07,0); P(GEO.sph,dw*.46,dw*.28,dw*.44,armCol,hitE,0,.068,0); } /* v1.94: a shoulder muscle that tapers into the arm instead of a ball */ if(bone) P(GEO.limb,limbW*.95,ua,limbW*.95,armCol,hitE); else { bbCap('ua'); if(!BBH) P(GEO.uarm,limbW*(L.lean?1.08:1.22),ua+.02,limbW*(L.lean?1.05:1.18),armCol,hitE); } if(L.shag&&!bone){ for(let r=0;r<3;r++) for(let k=0;k<7;k++){ const an=k/7*6.283+r*.4; mpush(); mtr(Math.cos(an)*limbW*.55,-ua*(.15+r*.3),Math.sin(an)*limbW*.55); mry(-an); mrz(Math.PI-.3); P(GEO.cone,limbW*.5,ua*.45,limbW*.4,(k+r)%2?armCol:armCol.map(v=>v*.88),hitE); mpop(); } } if(L.gearK==='bard'&&!bone&&!L.robe){ /* v1.94: puffed and slashed Renaissance sleeves: gold puffs with the red lining showing between them */ for(let k=0;k<8;k++){ const an=k/8*6.283; P(GEO.sph,limbW*(k%2?.55:.95),ua*.8,limbW*(k%2?.55:.95),k%2?[.62,.13,.11]:armCol,hitE,Math.cos(an)*limbW*.5,-ua*.45,Math.sin(an)*limbW*.5); } P(GEO.band,limbW*1.5,.03,limbW*1.5,[.95,.76,.32],hitE+.15,0,-ua*.06,0); P(GEO.band,limbW*1.4,.03,limbW*1.4,[.95,.76,.32],hitE+.15,0,-ua*.86,0); } mtr(0,-ua,0); if(!BBH) P(GEO.sph,limbW*.95,limbW*.95,limbW*.95,bone?armCol:(L.metal||armCol),hitE); mrz(elbow);
+    if(!bone&&!L.pauld&&!BBH){ const dw=limbW*(L.robe||L.lean?1.32:1.55); P(GEO.delt,dw,.24,dw*.95,armCol,hitE,0,.07,0); P(GEO.sph,dw*.46,dw*.28,dw*.44,armCol,hitE,0,.068,0); } /* v1.94: a shoulder muscle that tapers into the arm instead of a ball */ if(bone) P(GEO.limb,limbW*.95,ua,limbW*.95,armCol,hitE); else { bbCap('ua'); if(!BBH) P(GEO.uarm,limbW*(L.lean?1.08:1.22),ua+.02,limbW*(L.lean?1.05:1.18),armCol,hitE); } if(L.shag&&!bone){ for(let r=0;r<3;r++) for(let k=0;k<7;k++){ const an=k/7*6.283+r*.4; mpush(); mtr(Math.cos(an)*limbW*.55,-ua*(.15+r*.3),Math.sin(an)*limbW*.55); mry(-an); mrz(Math.PI-.3); P(GEO.cone,limbW*.5,ua*.45,limbW*.4,(k+r)%2?armCol:armCol.map(v=>v*.88),hitE); mpop(); } } if(L.gearK==='bard'&&!bone&&!L.robe){ /* v1.94: puffed and slashed Renaissance sleeves: gold puffs with the red lining showing between them */ const lw=BBH?limbW*.7:limbW; /* v2.35: puffs sized to the real arm */ for(let k=0;k<8;k++){ const an=k/8*6.283; P(GEO.sph,lw*(k%2?.55:.95),ua*.8,lw*(k%2?.55:.95),k%2?[.62,.13,.11]:armCol,hitE,Math.cos(an)*lw*.5,-ua*.45,Math.sin(an)*lw*.5); } P(GEO.band,lw*1.5,.03,lw*1.5,[.95,.76,.32],hitE+.15,0,-ua*.06,0); P(GEO.band,lw*1.4,.03,lw*1.4,[.95,.76,.32],hitE+.15,0,-ua*.86,0); } mtr(0,-ua,0); if(!BBH) P(GEO.sph,limbW*.95,limbW*.95,limbW*.95,bone?armCol:(L.metal||armCol),hitE); mrz(elbow);
     const fa=bone?armCol:(L.metal||armCol); if(bone) P(GEO.limb,limbW*.8,la,limbW*.8,fa,hitE); if(!bone){ bbCap('la'); if(!BBH) P(GEO.farm,limbW*(L.lean?1.0:1.1),la+.02,limbW*(L.lean?.98:1.06),fa,hitE); if(L.metal) P(GEO.band,limbW*1.45,.05,limbW*1.45,L.metal.map(v=>v*1.05),hitE,0,-la+.04,0); else if(!BBH) P(GEO.cyl,limbW*1.12,.06,limbW*1.12,L.trim||armCol,hitE,0,-la+.05,0); }
     if(DET&&!L.robe&&!L.plain) armLayers(L,hitE,la,limbW,s); if((L.gearK||L.wdGear)&&!L.robe) try{ armGear(L,hitE,la,limbW,s,t); }catch(e){}
     if(L.robe&&!bone){ P(GEO.sleeve,limbW*2.0,.33,limbW*2.0,armCol,hitE,0,-la+.3,0); P(GEO.band,limbW*2.1,.03,limbW*2.1,L.trim||armCol,hitE+.1,0,-la-.025,0); }
@@ -5441,17 +5479,17 @@ function drawQuad0(o){
   mpush(); mtr(0,by,0); mrz(pitch); mtr(0,-by,0);
   /* body: ribcage, haunch, belly and shoulder blades so the silhouette reads as an animal, not a capsule */
   /* v1.94: one smooth animal body instead of overlapping balls */
-  P(GEO.qbody,L*1.3,.56*br,.52*bw,col,e,-L*.03,by+.06,0); P(GEO.sph,L*.55,.16,.26*bw,belly,e,L*.1,by-.17,0); P(GEO.sph,L*.7,.1,.2*bw,dark,e,-L*.02,by+.27,0);
+  P(GEO.qbody,L*1.3,.56*br,.52*bw,col,e,-L*.03,by+.06,0); P(GEO.sph,L*.55,.16,.26*bw,belly,e,L*.1,by-.17,0); P(GEO.sph,L*.72,.12,.22*bw,dark,e,-L*.02,by+.215,0); /* v2.40: the darker saddle sits in the back, not on it */
   if(Q.ember){ const fl=2+Math.sin(t*6+o.x)*.7; for(const q of [-1,1]){ for(let k=0;k<4;k++) P(GEO.box,.03,.16,.015,[1,.45,.1],fl,L*(.18-k*.09),by+.02,q*.235*bw); P(GEO.box,.3,.02,.015,[1,.5,.12],fl*.8,-L*.02,by+.12,q*.22*bw); } for(let k=0;k<6;k++) P(GEO.sph,.05,.03,.05,[1,.5,.12],fl,L*(.35-k*.15),by+.25,0);
     if(Math.random()<.25&&GFX.q!=='low'){ try{ const c=Math.cos(o.face), sn=Math.sin(o.face); P3(o.x-c*.3,o.y+.85,o.z-sn*.3,(Math.random()-.5)*.25,.5+Math.random()*.4,(Math.random()-.5)*.25,1.2,.08,'#3a3434',{grav:-.6,drag:.97}); }catch(e){} } }
   if(Q.stripes) for(let k=0;k<7;k++) P(GEO.box,.06,.05,.52*bw,dark,e,L*(.42-k*.14),by+.2+Math.sin(k*.9)*.02,0);
   if(Q.bear){ P(GEO.sph,L*.52,.42,.5,col,e,L*.2,by+.26,0); P(GEO.sph,L*.4,.3,.4,dark,e,L*.22,by+.36,0); P(GEO.sph,L*.5,.36,.5,col,e,-L*.3,by+.18,0); }
-  if(boar){ P(GEO.sph,L*.55,.4,.46,dark,e,L*.18,by+.25,0); for(let k=0;k<11;k++){ const x=L*(.42-k*.075); mpush(); mtr(x,by+.3+Math.sin(k*.5)*.03,0); mrz(.35); P(GEO.cone,.07,.24-Math.abs(k-4)*.012,.05,dark,e); mpop(); } }
-  if(Q.mane||canine){ const mc=Q.mane?dark:col, big=Q.mane?1.15:.7; for(let k=0;k<9;k++){ const a=(k/8-.5)*2.9; P(GEO.blob,.3*big,.26*big,.2*big,k%2?mc:mc.map(v=>v*.9),e,L*.4-Math.abs(a)*.05,by+.16+Math.cos(a)*.17*big,Math.sin(a)*.24*bw*big); }
+  if(boar){ P(GEO.sph,L*.6,.26,.4,dark,e,L*.16,by+.2,0); /* v2.32: a lower, broader hump that blends into the back */ for(let k=0;k<11;k++){ const x=L*(.42-k*.075); mpush(); mtr(x,by+.3+Math.sin(k*.5)*.03,0); mrz(.35); P(GEO.cone,.07,.24-Math.abs(k-4)*.012,.05,dark,e); mpop(); } }
+  if(Q.mane||canine){ const mc=Q.mane?dark:col, big=Q.mane?1.15:.7; /* v2.40: a shaggy ruff of fur locks swept back along the neck, not a ring of balls */ for(let k=0;k<(LOD_MID?6:15);k++){ const a=(k/((LOD_MID?6:15)-1)-.5)*3.1; mpush(); mtr(L*.42-Math.abs(a)*.05,by+.16+Math.cos(a)*.16*big,Math.sin(a)*.22*bw*big); mrx(a*.9); mrz(Math.PI/2+.35); P(GEO.cone,.14*big,(.24+(k%3)*.05)*big,.09*big,k%2?mc:mc.map(v=>v*.86),e); mpop(); } P(GEO.blob,.34*big,.3*big,.36*bw*big,mc.map(v=>v*.93),e,L*.36,by+.17,0);
     for(let k=0;k<4;k++) P(GEO.blob,.2,.12,.16,dark,e,L*(.1-k*.12),by+.24,0); }
   /* tail */
   mpush(); mtr(-L*.6,by+.14,0);
-  if(canine){ mrz(-.75-mv*.35); for(let k=0;k<5;k++){ mrx(Math.sin(t*5+o.x-k*.6)*.1*(1+mv)); const r=k<2?.1+k*.03:.17-(k-2)*.035; P(GEO.limb,r,.13,r*1.08,k>3&&Q.mane?dark:col,e); mtr(0,-.13,0); mrz(.1-mv*.15); } P(GEO.cone,.12,.16,.12,Q.mane?dark:col,e,0,0,0); }
+  if(canine){ /* v2.37: one bushy tail that sways, not a chain of tubes */ mrz(-.75-mv*.35); mrx(Math.sin(t*5+o.x)*.16*(1+mv)); mrz(-Math.PI/2); P(GEO.tailB,1,1,1,col,e,0,0,0); mtr(.55,-.01,0); P(GEO.sph,.16,.13,.13,Q.mane?dark:col.map(v=>v*.85),e,.06,0,0); }
   else if(boar){ for(let k=0;k<5;k++){ mrx(.9); mrz(-.4); P(GEO.sph,.05,.05,.05,dark,e); mtr(-.05,0,0); } }
   else if(bunny){ P(GEO.sph,.2,.2,.2,[.95,.93,.9],e,.02,.02,0); }
   else { mrz(-.4); P(GEO.sph,.16,.1,.1,col,e); P(GEO.sph,.08,.1,.09,[.95,.92,.88],e,-.04,-.02,0); }
@@ -5466,8 +5504,7 @@ function drawQuad0(o){
   else if(deer){ mpush(); mrz(-.6); P(GEO.limb,.2,.5,.18,col,e); mpop(); P(GEO.sph,.3,.4,.26,col,e,.1,.15,0); mtr(.26,.5,0); }
   else { P(GEO.sph,.3,.34,.3,col,e,.06,.08,0); mtr(.16,.18,0); }
   if(canine){ const jw=o.swing>=0?Math.sin(o.swing*Math.PI)*.6:.06+Math.max(0,Math.sin(t*1.7+o.x))*.06+g*.22*Math.abs(Math.sin(t*9));
-    P(GEO.sph,.4,.34,.34,col,e,0,0,0); P(GEO.sph,.26,.22,.38,col,e,.07,-.07,0); P(GEO.sph,.2,.12,.3,dark,e,-.02,.12,0);
-    mpush(); mtr(.14,-.02,0); mrz(-Math.PI/2+.05); if(Q.sabre){ P(GEO.frus,.26,.24,.24,col,e); P(GEO.frus,.14,.22,.1,dark,e,-.07,0,0); } else { P(GEO.frus,.24,.36,.21,col,e); P(GEO.frus,.13,.34,.1,dark,e,-.065,0,0); } mpop();
+    /* v2.32: one lofted canine head (cranium, brow stop, tapering muzzle) instead of a ball and a cone */ if(Q.sabre){ mpush(); msc(.92,1.02,1.08); mtr(-.02,0,0); P(GEO.canH,1,1,1,col,e,0,0,0); mpop(); } else P(GEO.canH,1,1,1,col,e,0,0,0); P(GEO.sph,.2,.1,.26,dark,e,-.04,.13,0);
     P(GEO.sph,.09,.07,.1,[.05,.04,.04],.15,.5,-.015,0); P(GEO.sph,.03,.02,.03,[.9,.9,.9],.6,.52,.0,.02);
     mpush(); mtr(.13,-.11,0); mrz(-jw); mpush(); mrz(-Math.PI/2); P(GEO.frus,.16,.32,.14,belly,e); mpop(); P(GEO.sph,.2,.03,.1,[.6,.15,.18],0,.18,.04,0);
       for(const s of [-1,1]){ for(let k=0;k<3;k++){ mpush(); mtr(.12+k*.07,.06,s*.05); P(GEO.cone,.022,.06,.022,[.96,.94,.86],0); mpop(); } } mpop();
@@ -5476,8 +5513,7 @@ function drawQuad0(o){
     for(const s of [-1,1]){ P(GEO.sph,.08,.06,.07,[.02,.02,.02],0,.17,.06,s*.11); P(GEO.sph,.05,.045,.045,Q.eyes,(Q.eyeE||0)+.2,.2,.065,s*.115); P(GEO.box,.12,.04,.08,dark,e,.16,.11,s*.1);
       mpush(); mtr(-.06,.15,s*.12); mrx(-s*.25); mrz(-.15); if(Q.sabre) P(GEO.cone,.13,.15,.07,col,e); else P(GEO.cone,.16,.28,.07,col,e); P(GEO.cone,.09,.18,.03,[.55,.35,.35],0,.012,.02,0); mpop(); } }
   else if(boar){ const jw=o.swing>=0?Math.sin(o.swing*Math.PI)*.35:0;
-    P(GEO.sph,.5,.44,.46,col,e,0,0,0); P(GEO.sph,.36,.2,.4,dark,e,-.04,.18,0);
-    mpush(); mtr(.14,-.06,0); mrz(-Math.PI/2+.25); P(GEO.frus,.32,.3,.3,col,e); mpop();
+    /* v2.32: one heavy wedge of a head running into the snout */ P(GEO.boarH,1,1,1,col,e,0,0,0); P(GEO.sph,.36,.16,.38,dark,e,-.06,.19,0);
     mpush(); mtr(.43,-.15,0); mrz(-Math.PI/2+.25); P(GEO.cyl,.19,.05,.17,[.72,.48,.44],e); P(GEO.cyl,.2,.012,.18,[.5,.3,.28],e,0,.05,0); mpop();
     for(const s of [-1,1]) P(GEO.sph,.035,.035,.03,[.15,.06,.05],0,.46,-.15,s*.04);
     mpush(); mtr(.2,-.22,0); mrz(-jw); P(GEO.box,.28,.07,.22,dark,e,.06,0,0); mpop();
@@ -5485,12 +5521,11 @@ function drawQuad0(o){
       P(GEO.sph,.05,.045,.045,Q.eyes,Q.eyeE||0,.2,.07,s*.17); P(GEO.box,.1,.035,.07,dark,e,.18,.11,s*.16);
       mpush(); mtr(-.1,.16,s*.18); mrx(-s*1.05); mrz(.35); P(GEO.cone,.15,.24,.06,dark,e); mpop(); } }
   else if(Q.bear){ const jw=o.swing>=0?Math.sin(o.swing*Math.PI)*.45:.04, belly2=col.map(v=>Math.min(1,v*1.35+.06));
-    P(GEO.sph,.52,.46,.5,col,e,0,0,0); P(GEO.sph,.3,.16,.4,dark,e,-.06,.2,0);
-    mpush(); mtr(.18,-.07,0); mrz(-Math.PI/2+.15); P(GEO.frus,.3,.28,.27,belly2,e); mpop();
+    /* v2.33: one lofted bear head, with a paler muzzle */ P(GEO.bearH,1,1,1,col,e,0,0,0); P(GEO.sph,.3,.16,.4,dark,e,-.08,.2,0); P(GEO.sph,.2,.17,.2,belly2,e,.36,-.08,0);
     P(GEO.sph,.13,.1,.15,[.05,.04,.04],.1,.44,-.06,0);
     mpush(); mtr(.2,-.2,0); mrz(-jw); P(GEO.box,.26,.06,.2,dark,e,.08,0,0); for(const s of [-1,1]){ mpush(); mtr(.18,.05,s*.06); P(GEO.cone,.025,.08,.025,[.96,.94,.86],0); mpop(); } mpop();
     for(const s of [-1,1]){ mpush(); mtr(.3,-.1,s*.07); mrx(Math.PI); P(GEO.cone,.03,.09,.03,[.96,.94,.86],0); mpop(); P(GEO.sph,.05,.045,.045,Q.eyes,(Q.eyeE||0)+.15,.2,.1,s*.14); P(GEO.box,.1,.035,.08,dark,e,.18,.15,s*.13); P(GEO.sph,.15,.15,.08,col,e,-.1,.25,s*.19); P(GEO.sph,.09,.09,.05,dark,e,-.08,.25,s*.2); } }
-  else if(deer){ P(GEO.sph,.3,.26,.24,col,e,0,0,0); mpush(); mtr(.08,-.03,0); mrz(-Math.PI/2+.2); P(GEO.frus,.18,.28,.16,col,e); mpop();
+  else if(deer){ P(GEO.deerH,1,1,1,col,e,0,0,0); /* v2.33: one lofted deer head */
     P(GEO.sph,.08,.06,.08,[.08,.06,.05],.1,.34,-.08,0); P(GEO.sph,.14,.06,.12,belly,e,.2,-.1,0);
     for(const s of [-1,1]){ P(GEO.sph,.05,.05,.04,Q.eyes,0,.08,.05,s*.11); mpush(); mtr(-.06,.1,s*.1); mrx(-s*1.1); P(GEO.sph,.08,.18,.04,col,e,0,.1,0); mpop();
       mpush(); mtr(-.04,.12,s*.06); mrx(-s*.45); mrz(-.3); P(GEO.limb,.04,.4,.04,[.85,.78,.6],0); mtr(0,-.18,0); mpush(); mrz(.9); P(GEO.limb,.03,.18,.03,[.85,.78,.6],0); mpop(); mtr(0,-.22,0); mrz(-.5); P(GEO.limb,.03,.2,.03,[.85,.78,.6],0); mpush(); mrz(1); P(GEO.limb,.025,.12,.025,[.85,.78,.6],0); mpop(); mpop(); } }
@@ -6244,7 +6279,8 @@ function bbBuild(fem,curl,infl,sub){ const V=BBD.V.slice(), N=BBD.N.slice(), JWi
     const sdOf=i=>V[i*3+2]<0?'L':'R', along=i=>{ const q=ax[sdOf(i)]; return (V[i*3]-q.el[0])*q.a[0]+(V[i*3+1]-q.el[1])*q.a[1]+(V[i*3+2]-q.el[2])*q.a[2]; };
     let [fa,ua]=cut(RG[2],.01,along); RG[2]=fa; RG.push(ua);
     const near=i=>{ const q=ax[sdOf(i)]; return Math.hypot(V[i*3]-q.sh[0]*.92,V[i*3+1]-q.sh[1]-.02,V[i*3+2]-q.sh[2]); };
-    let [o1,cap1]=cut(RG[0],.15,near), [o2,cap2]=cut(ua,.15,near); RG.push(cap1.concat(cap2)); }
+    let [o1,cap1]=cut(RG[0],.15,near), [o2,cap2]=cut(ua,.15,near); RG.push(cap1.concat(cap2));
+    /* v2.34: a mantle: the upper chest and back plus the tops of the shoulders */ const [mt0,mtB]=cut(RG[0].concat(RG[7]),1.5), [o3,cap3]=cut(ua,.2,near); RG.push(mt0.concat(cap3)); const [mtE]=cut(mt0,1.525); const [,hem]=cut(mt0,1.525); RG.push(hem); }
   if(sub){ /* v2.23: one level of curved subdivision for close-up heroes: each triangle becomes four, new points follow the surface's curve (from its normals) */
     const ek={}, mid=(a,b)=>{ const key=a<b?a+'_'+b:b+'_'+a; let m=ek[key]; if(m!==undefined) return m;
       const P=[V[a*3],V[a*3+1],V[a*3+2]], Q=[V[b*3],V[b*3+1],V[b*3+2]], na=[N[a*3],N[a*3+1],N[a*3+2]], nb=[N[b*3],N[b*3+1],N[b*3+2]], d=[Q[0]-P[0],Q[1]-P[1],Q[2]-P[2]];
@@ -6264,7 +6300,7 @@ function bbBuild(fem,curl,infl,sub){ const V=BBD.V.slice(), N=BBD.N.slice(), JWi
     const e=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(T),gl.STATIC_DRAW); gl.bindVertexArray(null);
     return {vao,n:T.length,u32:false,tex:BB.white,emi:BB.black,B:{length:15},bb:1}; }); }
 function bbInit(){ if(BB!==null) return BB; BB=false; try{ if(!PKL) return BB; const tx=c=>{ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(c)); return t; };
-    BB={white:tx([255,255,255,255]),black:tx([0,0,0,255])}; BB.m=bbBuild(false,.75); BB.f=bbBuild(true,.75); BB.mG=bbBuild(false,2.3)[3]; BB.fG=bbBuild(true,2.3)[3]; BB.mH=bbBuild(false,.75,0,1); BB.fH=bbBuild(true,.75,0,1); BB.mS=bbBuild(false,2.3,.016); BB.fS=bbBuild(true,2.3,.016); BB.mP=bbBuild(false,0,.045)[10]; BB.fP=bbBuild(true,0,.045)[10];
+    BB={white:tx([255,255,255,255]),black:tx([0,0,0,255])}; BB.m=bbBuild(false,.75); BB.f=bbBuild(true,.75); BB.mG=bbBuild(false,2.3)[3]; BB.fG=bbBuild(true,2.3)[3]; BB.mH=bbBuild(false,.75,0,1); BB.fH=bbBuild(true,.75,0,1); BB.mS=bbBuild(false,2.3,.016); BB.fS=bbBuild(true,2.3,.016); BB.mP=bbBuild(false,0,.045)[10]; BB.fP=bbBuild(true,0,.045)[10]; BB.mM=bbBuild(false,0,.034)[11]; BB.fM=bbBuild(true,0,.034)[11]; BB.mE=bbBuild(false,0,.039)[12]; BB.fE=bbBuild(true,0,.039)[12];
     /* bind frames: x forward, y up along the bone (limbs point down -y in the classic figure), z to the side */
     const Bn=BBD.bones, sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], nrm=a=>{ const l=Math.hypot(...a)||1; return a.map(v=>v/l); }, cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
     const frame=(o,y)=>{ y=nrm(y); let x=[1,0,0]; const d=x[0]*y[0]+x[1]*y[1]+x[2]*y[2]; x=nrm([x[0]-d*y[0],x[1]-d*y[1],x[2]-d*y[2]]); const z=cr(x,y); return {o,x,y,z}; };
@@ -6299,7 +6335,7 @@ function bbFinish(o,cols){ const C=BBC; BBC=null; BBH=false; if(!C||!C.torso||!C
   const loc=m=>bbPt(Ti,[m[12],m[13],m[14]]), dst=(a,b)=>{ const p=bbPt(bbInv(a),[b[12],b[13],b[14]]); return Math.hypot(p[0],p[1],p[2]); };
   const sp=loc(uaR), sy=Math.max(.5,sp[1])/BB.sh[1], sz=Math.abs(sp[2])/Math.abs(BB.sh[2]), g=sz*.98; BB.lastG=[g,sy,sz];
   const bf=BB.bind, J=[];
-  const bd=o.bd==null?1:o.bd, bx=[.9,1,1.12][bd], bz=[.95,1,1.06][bd], lw=[.88,1,1.15][bd]; /* v2.31: Build: slim, average or strong */
+  const bd=o.bd!=null?o.bd:o.u?1:o.an&&typeof o.an==='object'?(o.an.__bd??(o.an.__bd=Math.floor(Math.random()*3))):!o.mv?Math.abs(Math.floor(o.x*7.3+o.z*13.1))%3:1, /* v2.35: townsfolk and monsters vary in build (kept per character) */ bx=[.9,1,1.12][bd], bz=[.95,1,1.06][bd], lw=[.88,1,1.15][bd]; /* v2.31: Build: slim, average or strong */
   J[0]=bbJoint(T,bf.hip,g*1.2*bx,sy,sz*bz,.03); /* v2.20: a deeper chest, centred like the classic figure, so belts, buckles and tabards sit on it */ J[1]=J[0]; J[2]=bbJoint(C.hd[0].m,bf.head,g,g,g);
   J[3]=bbJoint(uaL,bf.uaL,g*lw,dst(uaL,laL)/BB.len.ua,g*lw); J[4]=bbJoint(laL,bf.laL,g*lw,dst(laL,hL)/BB.len.la,g*lw); J[5]=bbJoint(hL,bf.hL,g,g,g);
   J[6]=bbJoint(uaR,bf.uaR,g*lw,dst(uaR,laR)/BB.len.ua,g*lw); J[7]=bbJoint(laR,bf.laR,g*lw,dst(laR,hR)/BB.len.la,g*lw); J[8]=bbJoint(hR,bf.hR,g,g,g);
@@ -6307,7 +6343,7 @@ function bbFinish(o,cols){ const C=BBC; BBC=null; BBH=false; if(!C||!C.torso||!C
   J[12]=bbJoint(ulR,bf.ulR,g*lw,dst(ulR,llR)/BB.len.ul,g*lw); J[13]=bbJoint(llR,bf.llR,g*lw,dst(llR,fR)/BB.len.ll,g*lw); J[14]=bbJoint(fR,bf.fR,g,g,g);
   const jm=new Float32Array(16*24); J.forEach((m,i)=>jm.set(m,i*16)); const I=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]); const near=GFX.q!=='low'&&Math.hypot(o.x-CAM.tx,o.z-CAM.tz)<(GFX.tablet?7:11), set=near?(o.fem?BB.fH:BB.mH):(o.fem?BB.f:BB.m);
   set.forEach((M,r)=>{ const c=cols[r]; if(!c) return; if(r===3&&cols.grip) M=o.fem?BB.fG:BB.mG; const mm=cols.mat&&cols.mat[r]; SKQ.push({M,m:I,j:jm,e:cols.e||0,tint:c,a:HALPHA<1?HALPHA:1,sp:mm?mm[0]:.2,mt:mm?mm[1]:0}); });
-  if(cols.layers) for(const ly of cols.layers){ const S=ly.p?[o.fem?BB.fP:BB.mP]:(o.fem?BB.fS:BB.mS); for(const r of (ly.p?[0]:ly.r)){ const M=S[r]; if(M) SKQ.push({M,m:I,j:jm,e:ly.e||0,tint:ly.c,a:HALPHA<1?HALPHA:1,sp:ly.sp??.2,mt:ly.mt||0}); } }
+  if(cols.layers) for(const ly of cols.layers){ const S=ly.p?[o.fem?BB.fP:BB.mP]:ly.m?[ly.m===2?(o.fem?BB.fE:BB.mE):(o.fem?BB.fM:BB.mM)]:(o.fem?BB.fS:BB.mS); for(const r of (ly.p||ly.m?[0]:ly.r)){ const M=S[r]; if(M) SKQ.push({M,m:I,j:jm,e:ly.e||0,tint:ly.c,a:HALPHA<1?HALPHA:1,sp:ly.sp??.2,mt:ly.mt||0}); } }
   return true; }
 let OPT_NOCULL=false;
 function buildScene(dt){
