@@ -1,9 +1,9 @@
 {
- "version": "v2.17",
- "title": "v2.17 — Tablet fixes: Quit and a sharper picture",
- "date": "28 Dec 2026",
- "text": "Quit Game now really leaves on tablets and phones: it saves, disconnects, stops the game and all sound, and shows how to close the tab or app on that device, with a Play again button. Tablets no longer drop to a blurry low resolution when busy. The picture stays sharp, and shadows and grass are trimmed a little to keep it smooth.",
+ "version": "v2.31",
+ "title": "v2.31 — Choose your build",
+ "date": "29 Dec 2026",
+ "text": "A new Build option in the character creator and the Appearance tab lets you pick Slim, Average or Strong. It changes your hero's real body: chest depth, shoulder breadth and the thickness of arms and legs. Other players see it too. Boots are now a proper shell over the foot, so toes no longer show through leather or plate.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-28T12:39:13Z"
+ "time": "2026-12-29T00:26:26Z"
 }
