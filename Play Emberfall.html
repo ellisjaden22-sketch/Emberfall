@@ -680,6 +680,8 @@ body.csel #ov{opacity:0!important}
 
 @media (pointer:coarse){ #tActs button{min-height:34px;padding:6px 12px;font-size:13px} #tActs{gap:6px;flex-wrap:wrap} }
 #quitScr .qhow{font-size:16px;color:#e8c98a;max-width:520px;margin:0 auto 22px;padding:10px 14px;border:1px solid rgba(224,180,90,.4);border-radius:8px;background:rgba(0,0,0,.25)}#quitScr p{max-width:560px;margin-left:auto;margin-right:auto;padding:0 14px}#quitScr button{min-height:48px;padding:10px 26px;font-size:17px}
+
+.t5{color:#ff2a2a!important;text-shadow:0 0 8px rgba(255,30,20,.75)!important}
 </style>
 </head>
 <body>
@@ -813,7 +815,7 @@ window.EMBERFALL_CONFIG = {
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 289;
+const VERSION = 291;
 const TS = 32, MW = 1240, OWH = 292, MH = OWH+98, ISX0 = 448, VALE_X0 = 540, SCORCH_X0 = 640, DESERT_X0 = 740, PEAK_X0 = 840, VB_X0 = 940, EL_X0 = 1040, HF_X0 = 1140;   /* v2.45: 90 columns of open sea and islands east of Brinehaven (the Drowned Isles) */   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -1352,7 +1354,7 @@ function pvpItem(kind,slot,cls){ const D=PVPSET[kind], [pow,sta]=D.b[slot]; cons
 function openPvpShop(kind,n){ const c=me.c, D=PVPSET[kind], have=c[D.cur]||0, cur=kind==='honor'?'Honor':'Conquest', icon=kind==='honor'?'🛡':'🏆';
   const intro=kind==='honor'?'"Honor is earned in blood, on the field. Spend it here, and the field will remember you."':'"Only the arena makes champions. Bring me Conquest and I will arm you like one."';
   let h=`<h2>${esc(n.name)}</h2><p>${intro}</p><div style="color:var(--dim);font-size:13px;margin-bottom:6px">${kind==='honor'?'Earn Honor by defeating players (+3), capturing points and finishing battles in Emberclash Fields (+10 to +25, and +40 for your first win each day).':'Earn Conquest in the Bloodsand Arena (+5 a kill, +8 more on a three-kill streak, +25 for your first kill each day) and in Emberclash Fields (+5 to +12 a battle, win or lose).'} All pieces require level ${D.req}.</div>`;
-  for(const sl of SLOTS){ const it=pvpItem(kind,sl,c.cls), cost=D.cost[sl]; h+=`<div class="shoprow" data-tip="${sl}"><span><b class="t${it.rar}">${esc(it.name)}</b><br><span style="font-size:12px;color:var(--dim)">+${it.pow} Power · +${it.sta} Stamina · +${Math.round(it.pvp.r*100)}% PvP Toughness · +${Math.round(it.pvp.d*100)}% PvP Damage</span></span><button data-buy="${sl}" ${have<cost?'disabled':''}>${icon} ${cost} ${cur}</button></div>`; }
+  for(const sl of SLOTS){ const it=pvpItem(kind,sl,c.cls), cost=D.cost[sl]; h+=`<div class="shoprow" data-tip="${sl}"><span><b class="t${it.mythic?5:it.rar}">${esc(it.name)}</b><br><span style="font-size:12px;color:var(--dim)">+${it.pow} Power · +${it.sta} Stamina · +${Math.round(it.pvp.r*100)}% PvP Toughness · +${Math.round(it.pvp.d*100)}% PvP Damage</span></span><button data-buy="${sl}" ${have<cost?'disabled':''}>${icon} ${cost} ${cur}</button></div>`; }
   h+=`<div style="margin-top:10px;color:var(--gold)">Your ${cur}: ${have}</div><div class="btns" style="margin-top:10px"><button id="bk">Back</button></div>`; dlg(h);
   $('bk').onclick=()=>talk(n);
   document.querySelectorAll('#dlg [data-buy]').forEach(b=>b.onclick=()=>{ const sl=b.dataset.buy, cost=D.cost[sl]; if((c[D.cur]||0)<cost) return err(`Not enough ${cur}`); if(c.inv.length>=BAGMAX) return err('Bags are full');
@@ -3014,7 +3016,7 @@ function lootFor(m){
   else if(mt.elite){ items.push(genItem(m.lv,Math.random()<.5?2:1)); }
   else if(!mt.summon && Math.random()<.24){ const r=Math.random(); items.push(genItem(m.lv, r<.06?2:r<.36?1:0)); }
   if(mt.raid) try{ raidLoot(m,items); }catch(e){ console.error(e); }
-  for(const it of items) if(it.rar>=2) fx.push({k:'lootbeam',x:m.rx,y:m.ry,col:RARCOL[it.rar],t:now(),dur:it.rar===4?12:4});
+  for(const it of items) if(it.rar>=2) fx.push({k:'lootbeam',x:m.rx,y:m.ry,col:it.mythic?'#ff2a2a':RARCOL[it.rar],t:now(),dur:it.rar===4?12:4});
   if(Math.random()<.08 && !mt.boss) pots=1;
   dropLoot(m,g0,items,pots); if(g0||items.length||pots){ const L=LOOTS[LOOTS.length-1]; if(L&&dist(me.x,me.y,L.x,L.y)<100&&!lootOpen) openLoot(L); }
 }
@@ -3140,7 +3142,7 @@ function execAbility(ab,tgt){
   const fromSt=!!me.stealth; if(fromSt&&(ab.hostile||ab.aoeDmg)&&!ab.shadowstep) breakStealth(true);
   const stepB=me.stepU>t&&(ab.hostile||ab.aoeDmg)&&!ab.shadowstep; if(stepB) me.stepU=0;
   const dmgMul=(1+TAL('dmg')+TAL('ab:'+ab.id))*(fromSt?(ab.id==='ambush'?1:1.25)+TAL('opp'):1)*(stepB?1.3:1)*(1+songFx().dmg)*(ab.songBonus&&me.song?1.15+(me.c.eq.weapon&&me.c.eq.weapon.leg==='bard'?.15:0):1), healMul=1+TAL('heal')+TAL('ab:'+ab.id);
-  const critCh=(ab.alwaysCrit&&fromSt)?1:.1+(CLS[me.c.cls].crit||0)+TAL('crit')+PFX('crit')+(me.c.eq.weapon&&me.c.eq.weapon.leg==='assassin'?.06:0), critM=1.7+TAL('critd');
+  const critCh=(ab.alwaysCrit&&fromSt)?1:.1+(CLS[me.c.cls].crit||0)+TAL('crit')+PFX('crit')+(me.c.eq.weapon&&me.c.eq.weapon.leg==='assassin'?(me.c.eq.weapon.mythic?.1:.06):0), critM=1.7+TAL('critd');
   SV_MUL=healMul;
   const vis={holy:1,fire:2,arcane:3,wand:4,arrow:40}[ab.proj]||0;
   if(ab.hostile||ab.aoeDmg) me.lastCombat=t;
@@ -7969,7 +7971,7 @@ function showTip(e,html){ const tp=$('tip'); tp.innerHTML=html; tp.classList.rem
 function hideTip(){ $('tip').classList.add('hidden'); }
 const upMul=it=>1+.15*(it.up||0);
 function itemTip(it,cmp,insp){ const P=Math.round(it.pow*upMul(it)), S=Math.round(it.sta*upMul(it));
-  let h=`<div class="nm t${it.rar}">${esc(it.name)}${upStars(it)}</div><div style="color:var(--dim);font-size:13px">${RAR[it.rar]} ${it.slot==='armor'&&armorType(it)?ARMNAME[armorType(it)]+' armour':it.slot} · Item level ${it.lv}</div>${it.up?`<div class="uprank">${'★'.repeat(it.up)}<span>${'☆'.repeat(Math.max(0,7-it.up))}</span> Upgrade rank ${it.up} of 7</div>`:''}${me&&!insp&&!canUse(it,me.c.cls)?`<div style="color:#ff6a5a;font-size:13px">${esc(useReason(it,me.c.cls))}</div>`:''}<div>+${P} Power<br>+${S} Stamina</div>${it.pvp?`<div style="color:#ffb35a;font-size:13px">+${Math.round((+it.pvp.r||0)*100)}% PvP Toughness · +${Math.round((+it.pvp.d||0)*100)}% PvP Damage</div>`:''}${it.reqLv?`<div style="color:${me&&me.c.lvl>=it.reqLv?'var(--dim)':'#ff6a5a'};font-size:12px">Requires level ${it.reqLv}</div>`:''}${it.gem?`<div style="color:#8fd0ff;font-size:13px">◆ ${esc(it.gem.n||'Gem')}: ${it.gem.p?'+'+it.gem.p+' Power ':''}${it.gem.s?'+'+it.gem.s+' Stamina':''}</div>`:''}${it.cr?`<div style="color:#5fe06a;font-size:12px">&lt;Made by ${esc(it.cr)}&gt;</div>`:''}${it.desc?`<div class="t4" style="font-size:13px;font-style:italic;margin-top:3px">${esc(it.desc)}</div>`:''}${insp?'':`<div style="color:var(--gold);font-size:13px">Sells for ${it.val} gold</div>`}`;
+  let h=`<div class="nm t${it.mythic?5:it.rar}">${esc(it.name)}${upStars(it)}</div><div style="color:var(--dim);font-size:13px">${RAR[it.rar]} ${it.slot==='armor'&&armorType(it)?ARMNAME[armorType(it)]+' armour':it.slot} · Item level ${it.lv}</div>${it.up?`<div class="uprank">${'★'.repeat(it.up)}<span>${'☆'.repeat(Math.max(0,7-it.up))}</span> Upgrade rank ${it.up} of 7</div>`:''}${me&&!insp&&!canUse(it,me.c.cls)?`<div style="color:#ff6a5a;font-size:13px">${esc(useReason(it,me.c.cls))}</div>`:''}<div>+${P} Power<br>+${S} Stamina</div>${it.pvp?`<div style="color:#ffb35a;font-size:13px">+${Math.round((+it.pvp.r||0)*100)}% PvP Toughness · +${Math.round((+it.pvp.d||0)*100)}% PvP Damage</div>`:''}${it.reqLv?`<div style="color:${me&&me.c.lvl>=it.reqLv?'var(--dim)':'#ff6a5a'};font-size:12px">Requires level ${it.reqLv}</div>`:''}${it.gem?`<div style="color:#8fd0ff;font-size:13px">◆ ${esc(it.gem.n||'Gem')}: ${it.gem.p?'+'+it.gem.p+' Power ':''}${it.gem.s?'+'+it.gem.s+' Stamina':''}</div>`:''}${it.cr?`<div style="color:#5fe06a;font-size:12px">&lt;Made by ${esc(it.cr)}&gt;</div>`:''}${it.desc?`<div class="t4" style="font-size:13px;font-style:italic;margin-top:3px">${esc(it.desc)}</div>`:''}${insp?'':`<div style="color:var(--gold);font-size:13px">Sells for ${it.val} gold</div>`}`;
   if(cmp){ const cur=me.c.eq[it.slot]; const dp=P-(cur?Math.round(cur.pow*upMul(cur)):0), ds=S-(cur?Math.round(cur.sta*upMul(cur)):0); h+=`<div style="font-size:13px;margin-top:4px">If equipped: <span style="color:${dp>=0?'#6f6':'#f66'}">${dp>=0?'+':''}${dp} Power${cur&&cur.pow?` (${dp>=0?'+':''}${Math.round(dp/Math.max(1,Math.round(cur.pow*upMul(cur)))*100)}%)`:''}</span>, <span style="color:${ds>=0?'#6f6':'#f66'}">${ds>=0?'+':''}${ds} Stamina${cur&&cur.sta?` (${ds>=0?'+':''}${Math.round(ds/Math.max(1,Math.round(cur.sta*upMul(cur)))*100)}%)`:''}</span></div><div style="font-size:12px;color:var(--dim)">${shopOpen?'Click to sell':'Click to equip · drag to move, sell or destroy'}</div>`; }
   return h; }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7981,7 +7983,7 @@ function renderInv(){
     if(it){ d.onmouseenter=e=>showTip(e,itemTip(it)); d.onmouseleave=hideTip; d.onclick=()=>{ if(c.inv.length>=BAGMAX) return err('Bags are full'); c.inv.push(it); c.eq[s]=null; recalc(); renderInv(); hideTip(); persist(); }; }
     d.ondragover=e=>{ if(dragI<0) return; const it2=c.inv[dragI]; if(it2&&it2.slot===s){ e.preventDefault(); d.classList.add('over'); } }; d.ondragleave=()=>d.classList.remove('over');
     d.ondrop=e=>{ e.preventDefault(); d.classList.remove('over'); const it2=c.inv[dragI]; if(it2&&it2.slot===s){ dragOk=true; equipItem(it2); } };
-    const row=document.createElement('div'); row.className='eqrow'; const inf=document.createElement('div'); inf.className='eqinfo'; inf.innerHTML=`<div class="eqs">${s}</div><div class="eqn ${it?'t'+it.rar:''}">${it?esc(it.name)+upStars(it):'<span style="color:var(--dim)">Empty</span>'}</div>`; row.append(d,inf); eq.appendChild(row); }
+    const row=document.createElement('div'); row.className='eqrow'; const inf=document.createElement('div'); inf.className='eqinfo'; inf.innerHTML=`<div class="eqs">${s}</div><div class="eqn ${it?'t'+(it.mythic?5:it.rar):''}">${it?esc(it.name)+upStars(it):'<span style="color:var(--dim)">Empty</span>'}</div>`; row.append(d,inf); eq.appendChild(row); }
   renderChar(); if(0) $('statBox').innerHTML=`<div class="title" style="font-size:15px;color:var(--gold)">${esc(c.name)}</div><div>Level ${c.lvl} ${CLS[c.cls].name}</div><div>Health ${me.mhp}</div><div>Power ${me.pow}</div><div>Stamina ${me.sta}</div><div style="color:var(--dim);font-size:12px">Places found ${c.disc.length}/${POIS.length}</div>`;
   const bag=$('bag'); bag.innerHTML='';
   for(let i=0;i<BAGMAX;i++){ const it=c.inv[i]; const d=document.createElement('div'); d.className='islot '+(it?'r'+it.rar:''); if(it) d.innerHTML=itemSVG(it); d.dataset.i=i;
@@ -8001,10 +8003,10 @@ function renderInv(){
 let dragI=-1, dragOk=false;
 function moveItem(from,to){ const c=me.c; if(from===to) return; const it=c.inv[from]; if(!it) return; if(to>=c.inv.length){ c.inv.splice(from,1); c.inv.push(it); } else { c.inv[from]=c.inv[to]; c.inv[to]=it; } renderInv(); persist(); }
 function equipItem(it){ const c=me.c; if(!canUse(it,c.cls)){ err(useReason(it,c.cls)); return; } setTimeout(()=>armorySync(true),500); const i=c.inv.indexOf(it); if(i<0) return; const cur=c.eq[it.slot]; c.eq[it.slot]=it; c.inv.splice(i,1); if(cur) c.inv.splice(i,0,cur); chatLine(`Equipped [${it.name}].`,'c-loot t'+it.rar); recalc(); renderInv(); persist(); sendPresence(true); }
-function sellItem(it){ const c=me.c; const i=c.inv.indexOf(it); if(i<0) return; if(it.rar>=3&&!it._sellOk){ return askConfirm(`Sell <b class="t${it.rar}">${esc(it.name)}</b> for ${it.val} gold?`,'Sell',()=>{ it._sellOk=1; sellItem(it); }); }
+function sellItem(it){ const c=me.c; const i=c.inv.indexOf(it); if(i<0) return; if(it.rar>=3&&!it._sellOk){ return askConfirm(`Sell <b class="t${it.mythic?5:it.rar}">${esc(it.name)}</b> for ${it.val} gold?`,'Sell',()=>{ it._sellOk=1; sellItem(it); }); }
   c.inv.splice(i,1); c.gold+=it.val; coinFx(it.val); chatLine(`Sold [${it.name}] for ${it.val} gold.`,'c-loot'); renderInv(); persist(); }
 function destroyItem(it){ const c=me.c; const i=c.inv.indexOf(it); if(i<0) return; c.inv.splice(i,1); chatLine(`Salvaged [${it.name}].`,'c-loot'); renderInv(); persist(); }
-function askDestroy(it){ askConfirm(`Salvage <b class="t${it.rar}">${esc(it.name)}</b>? The item is broken down and gone for good.`,'Salvage',()=>destroyItem(it),true); }
+function askDestroy(it){ askConfirm(`Salvage <b class="t${it.mythic?5:it.rar}">${esc(it.name)}</b>? The item is broken down and gone for good.`,'Salvage',()=>destroyItem(it),true); }
 function askConfirm(html,label,fn,danger){ const p=$('confirmPop'); p.innerHTML=`<div>${html}</div><div class="btns"><button id="cfNo">Cancel</button><button id="cfYes" class="${danger?'':'gold'}" style="${danger?'background:#8a1a10;color:#fff':''}">${label}</button></div>`; p.classList.remove('hidden');
   $('cfNo').onclick=()=>p.classList.add('hidden'); $('cfYes').onclick=()=>{ p.classList.add('hidden'); fn(); }; }
 function itemMenu(e,it,i){ const m=$('ctxMenu'); m.innerHTML=''; const add=(t,fn,cls)=>{ const d=document.createElement('div'); d.textContent=t; if(cls) d.className=cls; d.onclick=()=>{ m.classList.add('hidden'); fn(); }; m.appendChild(d); };
@@ -8115,7 +8117,7 @@ function openSmith(n){ const c=me.c;
   dlg(`<h2>${n&&n.id==='garrick'?'Garrick\'s Forge':'Doran\'s Forge'}</h2><p>"Each upgrade adds 15% to an item's power and stamina and earns it a gold star, up to seven stars (mithril from Frostpeak for the last two). Emberguard gear is upgraded with Honor, and Ashen Champion's gear with Conquest."</p>${SLOTS.map(s=>{ const it=c.eq[s]; if(!it) return `<div class="shoprow"><span style="color:var(--dim)">No ${s} equipped</span></div>`;
     const cost=upCost(it); const ok=cost&&upAfford(c,cost)===true;
     const P0=Math.round(it.pow*upMul(it)), S0=Math.round(it.sta*upMul(it)), P1=Math.round(it.pow*(upMul(it)+.15)), S1=Math.round(it.sta*(upMul(it)+.15)), pc=(a,b)=>a>0?Math.round((b-a)/a*100):0;
-    return `<div class="shoprow"><span><b class="t${it.rar}">${esc(it.name)}${upStars(it)}</b><br><span style="font-size:13px">${cost?upCostTxt(cost):'Fully upgraded'}</span>${cost?`<br><span style="font-size:13px;color:#8f8">Power ${P0} → ${P1} (+${pc(P0,P1)}%) · Stamina ${S0} → ${S1} (+${pc(S0,S1)}%)</span>`:''}</span><button data-u="${s}" class="${ok?'':'dim'}" ${cost?'':'disabled'}>Upgrade</button></div>`; }).join('')}
+    return `<div class="shoprow"><span><b class="t${it.mythic?5:it.rar}">${esc(it.name)}${upStars(it)}</b><br><span style="font-size:13px">${cost?upCostTxt(cost):'Fully upgraded'}</span>${cost?`<br><span style="font-size:13px;color:#8f8">Power ${P0} → ${P1} (+${pc(P0,P1)}%) · Stamina ${S0} → ${S1} (+${pc(S0,S1)}%)</span>`:''}</span><button data-u="${s}" class="${ok?'':'dim'}" ${cost?'':'disabled'}>Upgrade</button></div>`; }).join('')}
     <div class="btns" style="margin-top:10px"><button id="bk">Back</button></div>`);
   $('bk').onclick=()=>talk(n);
   document.querySelectorAll('#dlg [data-u]').forEach(b=>b.onclick=()=>{ const it=c.eq[b.dataset.u]; const cost=upCost(it); if(!cost) return; { const why=upAfford(c,cost,true); if(why!==true) return err(why); } upPay(c,cost); it.up=(it.up||0)+1;
@@ -8284,7 +8286,7 @@ function useMat(k){ const c=me.c, M=MATS[k]; if(!M||!(c.mats[k]>0)) return; if(M
   if(U.food){ for(const b in c.buffs) if(b.startsWith('fed_')) delete c.buffs[b]; c.buffs[U.food]=Date.now()+U.min*60000; chatLine(`You eat the ${M.name} and feel Well Fed.`,'c-loot'); if(!me.mounted&&!isSwimming()){ me.emote={k:'eat',t0:now()}; me.eatU=now()+12; sendPresence(true); } }
   else if(U.buff){ c.buffs[U.buff]=Date.now()+U.min*60000; if(U.lv){ c.buffLv=c.buffLv||{}; c.buffLv[U.buff]=U.lv; } chatLine(`You use the ${M.name}.`,'c-loot'); }
   try{ snd('potion'); }catch(e){} sparkle(me.x,me.y,M.col); recalc(); renderBuffs(); renderInv(); persist(); }
-function socketDlg(k){ const c=me.c, M=MATS[k]; const rows=SLOTS.map(s=>{ const it=c.eq[s]; return it?`<div class="shoprow"><span><b class="t${it.rar}">${esc(it.name)}</b><br><span style="font-size:12px;color:var(--dim)">${it.gem?'Replaces '+esc(it.gem.n):'Empty socket'}</span></span><button data-sk="${s}">Socket</button></div>`:''; }).join('');
+function socketDlg(k){ const c=me.c, M=MATS[k]; const rows=SLOTS.map(s=>{ const it=c.eq[s]; return it?`<div class="shoprow"><span><b class="t${it.mythic?5:it.rar}">${esc(it.name)}</b><br><span style="font-size:12px;color:var(--dim)">${it.gem?'Replaces '+esc(it.gem.n):'Empty socket'}</span></span><button data-sk="${s}">Socket</button></div>`:''; }).join('');
   dlg(`<h2>Socket ${esc(M.name)}</h2><p style="color:var(--dim)">${M.gem.p?'+'+M.gem.p+' Power':'+'+M.gem.s+' Stamina'}. Each item holds one gem; a new gem destroys the old one.</p>${rows||'<p>Equip an item first.</p>'}<div class="btns"><button id="skX">Cancel</button></div>`);
   $('skX').onclick=closeDlg; document.querySelectorAll('#dlg [data-sk]').forEach(b=>b.onclick=()=>{ const it=c.eq[b.dataset.sk]; if(!it||!(c.mats[k]>0)) return; c.mats[k]--; if(!c.mats[k]) delete c.mats[k];
     it.gem={...M.gem}; chatLine(`You socket a ${M.name} into [${it.name}].`,'c-loot t'+it.rar); sparkle(me.x,me.y,M.col); closeDlg(); recalc(); renderInv(); persist(); sendPresence(true); }); }
@@ -9036,7 +9038,7 @@ function riftSummary(kind,o){ const R=riftC(), sec=Math.round((Date.now()-RRUN.s
   const head=kind==='escaped'?['ESCAPED','#ffd34a','You made it out of the Ashen Rift.']:kind==='died'?['YOU FELL','#ff6a5a',o.n?`Your bag (${o.v} marks) lies where you fell. Anyone can take it, or you can go back in and grab it within 5 minutes.`:'You had nothing in your bag.']:['COLLAPSED','#ff6a5a',o.n?`The rift closed on you. ${o.v} marks were lost.`:'The rift closed on you.'];
   setTimeout(()=>{ dlg(`<h2 style="color:${head[1]};text-align:center;letter-spacing:3px">${head[0]}</h2><p style="text-align:center">${head[2]}</p>
     ${kind==='escaped'?`<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0"><div style="text-align:center"><div style="font:700 26px Cinzel,serif;color:#ffc060">${o.v}</div><small>Ember Marks</small></div><div style="text-align:center"><div style="font:700 26px Cinzel,serif;color:#ffd34a">${o.gold}</div><small>gold</small></div><div style="text-align:center"><div style="font:700 26px Cinzel,serif;color:#c9a0f0">${o.xp}</div><small>xp</small></div></div>
-      ${rel?`<p style="font-size:13px;text-align:center">${rel}</p>`:''}${o.items&&o.items.length?`<p style="text-align:center;font-size:13px">${o.items.map(it=>`<span class="t${it.rar}">[${esc(it.name)}]</span>`).join(' ')}</p>`:''}${o.mats&&o.mats.length?`<p style="text-align:center;font-size:13px">${o.mats.map(([k,q])=>`${MATS[k].icon} ${q} ${esc(MATS[k].name)}`).join(' · ')}</p>`:''}
+      ${rel?`<p style="font-size:13px;text-align:center">${rel}</p>`:''}${o.items&&o.items.length?`<p style="text-align:center;font-size:13px">${o.items.map(it=>`<span class="t${it.mythic?5:it.rar}">[${esc(it.name)}]</span>`).join(' ')}</p>`:''}${o.mats&&o.mats.length?`<p style="text-align:center;font-size:13px">${o.mats.map(([k,q])=>`${MATS[k].icon} ${q} ${esc(MATS[k].name)}`).join(' · ')}</p>`:''}
       ${o.mul>1?`<p style="text-align:center;font-size:12px;color:var(--dim)">Depth bonus ×${o.mul} (${o.v0} → ${o.v})</p>`:''}`:''}
     <p style="text-align:center;font-size:13px;color:var(--dim)">Run time ${mmss(sec)} · ${RRUN.kills} kills · deepest: ${RIFT.depthName[RRUN.deep]}<br>Your Ember Marks: <b style="color:#ffc060">${R.marks|0}</b> · Best escape: ${R.best|0}</p>
     <div class="btns"><button id="rsAgain" class="gold">Run again</button><button id="rsBoard">Rift Board</button><button id="rsX">Close</button></div>`);
@@ -9282,7 +9284,7 @@ function salvageItem(it,quiet){ const c=me.c, i=c.inv.indexOf(it); if(i<0) retur
   return got; }
 function salvText(it){ const P=salvPlan(it); if(!P) return 'Nothing useful comes out of this.'; const M=MATS[P.mat];
   return `${M.icon} ${P.lo===P.hi?P.lo:P.lo+'–'+P.hi} ${esc(M.name)}${P.gem&&P.gemCh?` · ${Math.round(P.gemCh*100)}% chance of ${MATS[P.gem].icon} ${esc(MATS[P.gem].name)}`:''}${P.k==='gem'&&(it.rar|0)>=3?' + 1 gem':''} <span style="color:var(--dim)">(for ${PROF[P.prof].name}${P.knows?', +1 because you know it':''})</span>`; }
-askDestroy=function(it){ askConfirm(`Salvage <b class="t${it.rar}">${esc(it.name)}</b>? It breaks down into:<br>${salvText(it)}`,'Salvage',()=>salvageItem(it),true); };
+askDestroy=function(it){ askConfirm(`Salvage <b class="t${it.mythic?5:it.rar}">${esc(it.name)}</b>? It breaks down into:<br>${salvText(it)}`,'Salvage',()=>salvageItem(it),true); };
 /* "Salvage junk" in the bags: every Common and Uncommon item you are not wearing */
 function salvageJunk(){ const L=me.c.inv.filter(it=>it&&it.slot&&(it.rar|0)<=1&&!it.locked); if(!L.length) return err('No Common or Uncommon gear in your bags.');
   askConfirm(`Salvage <b>${L.length}</b> Common and Uncommon item${L.length>1?'s':''} into materials? Rare and better stay in your bags.`,'Salvage all',()=>{ const tot={};
@@ -9617,7 +9619,7 @@ function rigSaddleUp(m){ return SADDLE[m]!=null?SADDLE[m]-SADDLE[1]:0; }
 function rigMountT(st,mt,t){ if(st._rmW===undefined){ st._rmW=mt?1:0; st._rmM=mt; st._rmT=t; return {m:mt,w:st._rmW,hop:0}; }
   const dt=clamp(t-(st._rmT||t),0,.1); st._rmT=t; if(mt) st._rmM=mt;
   const goal=mt?1:0, moving=(st.mvS||0)>.25, rate=goal>st._rmW?1/.38:1/(moving?.14:.32);
-  const w0=st._rmW; st._rmW=goal>w0?Math.min(1,w0+dt*rate):Math.max(0,w0-dt*rate);
+  const w0=st._rmW; st._rmW=goal>w0?Math.min(1,w0+dt*rate):goal<w0?Math.max(0,w0-dt*rate):w0;   /* v2.90: once seated, stay seated (it slipped and re-mounted every frame, so riders vibrated) */
   const m=st._rmW>0?(mt||st._rmM):0, e=FT_sm(st._rmW), up=goal>w0||(goal===1&&w0===1);
   return {m, w:e, hop:st._rmW>0&&st._rmW<1?Math.sin(Math.PI*st._rmW)*(up?.22:.12):0}; }
 
@@ -9956,7 +9958,7 @@ function blockedP(x,y,r){ const hop=me&&((me.jumpH||0)>.45||lowObj(me.x,me.y)); 
 function movePlayer(e,dx,dy,r){ if(e===me&&gm.fly){ e.x=clamp(e.x+dx,20,MW*TS-20); e.y=clamp(e.y+dy,20,MH*TS-20); return; } if(!blockedP(e.x+dx,e.y,r)) e.x+=dx; if(!blockedP(e.x,e.y+dy,r)) e.y+=dy; }
 function toggleMount(){ if(!me||me.dead) return; if(me.mounted){ dismount(); return; } if(inArena(me.x,me.y)) return err('No mounts in the arena'); if(inBG(me.x,me.y)) return err('No mounts in the battleground'); if(me.y>=OWH*TS) return err('You cannot ride inside the Sunken Vault');
   if(!me.c.mount) return err(me.c.mounts.length?'Pick a mount at the stable':'You have no mount. Visit Hilde the Stable Master, just outside the East Gate of Hearthmere');
-  if(inCombat()) return err("You can't mount in combat"); if(isSwimming()) return err("You can't mount while swimming"); if(me.cast) return;
+  if(inCombat()) return err("You can't mount in combat"); if(isSwimming()&&!me.c.mounts.includes(19)) return err("You can't mount while swimming. A Tidebreaker Turtle (any stable, level 20) can carry you through deep water"); if(me.cast) return;
   me.emote=null; me.cast={ab:{id:'mount',name:'Summon '+MOUNTS[me.c.mount].name},t0:now(),dur:1.5,mount:true}; }
 function mountUp(){ me.mounted=me.c.mount; const [X,Y,Z]=ph3(me.x,me.y,.6); burst3(X,Y,Z,'#fff3b0',34,3,{glow:true}); sendPresence(true); }
 function dismount(){ if(!me||!me.mounted) return; me.mounted=0; const [X,Y,Z]=ph3(me.x,me.y,.4); burst3(X,Y,Z,'#c8b48a',16,2,{grav:-4}); sendPresence(true); }
@@ -10428,7 +10430,7 @@ function lootAllKey(){ const L=(lootOpen&&LOOTS.includes(lootOpen))?lootOpen:nea
 function renderLoot(){ const w=$('lootWin'); const L=lootOpen; if(!L||!LOOTS.includes(L)){ w.classList.add('hidden'); lootOpen=null; return; }
   const rows=[]; if(L.gold) rows.push(`<div class="lrow" data-k="g"><span class="lic coin"></span><span class="lnm" style="color:#ffd34a">${L.gold} gold</span></div>`);
   if(L.pots) rows.push(`<div class="lrow" data-k="p"><span class="lic">${iconSVG('potion')}</span><span class="lnm">Healing Draught${L.pots>1?' ×'+L.pots:''}</span></div>`);
-  L.items.forEach((it,i)=>rows.push(`<div class="lrow" data-k="i${i}"><span class="lic r${it.rar}">${itemSVG(it)}</span><span class="lnm t${it.rar}">${esc(it.name)}<small>${RAR[it.rar]} ${it.slot}</small></span></div>`));
+  L.items.forEach((it,i)=>rows.push(`<div class="lrow" data-k="i${i}"><span class="lic r${it.rar}">${itemSVG(it)}</span><span class="lnm t${it.mythic?5:it.rar}">${esc(it.name)}<small>${RAR[it.rar]} ${it.slot}</small></span></div>`));
   w.innerHTML=`<div class="lh"><span>${esc(L.name)}</span><button class="close" id="lootX">×</button></div><div class="lrows">${rows.join('')}</div><button id="lootAll" class="gold">Take all${BIND.lootall?' <small>['+esc(keyName(BIND.lootall))+']</small>':''}</button><label class="lauto"><input type="checkbox" id="lootAuto" ${OPT.autoLoot?'checked':''}> Auto loot (always take all)</label>`; w.classList.remove('hidden');
   $('lootX').onclick=()=>{ lootOpen=null; w.classList.add('hidden'); hideTip(); }; $('lootAll').onclick=()=>{ hideTip(); takeAll(L); }; $('lootAuto').onchange=e=>{ OPT.autoLoot=e.target.checked; saveOpts(); if(OPT.autoLoot) takeAll(L); };
   w.querySelectorAll('.lrow').forEach(r=>{ const k=r.dataset.k; r.onclick=()=>{ hideTip(); takeLoot(L,k); }; if(k[0]==='i'){ const it=L.items[+k.slice(1)]; r.onmouseenter=e=>showTip(e,itemTip(it,true)); r.onmouseleave=hideTip; } }); }
@@ -12267,7 +12269,7 @@ function openInspect(u){ const self=u===MY_U, o=self?null:othersByU.get(u); if(!
   let w=$('inspWin'); if(!w){ w=document.createElement('div'); w.id='inspWin'; w.className='panel'; document.body.appendChild(w); }
   let pw=0,st=0; for(const it of items) if(it){ pw+=Math.round(it.pow*upMul(it)); st+=Math.round(it.sta*upMul(it)); }
   w.innerHTML=`<div class="insH"><b style="color:${col}">${esc(nm)}</b><button class="insX" title="Close">✕</button></div><div class="insS">${ti?`&lt;${esc(ti)}&gt; · `:''}Level ${lv} ${CLS[cls].glyph} ${CLS[cls].name} · wears ${ARMNAME[CLS_ARMOR[cls]]||''}</div>`+
-    SLOTS.map((sl,i)=>{ const it=items[i]; return `<div class="insRow" data-i="${i}"><div class="islot ${it?'r'+it.rar:''}">${it?itemSVG(it):`<span class="eqempty">${SLOTICON[sl]}</span>`}</div><div>${it?`<div class="t${it.rar}" style="font-weight:700">${esc(it.name)}${upStars(it)}</div><div class="insD">${RAR[it.rar]} ${sl} · item level ${it.lv} · +${Math.round(it.pow*upMul(it))} power, +${Math.round(it.sta*upMul(it))} stamina</div>`:`<div class="insD">No ${sl} equipped</div>`}</div></div>`; }).join('')+
+    SLOTS.map((sl,i)=>{ const it=items[i]; return `<div class="insRow" data-i="${i}"><div class="islot ${it?'r'+it.rar:''}">${it?itemSVG(it):`<span class="eqempty">${SLOTICON[sl]}</span>`}</div><div>${it?`<div class="t${it.mythic?5:it.rar}" style="font-weight:700">${esc(it.name)}${upStars(it)}</div><div class="insD">${RAR[it.rar]} ${sl} · item level ${it.lv} · +${Math.round(it.pow*upMul(it))} power, +${Math.round(it.sta*upMul(it))} stamina</div>`:`<div class="insD">No ${sl} equipped</div>`}</div></div>`; }).join('')+
     `<div class="insT">Gear total: +${pw} power, +${st} stamina</div>${!self&&!o.ix?'<div class="insD">This player is on an older version, so their gear can\'t be shown yet.</div>':''}`;
   w.querySelector('.insX').onclick=()=>w.remove();
   w.querySelectorAll('.insRow').forEach(r=>{ const it=items[+r.dataset.i]; if(!it) return; r.onmouseenter=e=>showTip(e,itemTip(it,false,true)); r.onmouseleave=hideTip; r.onclick=e=>showTip(e,itemTip(it,false,true)); }); }
@@ -12325,14 +12327,14 @@ function onAhNet(d){ if(d.op==='list'){ AH.list=Array.isArray(d.list)?d.list:[];
 function renderAH(){ const w=$('ahWin'); if(!w||w.classList.contains('hidden')||!(room&&room.ah)) return; const c=me.c, b=w.querySelector('.ahbody'), myN=c.name.toLowerCase();
   const tl=ms=>{ const h=(ms-Date.now())/3600e3; return h>1?Math.round(h)+'h':Math.max(1,Math.round(h*60))+'m'; };
   let h=`<div class="ahtabs">${[['browse','Browse'],['sell','Sell an item'],['sellm','Sell materials'],['mine','My auctions']].map(([k,n])=>`<button data-t="${k}" class="${AH.tab===k?'on':''}">${n}</button>`).join('')}<span class="sp"></span><span>💰 ${c.gold} gold</span><button id="ahRef">↻</button></div>`;
-  const row=(a,btn)=>{ const it=ahItem(a); if(!it) return ''; if(it.lot){ const M=MATS[it.mat]; return `<div class="ahrow" data-id="${a.id}"><div class="islot" style="display:flex;align-items:center;justify-content:center;font-size:24px">${M.icon}</div><div><b style="color:${M.col}">${esc(it.name)}</b><br><small>material · ${Math.round(a.price/it.n*10)/10} gold each</small></div><div>${it.n}</div><div><b>${a.price.toLocaleString()}</b> gold</div><div><small>${esc(a.seller)} · ${tl(a.exp)} left</small></div><div>${btn}</div></div>`; } return `<div class="ahrow" data-id="${a.id}"><div class="islot r${it.rar}">${itemSVG(it)}</div><div><b class="t${it.rar}">${esc(it.name)}${upStars(it)}</b><br><small>${it.slot} · +${Math.round(it.pow*upMul(it))} Power +${Math.round(it.sta*upMul(it))} Stamina</small></div><div>Lv ${it.lv}</div><div><b>${a.price.toLocaleString()}</b> gold</div><div><small>${esc(a.seller)} · ${tl(a.exp)} left</small></div><div>${btn}</div></div>`; };
+  const row=(a,btn)=>{ const it=ahItem(a); if(!it) return ''; if(it.lot){ const M=MATS[it.mat]; return `<div class="ahrow" data-id="${a.id}"><div class="islot" style="display:flex;align-items:center;justify-content:center;font-size:24px">${M.icon}</div><div><b style="color:${M.col}">${esc(it.name)}</b><br><small>material · ${Math.round(a.price/it.n*10)/10} gold each</small></div><div>${it.n}</div><div><b>${a.price.toLocaleString()}</b> gold</div><div><small>${esc(a.seller)} · ${tl(a.exp)} left</small></div><div>${btn}</div></div>`; } return `<div class="ahrow" data-id="${a.id}"><div class="islot r${it.rar}">${itemSVG(it)}</div><div><b class="t${it.mythic?5:it.rar}">${esc(it.name)}${upStars(it)}</b><br><small>${it.slot} · +${Math.round(it.pow*upMul(it))} Power +${Math.round(it.sta*upMul(it))} Stamina</small></div><div>Lv ${it.lv}</div><div><b>${a.price.toLocaleString()}</b> gold</div><div><small>${esc(a.seller)} · ${tl(a.exp)} left</small></div><div>${btn}</div></div>`; };
   if(AH.tab==='browse'){ h+=`<div class="ahtabs"><input id="ahQ" placeholder="Search item names" value="${esc(AH.q)}" style="flex:1;min-width:140px"><select id="ahS"><option value="">Everything</option>${SLOTS.map(x=>`<option ${AH.slot===x?'selected':''}>${x}</option>`).join('')}<option value="mat" ${AH.slot==='mat'?'selected':''}>Materials</option></select><select id="ahR"><option value="-1">Any rarity</option>${RAR.map((r,i)=>`<option value="${i}" ${AH.rar===i?'selected':''}>${r}</option>`).join('')}</select><select id="ahO"><option value="price" ${AH.sort==='price'?'selected':''}>Cheapest first</option><option value="new" ${AH.sort==='new'?'selected':''}>Newest first</option><option value="lv" ${AH.sort==='lv'?'selected':''}>Highest level</option></select></div>`;
     let L=AH.list.filter(a=>{ const it=ahItem(a); return it&&(!AH.q||it.name.toLowerCase().includes(AH.q.toLowerCase()))&&(!AH.slot||it.slot===AH.slot)&&(AH.rar<0||it.rar===AH.rar); });
     L.sort(AH.sort==='price'?(a,b)=>{ const A=ahItem(a), B=ahItem(b); return (A.lot&&B.lot&&A.mat===B.mat)?a.price/A.n-b.price/B.n:a.price-b.price; }:AH.sort==='lv'?(a,b)=>ahItem(b).lv-ahItem(a).lv:(a,b)=>b.id-a.id);
     h+=L.length?`<div class="ahrow ahhead"><div></div><div>Item</div><div>Level</div><div>Price</div><div>Seller</div><div></div></div>`+L.slice(0,150).map(a=>row(a,a.seller.toLowerCase()===myN?'<small>Yours</small>':`<button class="gold" data-buy="${a.id}" ${c.gold<a.price?'disabled title="Not enough gold"':''}>Buy</button>`)).join(''):'<div class="ahempty">Nothing for sale matches. Check back later, or put something up yourself.</div>'; }
   else if(AH.tab==='sell'){ const it=c.inv[AH.sel]; const sug=it?Math.max(5,Math.round((it.val||5)*3)):0;
     h+=`<div class="ahsell"><div><div style="margin-bottom:4px;color:var(--dim)">Pick an item from your bags</div><div class="grid">${Array.from({length:18},(_,i)=>{ const x=c.inv[i]; return `<div class="islot ${x?'r'+x.rar:''} ${AH.sel===i?'sel':''}" data-si="${i}">${x?itemSVG(x):''}</div>`; }).join('')}</div></div>
-      <div class="form">${it?`<div><b class="t${it.rar}">${esc(it.name)}${upStars(it)}</b></div><div style="margin:8px 0">Price in gold: <input id="ahP" type="number" min="1" value="${AH.price||sug}" style="width:110px"> <small style="color:var(--dim)">(a merchant would pay ${it.val} gold)</small></div>
+      <div class="form">${it?`<div><b class="t${it.mythic?5:it.rar}">${esc(it.name)}${upStars(it)}</b></div><div style="margin:8px 0">Price in gold: <input id="ahP" type="number" min="1" value="${AH.price||sug}" style="width:110px"> <small style="color:var(--dim)">(a merchant would pay ${it.val} gold)</small></div>
         <div style="margin-bottom:8px">Duration: <select id="ahH">${[12,24,48].map(n=>`<option value="${n}" ${AH.hrs===n?'selected':''}>${n} hours</option>`).join('')}</select></div><button class="gold" id="ahPost">Put it up for sale</button>
         <p style="color:var(--dim);font-size:13px">The item leaves your bags now. When it sells, the gold is sent to you (even if you are offline). If nobody buys it, it comes back to you.</p>`:'<div class="ahempty">Choose an item on the left.</div>'}</div></div>`; }
   else if(AH.tab==='sellm'){ const ks=Object.keys(MATS).filter(k=>c.mats[k]>0); if(AHMAT.mat&&!(c.mats[AHMAT.mat]>0)) AHMAT.mat=''; const k=AHMAT.mat, M=MATS[k], have=k?c.mats[k]:0, n=Math.max(1,Math.min(have||1,AHMAT.n|0||1)), sug=k?Math.max(1,Math.round((M.val||1)*2.5*n)):0;
@@ -12348,7 +12350,7 @@ function renderAH(){ const w=$('ahWin'); if(!w||w.classList.contains('hidden')||
   if($('ahQ')){ $('ahQ').oninput=()=>{ AH.q=$('ahQ').value; clearTimeout(AH.qt); AH.qt=setTimeout(()=>{ renderAH(); const q=$('ahQ'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } },250); }; $('ahS').onchange=()=>{ AH.slot=$('ahS').value; renderAH(); }; $('ahR').onchange=()=>{ AH.rar=+$('ahR').value; renderAH(); }; $('ahO').onchange=()=>{ AH.sort=$('ahO').value; renderAH(); }; }
   b.querySelectorAll('.ahrow[data-id]').forEach(r=>{ const a=AH.list.find(x=>x.id===+r.dataset.id), it=a&&ahItem(a); if(it){ r.onmouseenter=e=>showTip(e,it.lot?ahLotTip(it,a):itemTip(it,true)); r.onmouseleave=hideTip; } });
   b.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>{ const a=AH.list.find(q=>q.id===+x.dataset.buy); if(!a) return; if(c.gold<a.price) return err('Not enough gold'); if(!ahItem(a).lot&&c.inv.length>=BAGMAX) return err('Your bags are full');
-    askConfirm(`Buy <b class="t${ahItem(a).rar}">${esc(ahItem(a).name)}</b> for ${a.price} gold?`,'Buy',()=>room.ah('buy',{id:a.id,gold:c.gold})); });
+    askConfirm(`Buy <b class="t${ahItem(a).mythic?5:ahItem(a).rar}">${esc(ahItem(a).name)}</b> for ${a.price} gold?`,'Buy',()=>room.ah('buy',{id:a.id,gold:c.gold})); });
   b.querySelectorAll('[data-can]').forEach(x=>x.onclick=()=>room.ah('cancel',{id:+x.dataset.can}));
   b.querySelectorAll('[data-si]').forEach(x=>x.onclick=()=>{ AH.sel=+x.dataset.si; AH.price=''; renderAH(); });
   b.querySelectorAll('[data-mk]').forEach(x=>x.onclick=()=>{ AHMAT.mat=x.dataset.mk; AHMAT.n=c.mats[AHMAT.mat]; AHMAT.price=''; renderAH(); });
@@ -12357,7 +12359,7 @@ function renderAH(){ const w=$('ahWin'); if(!w||w.classList.contains('hidden')||
   if($('ahPostM')) $('ahPostM').onclick=()=>{ const k=AHMAT.mat, M=MATS[k]; const n=clamp(Math.round(+$('ahN').value||0),1,Math.min(500,c.mats[k]||0)); const price=Math.round(+$('ahP').value||0); if(!k||!(c.mats[k]>=n)) return err('You do not have that many'); if(price<1) return err('Set a price'); const hrs=+$('ahH').value;
     askConfirm(`Put <b>${M.icon} ${esc(M.name)} ×${n}</b> up for ${price} gold for ${hrs} hours?`,'Sell',()=>{ if(!(c.mats[k]>=n)) return; if(!room.ah('post',{item:JSON.stringify({mat:k,n,name:M.name+' ×'+n,rar:0,slot:'mat'}),price,hrs})) return err('Not connected to the realm'); c.mats[k]-=n; if(!c.mats[k]) delete c.mats[k]; AHMAT.mat=''; AHMAT.price=''; AH.tab='mine'; renderInv(); persist(); }); };
   if($('ahPost')) $('ahPost').onclick=()=>{ const it=c.inv[AH.sel]; if(!it) return; const price=Math.round(+$('ahP').value||0); if(price<1) return err('Set a price'); const hrs=+$('ahH').value;
-    askConfirm(`Put <b class="t${it.rar}">${esc(it.name)}</b> up for ${price} gold for ${hrs} hours?`,'Sell',()=>{ const i=c.inv.indexOf(it); if(i<0) return; if(!room.ah('post',{item:JSON.stringify(it),price,hrs})) return err('Not connected to the realm'); c.inv.splice(i,1); AH.sel=-1; AH.tab='mine'; renderInv(); persist(); }); }; }
+    askConfirm(`Put <b class="t${it.mythic?5:it.rar}">${esc(it.name)}</b> up for ${price} gold for ${hrs} hours?`,'Sell',()=>{ const i=c.inv.indexOf(it); if(i<0) return; if(!room.ah('post',{item:JSON.stringify(it),price,hrs})) return err('Not connected to the realm'); c.inv.splice(i,1); AH.sel=-1; AH.tab='mine'; renderInv(); persist(); }); }; }
 
 /* ---------------- trading between two players ---------------- */
 const RT=()=>performance.now()/1000;
@@ -13439,6 +13441,111 @@ function openDungeonJournal(n){ const S=cstats(), done=k=>((S.bosses||{})[k]||0)
 for(const w of WAYS) RSVC[w.npc]=[...(RSVC[w.npc]||[]),['djournal','📜 Dungeon journal']];
 { const _ra=raidActs; raidActs=function(n){ return {..._ra(n),djournal:()=>openDungeonJournal(n)}; }; }
 setTimeout(()=>{ try{ const mb=document.getElementById('menuBtns'); if(mb&&!document.getElementById('djBtn')){ const b=document.createElement('button'); b.id='djBtn'; b.textContent='Dungeons'; b.onclick=()=>{ document.body.classList.remove('menuOpen'); if(me) openDungeonJournal(null); }; mb.appendChild(b); } }catch(e){} },1500);
+/* ====================== v2.91: the Tidebreaker Turtle, the Twin Crescents of the Blood Moon, and gear that grows grander every ten levels ====================== */
+
+/* ---------- the Tidebreaker Turtle: a water mount for the Drowned Isles. It plods on land, but in deep water it swims faster than any horse runs,
+   and its rider stays dry on its shell. If you own one it takes over by itself when your mount reaches deep water, and hands back when you climb ashore. */
+MOUNTS[19]={name:'Tidebreaker Turtle',col:[.22,.42,.36],mane:[.55,.85,.75],cost:150,speed:1.45,swim:2.9,lvl:20,turtle:true,lift:.6};
+let TURTLE_UP=0;
+function drawTurtle(o){ const t=now(), mv=o.mv||0, px=o.x*TS, pz=o.z*TS, deep=!onDock(px,pz)&&deepWaterAt(px,pz);
+  const up=deep?Math.max(0,-.42-o.y)+Math.sin(t*1.6+o.x)*.04:0; TURTLE_UP=up;
+  const sw=t*(1.3+mv*3.4)+(o.x||0), str=.3+mv*.7;
+  const shell=[.2,.38,.3], dark=[.11,.23,.19], rim=[.6,.53,.3], skin=[.4,.6,.53], belly=[.8,.76,.52], gold=[.95,.78,.35], glow=[.4,1,.88];
+  mreset(); mtr(o.x,o.y+up,o.z); mry(-o.face); mrz(Math.sin(sw)*.03*mv);
+  P(GEO.sph,2.3,.5,1.8,belly,0,0,.32,0);
+  P(GEO.sph,2.5,1.0,2.0,shell,0,0,.46,0);
+  P(GEO.sph,2.6,.26,2.1,rim,0,0,.38,0);
+  for(const [x,y,z,r] of [[.4,.9,0,.75],[-.35,.9,0,.7],[0,.82,.55,.6],[0,.82,-.55,.6],[.62,.68,.6,.5],[.62,.68,-.6,.5],[-.62,.68,.6,.5],[-.62,.68,-.6,.5]]) P(GEO.sph,r,r*.32,r,dark,0,x,y,z);
+  for(let k=0;k<10;k++){ const a=k/10*6.283; P(GEO.sph,.08,.08,.08,glow,1.4+Math.sin(t*2+k)*.4,Math.cos(a)*1.27,.4,Math.sin(a)*1.03); }
+  const nod=Math.sin(t*1.2+(o.z||0))*.05+mv*.05*Math.sin(sw*2);
+  mpush(); mtr(1.15,.42,0); mrz(.12+nod); P(GEO.sph,.75,.48,.52,skin,0,.2,0,0); P(GEO.sph,.62,.5,.55,skin,0,.6,.08,0);
+    for(const s of [-1,1]){ P(GEO.sph,.12,.12,.12,[.04,.04,.05],0,.78,.2,s*.2); P(GEO.sph,.06,.06,.06,glow,1.6,.83,.22,s*.22); } P(GEO.sph,.35,.08,.4,[.6,.5,.3],0,.86,-.05,0); mpop();
+  for(const s of [-1,1]){
+    mpush(); mtr(.65,.36,s*.88); mry(-s*(.3+.45*Math.sin(sw)*str)); mrx(s*(.12+.28*Math.cos(sw)*str)); P(GEO.sph,.75,.1,1.5,skin,0,0,0,s*.65); P(GEO.sph,.5,.06,.9,skin.map(v=>v*.85),0,-.08,.02,s*.95); mpop();
+    mpush(); mtr(-.85,.34,s*.62); mry(s*(.45+.3*Math.sin(sw+1.6)*str)); P(GEO.sph,.6,.09,.85,skin,0,-.1,0,s*.32); mpop(); }
+  P(GEO.cone,.22,.5,.16,skin,0,-1.35,.38,0);
+  P(GEO.box,1.0,.06,1.3,[.15,.35,.55],0,0,.98,0); P(GEO.box,1.04,.03,1.34,gold,.25,0,.955,0);
+  P(GEO.box,.68,.14,.62,STEED_LEATHER,0,0,1.06,0); P(GEO.box,.1,.2,.42,STEED_LEATHER,0,.3,1.12,0); P(GEO.box,.1,.14,.46,STEED_LEATHER,0,-.32,1.1,0);
+  if(deep){ if(mv>.2&&Math.random()<.5) P3(o.x-Math.cos(o.face)*1.3+(Math.random()-.5)*.9,WATER_Y+.05,o.z-Math.sin(o.face)*1.3+(Math.random()-.5)*.9,0,.5+Math.random()*.6,0,.7,.13,'#eaf6ff',{drag:.95});
+    if(Math.random()<.08) P3(o.x+(Math.random()-.5)*2.4,WATER_Y+.05,o.z+(Math.random()-.5)*2.4,0,.3,0,.9,.1,'#cfeff0',{drag:.97}); } }
+{ const _dh=drawHorse; drawHorse=function(o){ const M=MOUNTS[o.m]; if(M&&M.turtle){ const md=MATD; MATD=6; try{ return drawTurtle(o); } finally{ MATD=md; } } TURTLE_UP=0; return _dh(o); }; }
+{ const _rsl=rigSeatLift; rigSeatLift=function(cls,m,hs){ const r=_rsl(cls,m,hs); return MOUNTS[m]&&MOUNTS[m].turtle?r+TURTLE_UP:r; }; }
+{ const _u=update; update=function(dt){ _u(dt); try{ if(me&&!me.dead&&me.c&&me.c.mounts&&me.c.mounts.includes(19)){ const deep=isSwimming0();
+    if(me.mounted&&me.mounted!==19&&deep){ me._landM=me.mounted; me.mounted=19; sendPresence(true); if(!me._turtleTold){ me._turtleTold=1; chatLine('Your Tidebreaker Turtle carries you through the deep water.','c-sys'); } }
+    else if(me.mounted===19&&!deep&&me._landM&&!isWaterAt(me.x,me.y)){ me.mounted=me._landM; me._landM=0; sendPresence(true); } } }catch(e){} }; }
+{ const _mu=mountUp; mountUp=function(){ _mu(); try{ if(me.mounted&&me.mounted!==19&&me.c.mounts.includes(19)&&isSwimming0()){ me._landM=me.mounted; me.mounted=19; } }catch(e){} }; }
+RSVC.corwin=[...(RSVC.corwin||[]),['stable','🐢 Mounts (the Tidebreaker Turtle swims)']]; RSVC.wenna=[...(RSVC.wenna||[]),['stable','🐢 Mounts (the Tidebreaker Turtle swims)']];
+ZHINTS[20][1]+=' Any stable, or Corwin and Wenna, will sell you a Tidebreaker Turtle: a water mount that swims fast between the isles.';
+
+/* ---------- the Twin Crescents of the Blood Moon: a mythic legendary for the Shade, with a red name ---------- */
+function crescentBlades(){ const L=LEGEND.assassin, f=(2.2+60*1.7)/(2.2+15*1.7);
+  return {id:rid(6),slot:'weapon',name:'Twin Crescents of the Blood Moon',rar:4,mythic:1,pow:Math.round(L.pow*f*1.17),sta:Math.round(L.sta*f*1.15),lv:60,reqLv:60,val:4000,leg:'assassin',hf:1,
+    desc:'Two crescent blades cut from a moon that bled over the Heart of All Fire. Their edges never stop burning. +10% damage and +10% critical strike chance.'}; }
+function openCrescent(n){ const c=me.c, nf=[c.eq.weapon,...(c.inv||[])].find(it=>it&&it.leg==='assassin'&&it.hf&&!it.mythic), cost=3000;
+  const can=c.cls==='assassin'&&c.lvl>=60&&!!nf&&c.gold>=cost;
+  dlg(`<h2>🌙 The Twin Crescents</h2><p>"A Shade came to me once with a pair of blades that drank the dark. I could make them drink fire instead. Bring me a <b>Heartforged Nightfang</b> and ${cost} gold, and I will cut you the <b class="t5">Twin Crescents of the Blood Moon</b>."</p>
+    <p style="color:var(--dim);font-size:13px">Shade only · level 60 · ${nf?'you have a Heartforged Nightfang':'you need a Heartforged Nightfang (the Heartforge can make one from Nightfang)'} · your gold: ${c.gold}. The Crescents can also drop from Vyrathos, the Tyrant Reborn.</p>
+    <div class="btns"><button id="crForge" ${can?'':'disabled'}>Forge the Crescents · ${cost} gold</button><button id="bk">Back</button></div>`);
+  $('bk').onclick=()=>talk(n);
+  $('crForge').onclick=()=>{ if(!can) return; c.gold-=cost; const it=crescentBlades();
+    if(c.eq.weapon===nf) c.eq.weapon=it; else { const i=c.inv.indexOf(nf); if(i>=0) c.inv[i]=it; }
+    try{ recalc(); renderInv&&renderInv(); }catch(e){} persist(); sendPresence(true); closeDlg(); banner('MYTHIC LEGENDARY','Twin Crescents of the Blood Moon','win'); sfx('legend');
+    chatLine('Ignis cuts the Twin Crescents of the Blood Moon. Their edges burn red.','c-loot t5'); }; }
+RSVC.ignis=[...(RSVC.ignis||[]),['crescent','🌙 The Twin Crescents (Shade legendary)']];
+{ const _ra=raidActs; raidActs=function(n){ return {..._ra(n),crescent:()=>openCrescent(n)}; }; }
+{ const _lf=lootFor; lootFor=function(m){ const r=_lf.apply(this,arguments); try{ const c=me&&me.c; if(m&&m.t&&m.t.key==='tyrantrb'&&c&&c.cls==='assassin'&&Math.random()<.1&&![c.eq.weapon,...(c.inv||[])].some(it=>it&&it.mythic)){
+    giveItem(crescentBlades(),'A mythic legendary'); setTimeout(()=>{ banner('MYTHIC LEGENDARY','Twin Crescents of the Blood Moon','win'); sfx('legend'); },1200); chatLine('The Twin Crescents of the Blood Moon fall from the Tyrant!','c-loot t5'); persist(); } }catch(e){} return r; }; }
+function drawCrescent(L,o,t){ const st=[.24,.07,.08], edge=[1,.14,.08], gold=[.95,.72,.32], R=.46, cx=-.14;
+  P(GEO.cyl,.05,.32,.05,[.12,.06,.06],0,0,0,0); for(let k=0;k<4;k++) P(GEO.cyl,.056,.02,.056,gold,.3,0,-.12+k*.08,0);
+  for(const s of [-1,1]) P(GEO.box,.2,.05,.03,st,.2,.08,s*.15,0);
+  const N=13, a0=-1.35, a1=1.35;
+  for(let k=0;k<N;k++){ const u=k/(N-1), a=a0+(a1-a0)*u, x=cx+R*Math.cos(a), y=R*Math.sin(a), w=.03+.09*Math.pow(Math.sin(u*Math.PI),.8), sl=(a1-a0)/(N-1)*R*1.12;
+    mpush(); mtr(x,y,0); mrz(Math.atan2(Math.cos(a),-Math.sin(a))); P(GEO.box,sl,w,.03,st,.25,0,-w*.15,0); P(GEO.box,sl,.016,.036,edge,2.6+Math.sin(t*4+k)*.5,0,w*.42,0); mpop(); }
+  for(const a of [-.75,0,.75]){ const x=cx+(R+.04)*Math.cos(a), y=(R+.04)*Math.sin(a); mpush(); mtr(x,y,0); mrz(a-Math.PI/2); P(GEO.cone,.05,.14,.025,st,.3,0,.07,0); P(GEO.cone,.02,.12,.03,edge,2.2,0,.07,0); mpop(); }
+  for(const s of [-1,1]){ const x=cx+R*Math.cos(s*1.35), y=R*Math.sin(s*1.35); mpush(); mtr(x,y,0); mrz(s>0?-.3:Math.PI+.3); P(GEO.cone,.04,.16,.02,edge,2.4,0,.08,0); mpop(); }
+  P(GEO.sph,.06,.06,.04,edge,3,.0,0,.03);
+  if(Math.random()<.35) emitTip('#ff3a20',cx+R*Math.cos(Math.random()*2.6-1.3),(Math.random()-.5)*.8,0);
+  addLight(o.x,o.y+1.1,o.z,3.2,[1,.2,.1]); }
+{ const _dgw=drawGearWeapon; drawGearWeapon=function(w,L,o,t){ if(w==='nightfang'&&L&&L.glaive){ const md=MATD; MATD=0; try{ drawCrescent(L,o,t); return true; } finally{ MATD=md; } } const r=_dgw(w,L,o,t);
+    if(r&&L&&(L.wtier|0)>=5&&Math.random()<.25) emitTip(L.wglowHex||'#ff6a2a',(Math.random()-.5)*.1,.3+Math.random()*.6,0); return r; }; }
+
+/* ---------- gear that grows grander every ten levels from 20 to 60 ----------
+   Every item's look now carries its level tier: 1 = levels 20–29 (tempered), 2 = 30s (runed), 3 = 40s (arcane), 4 = 50s (molten), 5 = level 60 (heartfire).
+   Armour gains trim and studs, then a gorget and chest crest, then winged pauldrons and a back sigil, then orbiting runes and flame horns and dark
+   endgame plate, and at 60 wings of heartfire and a crown of flame. Weapons glow brighter tier by tier and burn at 60. */
+const GTIER=[null,{trim:[.86,.72,.42],glow:[.95,.8,.5]},{trim:[.78,.84,.96],glow:[.45,.78,1]},{trim:[.84,.68,1],glow:[.78,.45,1]},{trim:[1,.78,.38],glow:[1,.55,.15]},{trim:[1,.86,.5],glow:[1,.3,.1]}];
+const GT_HEX=c=>'#'+c.map(v=>Math.round(Math.min(1,v)*255).toString(16).padStart(2,'0')).join('');
+function itemTier(it){ const lv=(it&&it.lv)|0; return lv>=60?5:lv>=50?4:lv>=40?3:lv>=30?2:lv>=20?1:0; }
+{ const _gv=gearVis; gearVis=function(it){ const s=_gv(it); if(!s) return s; return s+'|'+itemTier(it)+(it.mythic?'m':''); }; }
+function gvTier(s){ const p=String(s||'').split('|'); return p.length>=6?(parseInt(p[5])||0):0; }
+function applyTier(L,tA,tW,myth,cls,wLeg){ const keep=cls==='witchdoctor'||cls==='druid';
+  if(tA){ const G=GTIER[tA]; L.tier=tA; L.tierG=G.glow; L.trim=G.trim; L.gearX=true;
+    if(tA>=2){ L.gem=G.glow; if(L.pauld) L.spikes=true; if(!L.cape&&!keep) L.cape=(L.tabard||L.robe||L.torso||[.3,.12,.1]).map(v=>v*.7); }
+    if(tA>=3){ L.rune=G.glow; L.aura=GT_HEX(G.glow); }
+    if(tA>=4&&!L.ashen&&!keep){ const dk=tA>=5?[.17,.12,.13]:[.2,.19,.25], cloth=tA>=5?[.5,.06,.06]:[.14,.11,.34];
+      if(L.metal){ for(const k of ['metal','pauld','torso','arms','gloves','boots']) if(L[k]) L[k]=dk.map(v=>v*(k==='pauld'?1.18:k==='boots'?.85:1)); L.legs=dk.map(v=>v*.75); METALS.add(L.metal); if(L.pauld) METALS.add(L.pauld); }
+      else if(!L.robe){ const lk=[.16,.12,.12]; L.torso=lk; L.arms=lk.map(v=>v*.92); L.legs=lk.map(v=>v*.8); L.boots=lk.map(v=>v*.7); L.gloves=lk.map(v=>v*.7); if(L.pauld) L.pauld=lk.map(v=>v*1.2); LEATHERS.add(lk); }
+      if(L.tabard) L.tabard=cloth; if(L.robe){ L.robe=cloth; L.torso=cloth; L.arms=cloth; } if(L.hood) L.hood=cloth.map(v=>v*.85); if(L.mantle) L.mantle=cloth.map(v=>v*.7); if(L.hat) L.hat=cloth.map(v=>v*.7);
+      L.cape=cloth.map(v=>v*.85); CLOTHS.add(cloth); CLOTHS.add(L.cape); } }
+  if(tW){ L.wtier=tW; if(tW>=2&&!wLeg){ L.wglow=GTIER[tW].glow; L.wglowHex=GT_HEX(GTIER[tW].glow); } L.wup=Math.max(L.wup||0,[0,0,2,4,7,10][tW]); if(tW>=4&&L.wcol) L.wcol=tW>=5?[.3,.22,.22]:[.34,.33,.4]; }
+  if(myth) L.glaive=1; }
+{ const _pl=playerLook; playerLook=function(cls,u,gv){ const L=_pl(cls,u,gv); if(!gv||L===LOOK[cls]||L._tierOk) return L; const tA=gvTier(gv[1]), tW=gvTier(gv[0]), myth=/\|\d+m$/.test(gv[0]||'');
+    if(tA||tW||myth) applyTier(L,tA,tW,myth,cls,/^L/.test(gv[0]||'')); L._tierOk=1; return L; }; }
+function tierExtras(L,o,t,e){ const T=L.tier|0; if(!T) return; const G=L.tierG, tr=L.trim||[.9,.75,.4], pu=1.2+Math.sin(t*2.6+(o.x||0))*.5;
+  for(const s of [-1,1]) P(GEO.sph,.055,.055,.055,tr,e+.3,.02,.76,s*.3);
+  P(GEO.box,.03,.07,.12,tr,e+.3,.215,.02,0);
+  if(T>=2){ P(GEO.cyl,.4,.04,.48,tr,e+.15,-.01,.79,0); mpush(); mtr(.228,.46,0); mrx(.785); P(GEO.box,.02,.11,.11,tr,e+.3); P(GEO.box,.026,.06,.06,G,pu+.6); mpop(); }
+  if(T>=3){ for(const s of [-1,1]){ mpush(); mtr(-.02,.73,s*.37); mrx(-s*.5); P(GEO.box,.36,.04,.21,tr,e+.2,0,0,0); P(GEO.box,.38,.016,.22,G,pu,0,.026,0);
+      for(let k=0;k<2;k++){ mpush(); mtr(-.07+k*.13,.04,s*.04); P(GEO.cone,.06,.22,.06,tr,e+.3,0,.1,0); mpop(); } mpop(); }
+    mpush(); mtr(-.21,.45,0); mrz(Math.PI/2); P(GEO.cyl,.24,.02,.24,tr,e+.2); P(GEO.cyl,.15,.026,.15,G,pu); mpop(); }
+  if(T>=4){ for(let k=0;k<3;k++){ const a=t*1.6+k*2.094+(o.x||0); P(GEO.sph,.065,.065,.065,G,2.6,Math.cos(a)*.56,.55+Math.sin(t*2+k)*.12,Math.sin(a)*.56); }
+    for(const s of [-1,1]){ mpush(); mtr(-.04,.83,s*.35); mrx(-s*.35); mrz(-.3); P(GEO.cone,.075,.4,.075,G,1.6+pu*.4,0,.19,0); mpop(); }
+    if(Math.random()<.08) burst3(o.x,o.y+1.4,o.z,L.aura||'#ffa040',1,.5,{glow:true,up:1}); }
+  if(T>=5){ for(const s of [-1,1]){ mpush(); mtr(-.24,.62,s*.12); mrx(-s*(.5+Math.sin(t*2.2+(o.x||0))*.18)); P(GEO.wing,.98,.8,.98*s,[1,.3,.08],1.5,0,0,0,.72); P(GEO.wing,.64,.8,.64*s,[1,.85,.45],2,.04,.02,0,.55); mpop(); }
+    for(let k=0;k<7;k++){ const a=k/7*6.283+t*.6; P(GEO.cone,.05,.13+.04*Math.sin(t*5+k),.05,[1,.7,.3],2.4,Math.cos(a)*.15,1.3,Math.sin(a)*.15); }
+    addLight(o.x,o.y+1.4,o.z,4,[1,.45,.15]); } }
+{ const _ge=gearExtras; gearExtras=function(L,o,t,e){ _ge(L,o,t,e); if(L.tier) tierExtras(L,o,t,e); }; }
+
 /* v2.89: three more dungeons: the Rootfire Warrens, the Skyforge Vaults and the Hall of First Champions */
 LOOK.gnarlroot={...LOOK.colossus,scale:1.25,eyes:[1,.55,.15]};
 LOOK.orsk={...LOOK.pyrebrute,scale:1.45,eyes:[1,.7,.2]};
@@ -14185,7 +14292,7 @@ function update(dt){
     const back=f<0&&!s;
     me.moving=!!(mx||my)&&!rooted;
     if(mx||my){ const ft=(me.faceLockU>t&&me.faceLockA!=null)?me.faceLockA:(back?yaw:Math.atan2(my,mx)); me.face=me.faceLockU>t?ft:turnToward(me.face,ft,dt*(me.mounted?MOVE_TUNE.turnMount:MOVE_TUNE.turnFoot)); }
-    if(me.moving){ const l=Math.hypot(mx,my), swm=isSwimming(), wade=!swm&&!me.mounted&&isWaterAt(me.x,me.y), sp=(back?95:155)*(me.walking&&!back?.42:1)*(wade?.85:1)*(me.mounted?MOUNTS[me.mounted].speed:1)*(swm?.6:1)*(buffOn('swift')?1.2:1)*(gm.speed||1)*(1+TAL('spd'))*(1+songFx().spd)*(me.stealth?.82+TAL('stspd'):1)*dt; { me._spRef=sp/dt; let tx=mx/l*sp/dt, ty=my/l*sp/dt; if(me.mounted){ const r=mountSteer(tx,ty,back); tx=r[0]; ty=r[1]; } const k=1-Math.exp(-dt*moveAccel(me.vx||0,me.vy||0,tx,ty)); me.vx=(me.vx||0)+(tx-(me.vx||0))*k; me.vy=(me.vy||0)+(ty-(me.vy||0))*k; if(me.mounted){ const fs=me.vx*Math.cos(me.face)+me.vy*Math.sin(me.face); me.vx=Math.cos(me.face)*fs; me.vy=Math.sin(me.face)*fs; } movePlayer(me,me.vx*dt,me.vy*dt,10); } me.stepT-=dt; if(me.stepT<=0){ me.stepT=me.mounted?.15:.3; if(!swm) footDust(me.x,me.y); } }
+    if(me.moving){ const l=Math.hypot(mx,my), swm=isSwimming(), wade=!swm&&!me.mounted&&isWaterAt(me.x,me.y), sp=(back?95:155)*(me.walking&&!back?.42:1)*(wade?.85:1)*(me.mounted?(swm&&MOUNTS[me.mounted].swim?MOUNTS[me.mounted].swim/.6:MOUNTS[me.mounted].speed):1)*(swm?.6:1)*(buffOn('swift')?1.2:1)*(gm.speed||1)*(1+TAL('spd'))*(1+songFx().spd)*(me.stealth?.82+TAL('stspd'):1)*dt; { me._spRef=sp/dt; let tx=mx/l*sp/dt, ty=my/l*sp/dt; if(me.mounted){ const r=mountSteer(tx,ty,back); tx=r[0]; ty=r[1]; } const k=1-Math.exp(-dt*moveAccel(me.vx||0,me.vy||0,tx,ty)); me.vx=(me.vx||0)+(tx-(me.vx||0))*k; me.vy=(me.vy||0)+(ty-(me.vy||0))*k; if(me.mounted){ const fs=me.vx*Math.cos(me.face)+me.vy*Math.sin(me.face); me.vx=Math.cos(me.face)*fs; me.vy=Math.sin(me.face)*fs; } movePlayer(me,me.vx*dt,me.vy*dt,10); } me.stepT-=dt; if(me.stepT<=0){ me.stepT=me.mounted?.15:.3; if(!swm) footDust(me.x,me.y); } }
     else { if(!rooted&&!me.dead&&!me.dash&&Math.hypot(me.vx||0,me.vy||0)>8){ const k=Math.exp(-dt*(me.mounted?MOVE_TUNE.stopMount:MOVE_TUNE.stopFoot)); me.vx*=k; me.vy*=k; movePlayer(me,me.vx*dt,me.vy*dt,10); } else { me.vx=0; me.vy=0; } }
     if(!me.moving&&!me.dash){ const te=targetEnt(); if(te&&te.kind!=='n'&&!te.self&&(me.cast||me.auto)) me.face=Math.atan2(te.y-me.y,te.x-me.x); }
     if(me.jumpV||me.jumpH>0){ me.jumpV=(me.jumpV||0)-15*dt; me.jumpH=Math.max(0,(me.jumpH||0)+me.jumpV*dt); if(me.jumpH<=0){ me.jumpH=0; me.jumpV=0; footDust(me.x,me.y); if(me.jumpBuf&&now()-me.jumpBuf<.12){ me.jumpBuf=0; jump(); } } }
