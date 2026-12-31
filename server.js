@@ -113,10 +113,10 @@ function storeArmory(c, a) {
   const eq = {}; for (const s of ['weapon', 'armor', 'trinket']) { const it = a.eq && a.eq[s]; if (it && typeof it === 'object') eq[s] = { name: cleanStr(it.name, 48), rar: Math.max(0, Math.min(4, it.rar | 0)), slot: s, pow: it.pow | 0, sta: it.sta | 0, up: Math.min(9, it.up | 0), lv: it.lv | 0, leg: it.leg ? cleanStr(it.leg, 12) : null, desc: it.desc ? cleanStr(it.desc, 140) : null }; }
   const S = a.stats && typeof a.stats === 'object' ? a.stats : {}; const bosses = {}; for (const k in (S.bosses || {})) bosses[cleanStr(k, 16)] = S.bosses[k] | 0;
   const ach = {}; for (const k in (a.ach || {})) ach[cleanStr(k, 20)] = +a.ach[k] || 0;
-  armory[key] = { name, cls: cleanStr(a.cls, 10), lvl: Math.max(1, Math.min(20, a.lvl | 0)), xp: a.xp | 0, xpNeed: a.xpNeed | 0, gold: a.gold | 0, zone: cleanStr(a.zone, 10),
+  armory[key] = { name, cls: cleanStr(a.cls, 10), lvl: Math.max(1, Math.min(60, a.lvl | 0)), xp: a.xp | 0, xpNeed: a.xpNeed | 0, gold: a.gold | 0, zone: cleanStr(a.zone, 10),
     eq, hp: a.hp | 0, res: a.res | 0, pow: a.pow | 0, sta: a.sta | 0,
-    quests: (Array.isArray(a.quests) ? a.quests : []).slice(0, 80).map(q => cleanStr(q, 20)), disc: (Array.isArray(a.disc) ? a.disc : []).slice(0, 40).map(q => cleanStr(q, 20)),
-    mounts: (Array.isArray(a.mounts) ? a.mounts : []).slice(0, 10).map(n => n | 0), mount: a.mount | 0,
+    quests: (Array.isArray(a.quests) ? a.quests : []).slice(0, 400).map(q => cleanStr(q, 20)), disc: (Array.isArray(a.disc) ? a.disc : []).slice(0, 200).map(q => cleanStr(q, 20)),
+    mounts: (Array.isArray(a.mounts) ? a.mounts : []).slice(0, 16).map(n => n | 0), mount: a.mount | 0,
     stats: { kills: S.kills | 0, deaths: S.deaths | 0, gathered: S.gathered | 0, goldEarned: S.goldEarned | 0, legendary: S.legendary | 0, bosses }, ach,
     cos: { title: cleanStr(a.cos && a.cos.title, 20), wings: !!(a.cos && a.cos.wings), aura: !!(a.cos && a.cos.aura) },
     created: +a.created || 0, seen: Date.now(), online: true };
