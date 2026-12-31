@@ -116,7 +116,7 @@ function storeArmory(c, a) {
   armory[key] = { name, cls: cleanStr(a.cls, 10), lvl: Math.max(1, Math.min(60, a.lvl | 0)), xp: a.xp | 0, xpNeed: a.xpNeed | 0, gold: a.gold | 0, zone: cleanStr(a.zone, 10),
     eq, hp: a.hp | 0, res: a.res | 0, pow: a.pow | 0, sta: a.sta | 0,
     quests: (Array.isArray(a.quests) ? a.quests : []).slice(0, 400).map(q => cleanStr(q, 20)), disc: (Array.isArray(a.disc) ? a.disc : []).slice(0, 200).map(q => cleanStr(q, 20)),
-    mounts: (Array.isArray(a.mounts) ? a.mounts : []).slice(0, 16).map(n => n | 0), mount: a.mount | 0,
+    mounts: (Array.isArray(a.mounts) ? a.mounts : []).slice(0, 32).map(n => n | 0), mount: a.mount | 0,
     stats: { kills: S.kills | 0, deaths: S.deaths | 0, gathered: S.gathered | 0, goldEarned: S.goldEarned | 0, legendary: S.legendary | 0, bosses }, ach,
     cos: { title: cleanStr(a.cos && a.cos.title, 20), wings: !!(a.cos && a.cos.wings), aura: !!(a.cos && a.cos.aura) },
     created: +a.created || 0, seen: Date.now(), online: true };

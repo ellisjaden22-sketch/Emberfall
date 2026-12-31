@@ -1,9 +1,9 @@
 {
- "version": "v2.88",
- "title": "v2.88 — The Drowned Spires",
+ "version": "v2.89",
+ "title": "v2.89 — Three new dungeons, better mounts, tablet fixes",
  "date": "31 Dec 2026",
- "text": "A new dungeon for levels 23–25 (2–5 heroes) under the sunken towers of the Drowned Isles. Talk to Wenna at Saltmere Landing to go down (level 22+).\n\n• Three bosses: Captain Brine of the Drowned Watch, the Coral Colossus and Mother Tide, each with its own attack pattern.\n• Three new quests (from Wenna, then Old Marrow inside).\n• New Tidecaller gear set (3 pieces, level 25).\n• Rare mount: the Tidewalker, a 3% drop from Mother Tide.\n• Listed in the Dungeon Journal, and the level 20 signpost now points you there.\n\nThis fills the gap between the Drowned Isles and the Choir Undercroft, so every level from 20 to 30 now has a dungeon.",
+ "text": "Three new dungeons, so every stage of the road to 60 now has one (2–5 heroes each):\n• The Rootfire Warrens (levels 33–35): Commander Ysolde at the Scorchwood camp. Bosses: Gnarlroot, Kilnmaster Orsk, Cantor Ashe.\n• The Skyforge Vaults (levels 43–45): Captain Bryn at Skyhold. Bosses: Anvilheart, the Stormwing Matriarch, Hrothgar the Last Forgemaster.\n• The Hall of First Champions (levels 53–55): Sigrun at Sunset Camp. Bosses: Ser Maddox, the Gilded Lion, Lady Seraphine.\nEach has its own layout, three quests, a 3-piece gear set and a rare mount. All are in the Dungeon Journal, which is now sorted by level.\n\nMounts:\n• The Black Stallion is now the level 40 mount (1200 gold, much faster) and the Celestial Steed is the level 60 epic, sold by Ignis (5000 gold, fastest).\n• The Glasswind Courser and the Heartflame Charger take their old places as the cheap level 10 and 20 mounts at the stable.\n• Anyone who already owns a mount keeps it. The stable now lists mounts in level order.\n• Fixed the rider bouncing up and down when moving at an in-between speed (for example, holding the tablet move pad part-way).\n\nTablet: the move pad now sits just above the ability bar, so 1 and 2 are easy to tap.\n\nNew achievements for each new dungeon, the Drowned Spires, and all eight dungeons together.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-31T06:46:26Z"
+ "time": "2026-12-31T08:03:10Z"
 }

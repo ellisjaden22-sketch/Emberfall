@@ -403,7 +403,7 @@ body.touch canvas{touch-action:none}
   body.touch #menuBtns{display:none;top:74px;bottom:auto;right:calc(212px*var(--uis,1) + 22px);width:236px;flex-wrap:wrap;justify-content:flex-start;gap:6px;padding:10px;background:rgba(18,12,7,.94);border:1px solid rgba(224,180,90,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);z-index:17;transform:none;max-height:calc(100vh - 90px);overflow-y:auto}
   body.touch.menuOpen #menuBtns{display:flex}
   body.touch #touchBtns{bottom:12px;right:10px}
-  body.touch #joy{bottom:16px}
+  body.touch #joy{bottom:calc(96px*var(--uis,1) + 10px)}   /* v2.89: sits just above the ability bar so 1 and 2 stay free to tap */
   body.touch #chat{top:calc(70px*var(--uis,1) + 8px)} body.touch #chatlog{height:72px}
   body.touch #menuBtns button{flex:1 1 98px;min-height:40px;font-size:13px;padding:8px 6px}
   body.touch.menuOpen #menuTog{border-color:#ffd34a;box-shadow:0 0 12px rgba(255,210,80,.6)}

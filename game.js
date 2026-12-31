@@ -6,7 +6,7 @@
    The peer with the lowest label simulates monsters ("world host") and
    publishes them; others send their actions in their own presence.
    ===================================================================== */
-const VERSION = 288;
+const VERSION = 289;
 const TS = 32, MW = 1240, OWH = 292, MH = OWH+98, ISX0 = 448, VALE_X0 = 540, SCORCH_X0 = 640, DESERT_X0 = 740, PEAK_X0 = 840, VB_X0 = 940, EL_X0 = 1040, HF_X0 = 1140;   /* v2.45: 90 columns of open sea and islands east of Brinehaven (the Drowned Isles) */   /* v87: 70 rows of new land along the south (the Southlands) */
 const WS=2.4, TL={x:56,y:82,r:19}, TC={x:112,y:176};
 /* logical (old map) -> physical (new map), and back */
@@ -66,6 +66,9 @@ const ZONES={
   tcradle:{name:"The Tyrant's Cradle",sub:'Raid · Level 60 · 5–8 heroes'},
   hdepth:{name:'The Hollow Depths',sub:'Dungeon · Level 48–50 · 2–5 heroes'},
   ucroft:{name:'The Choir Undercroft',sub:'Dungeon · Level 28–30 · 2–5 heroes'},
+  rwarren:{name:"The Rootfire Warrens",sub:'Dungeon · Level 33–35 · 2–5 heroes'},
+  sforge:{name:"The Skyforge Vaults",sub:'Dungeon · Level 43–45 · 2–5 heroes'},
+  fchamp:{name:"The Hall of First Champions",sub:'Dungeon · Level 53–55 · 2–5 heroes'},
   sspire:{name:'The Drowned Spires',sub:'Dungeon · Level 23–25 · 2–5 heroes'},
   gtomb:{name:'The Glass Tombs',sub:'Dungeon · Level 37–40 · 2–5 heroes'},
   choir:{name:'The Hall of the Unsung',sub:'Dungeon · Level 60 · 3–5 heroes'},
@@ -73,6 +76,9 @@ const ZONES={
   arena:{name:'Bloodsand Arena',sub:'Free-for-all PvP · Level 5+'},
 };
 function zoneOf(tx,ty){
+  if(ty>=OWH2&&ty<OWH2+44&&tx>=RWX0&&tx<RWX0+120) return 'rwarren'; /* v2.89: The Rootfire Warrens dungeon */
+  if(ty>=OWH2&&ty<OWH2+44&&tx>=SFX0&&tx<SFX0+120) return 'sforge'; /* v2.89: The Skyforge Vaults dungeon */
+  if(ty>=OWH2&&ty<OWH2+44&&tx>=FCX0&&tx<FCX0+120) return 'fchamp'; /* v2.89: The Hall of First Champions dungeon */
   if(ty>=OWH&&tx>=SSX0&&tx<CHX0&&ty<OWH+44) return 'sspire'; /* v2.88: the Drowned Spires dungeon */
   if(ty>=OWH&&tx>=TCX0&&ty<OWH+44) return 'tcradle'; /* v2.79: the Tyrant's Cradle raid */
   if(ty>=OWH&&tx>=HDX0&&ty<OWH+44) return 'hdepth'; /* v2.76: the Hollow Depths dungeon */
@@ -113,7 +119,7 @@ const setT=(tx,ty,v)=>{ tx+=OFX|0; ty+=OFY|0; if(tx>=0&&ty>=0&&tx<MW&&ty<MH) map
 /* ---------- v22: the Sunken Vault, a level 10 dungeon carved below the overworld (rows OWH..MH) ---------- */
 const VAULT={OX:8,OY:OWH+3,range:60,gate:{x:(99.5+(VGO[0]|0))*TS,y:(48.75+(VGO[1]|0))*TS},start:{x:0,y:0},exit:{x:(99.5+(VGO[0]|0))*TS,y:(50.7+(VGO[1]|0))*TS},doors:[],boss:{},emptySince:0,hint:false};
 /* ---------- v57: Cinderhold raid, columns RX0..MW of the underground rows ---------- */
-const RX0=158, SSX0=452, CHX0=600, GTX0=740, UCX0=860, HDX0=980, TCX0=1100;
+const RX0=158, OWH2=OWH+48, RWX0=640, SFX0=840, FCX0=1040, SSX0=452, CHX0=600, GTX0=740, UCX0=860, HDX0=980, TCX0=1100;
 /* ---------- v1.08: the Ashen Rift (Ember Runs), a long burning fissure in the free rows below Cinderhold ---------- */
 const RIFT={x0:233,x1:333,y0:OWH+71,y1:OWH+95,runT:720,chan:5,minLv:10,cap:30,rot:150,
   halls:[{x:238,rx:4,ry:5},{x:251,rx:5,ry:5},{x:264,rx:5,ry:6},{x:277,rx:5,ry:6},{x:290,rx:5,ry:5},{x:303,rx:5,ry:6},{x:316,rx:5,ry:5},{x:328,rx:5,ry:7}],
@@ -1176,6 +1182,9 @@ MOUNTS[13]={name:'Ember-Bound Destrier',col:[.12,.07,.05],mane:[1,.45,.1],cost:0
 MOUNTS[14]={name:'Unsung Steed',col:[.62,.58,.78],mane:[.92,.88,1],cost:0,speed:3.0,lvl:58,armor:true,drop:'The Unsung (Hall of the Unsung)'};
 MOUNTS[9]={name:'Heartflame Charger',col:[.14,.06,.04],mane:[1,.5,.08],cost:5000,speed:3.0,lvl:60,armor:true,seller:'ember'}; /* the epic mount at 60 */
 MOUNTS[7]={name:'Piggy Smallz',col:[.5,.34,.28],mane:[.28,.19,.15],cost:1500,speed:1.8,lvl:10,pig:true,lift:.5};   /* the rider sits lower on the pig than on a horse */
+/* v2.89: the sculpted steeds are the prized late mounts. The Black Stallion takes the Glasswind Courser's place (level 40) and the Celestial Steed
+   becomes the level 60 epic sold by Ignis; the drawn Courser and Heartflame Charger take their old early places at the stable. Owners keep what they have. */
+{ const SW=(a,b)=>{ const A=MOUNTS[a], B=MOUNTS[b]; for(const k of ['cost','speed','lvl','seller']){ const t=A[k]; A[k]=B[k]; B[k]=t; if(A[k]===undefined) delete A[k]; if(B[k]===undefined) delete B[k]; } }; SW(1,8); SW(4,9); }
 
 /* where a fixed-position monster stands on the bigger map */
 function posW(mt){ const [x,y]=mt.pos; if(y>=112) return [x,y+OWH-112]; const k=mt.key; if(k==='lich'||/^lich|crypt/.test(k)||(x>=130&&x<=150&&y>=8&&y<=24)) return [x+CRO[0],y+CRO[1]]; if(k==='hking') return [x+RUO[0],y+RUO[1]]; if(k==='sigrun'){ try{ const q=findOpen(x+RUO[0],y+RUO[1]); return [q[0],q[1]]; }catch(e){ return [x+RUO[0],y+RUO[1]]; } } if(x===56&&y===9) return [LAIR.x,LAIR.y]; return WP(x,y); }
@@ -1288,6 +1297,9 @@ MOBT.push({...MOBT.find(m=>m.key==='boar'),lv:[2,3],n:4,south:true},{...MOBT.fin
 }
 /* ====================== v2.58: THE CHOIR HALL. A level-60 dungeon under the Heart ====================== */
 const CH={OX:CHX0+20,OY:OWH+4,start:{x:0,y:0},rooms:{}};
+const inWarren=(px,py)=>py>=OWH2*TS&&py<(OWH2+44)*TS&&px>=RWX0*TS&&px<(RWX0+120)*TS;
+const inForge=(px,py)=>py>=OWH2*TS&&py<(OWH2+44)*TS&&px>=SFX0*TS&&px<(SFX0+120)*TS;
+const inChamp=(px,py)=>py>=OWH2*TS&&py<(OWH2+44)*TS&&px>=FCX0*TS&&px<(FCX0+120)*TS;
 const inSpire=(px,py)=>py>=OWH*TS&&py<(OWH+44)*TS&&px>=SSX0*TS&&px<CHX0*TS;
 const inChoir=(px,py)=>py>=OWH*TS&&py<(OWH+44)*TS&&px>=CHX0*TS&&px<GTX0*TS;
 const inTomb=(px,py)=>py>=OWH*TS&&py<(OWH+44)*TS&&px>=GTX0*TS&&px<UCX0*TS;
@@ -1460,6 +1472,84 @@ const SS={OX:SSX0+10,OY:OWH+4,start:{x:0,y:0},rooms:{}};
   {zone:Z,key:'coralcol',name:'The Coral Colossus',lv:[25,25],hp:36000,hpL:0,dmg:70,dmgL:0,spd:70,rng:230,as:2.1,aggro:240,r:16,col:'#ffe0a0',n:1,elite:true,boss:true,resp:420,spots:[W(57,19)]},
   {zone:Z,key:'ssstorm',look:'stormcaller',name:'Tide-Caller',lv:[24,24],hp:2200,hpL:0,dmg:54,dmgL:0,spd:80,rng:40,as:1.6,aggro:220,r:17,col:'#a8d8e8',n:6,resp:240,sp:{k:'poison',cd:9},spots:[W(78,13),W(78,25),W(84,10),W(84,28),W(90,13),W(90,25)]},
   {zone:Z,key:'tidemother',name:'Mother Tide',lv:[25,25],hp:44000,hpL:0,dmg:72,dmgL:0,spd:66,rng:230,ranged:true,proj:1,light:'#8ae8ff',as:2.3,aggro:260,r:16,col:'#8ae8ff',n:1,elite:true,boss:true,resp:600,spots:[W(86,19)]});
+}
+/* ====================== v2.89: THE ROOTFIRE WARRENS. A level 33–35 dungeon beneath the Scorchwood ====================== */
+const RW={OX:RWX0+10,OY:OWH2+2,start:{x:0,y:0},rooms:{}};
+(function carveWarren(){ const F=(x,y,t)=>setT(RW.OX+x,RW.OY+y,t), rect=(x0,y0,x1,y1,t)=>{ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) F(x,y,t??T.DFLOOR); },
+    circ=(cx,cy,r,t)=>{ for(let y=Math.floor(cy-r);y<=Math.ceil(cy+r);y++)for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) if(Math.hypot(x-cx,y-cy)<=r) F(x,y,t??T.DFLOOR); },
+    line=(x0,y0,x1,y1,w)=>{ const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2); for(let i=0;i<=n;i++) circ(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,w); };
+  circ(6,19,4.5);                                           /* the Burrow Mouth */
+  line(10,19,18,15,1.7);
+  circ(26,14,9); for(const [x,y] of [[21,9],[31,9],[20,18],[32,17],[26,6]]) F(x,y,T.COLUMN);   /* the Root Hall */
+  line(30,21,39,27,1.7);
+  rect(37,24,57,36); for(const [x,y] of [[42,27],[51,27],[42,32],[51,32]]) rect(x,y,x+1,y+1,T.LAVA);   /* the Kiln */
+  line(56,27,68,17,1.7);
+  circ(78,15,10.5); for(let a=0;a<64;a++){ if(a%16<4) continue; const g=a/64*Math.PI*2; F(Math.round(78+Math.cos(g)*7),Math.round(15+Math.sin(g)*7),T.LAVA); }   /* the Ember Throne */
+  for(let y=OWH2;y<OWH2+44;y++)for(let x=RWX0;x<RWX0+120;x++){ if(tAt(x,y)!==T.VOID) continue; let open=false;
+    for(let dy=-1;dy<=1&&!open;dy++)for(let dx=-1;dx<=1;dx++){ if(y+dy<OWH2) continue; const n=tAt(x+dx,y+dy); if(n!==T.VOID&&n!==T.DWALL&&n!==T.ROCK&&n!=null){ open=true; break; } }
+    if(open) setT(x,y,T.DWALL); }
+  RW.start={x:(RW.OX+6+.5)*TS,y:(RW.OY+19+.5)*TS}; RW.rooms={hall:[RW.OX+26,RW.OY+14],kiln:[RW.OX+47,RW.OY+30],throne:[RW.OX+78,RW.OY+15]}; })();
+{ const Z='rwarren', W=(x,y)=>findOpen(RW.OX+x,RW.OY+y);
+  MOBT.push(
+  {zone:Z,key:'rwhound',look:'scorchwolf',name:'Warren Hound',lv:[33,33],hp:4200,hpL:0,dmg:84,dmgL:0,spd:90,rng:40,as:2.0,aggro:200,r:15,col:'#e0703a',n:6,resp:240,spots:[W(20,12),W(20,16),W(24,8),W(28,8),W(32,13),W(30,18)]},
+  {zone:Z,key:'rwacolyte',look:'flamecaller',name:'Kiln Acolyte',lv:[33,33],hp:3800,hpL:0,dmg:88,dmgL:0,spd:70,rng:220,as:2.3,aggro:220,r:14,col:'#ffa040',n:4,ranged:true,proj:1,light:'#ffa040',resp:240,sp:{k:'poison',cd:8},spots:[W(22,20),W(30,8),W(19,14),W(33,14)]},
+  {zone:Z,key:'gnarlroot',name:'Gnarlroot, the Smouldering Elder',lv:[34,34],hp:52000,hpL:0,dmg:104,dmgL:0,spd:58,rng:62,as:2.5,aggro:240,r:26,col:'#c8602a',n:1,elite:true,boss:true,resp:420,spots:[W(26,14)]},
+  {zone:Z,key:'rwbrute',look:'pyrebrute',name:'Kiln Brute',lv:[34,34],hp:5000,hpL:0,dmg:92,dmgL:0,spd:76,rng:40,as:1.8,aggro:200,r:15,col:'#d86a30',n:4,resp:240,sp:{k:'leap',cd:10,r:70,delay:1,mul:1.25},spots:[W(40,26),W(54,26),W(40,34),W(54,34)]},
+  {zone:Z,key:'orsk',name:'Kilnmaster Orsk',lv:[35,35],hp:58000,hpL:0,dmg:108,dmgL:0,spd:64,rng:66,as:2.3,aggro:240,r:26,col:'#ff8a3a',n:1,elite:true,boss:true,resp:420,spots:[W(47,30)]},
+  {zone:Z,key:'rwspark',look:'cinderwisp',name:'Root Spark',lv:[34,34],hp:3600,hpL:0,dmg:84,dmgL:0,spd:80,rng:40,as:1.6,aggro:220,r:17,col:'#ffb050',n:6,resp:240,sp:{k:'poison',cd:9},spots:[W(72,10),W(72,20),W(78,6),W(78,24),W(84,10),W(84,20)]},
+  {zone:Z,key:'ashe',name:'Cantor Ashe, Voice of Cinders',lv:[35,35],hp:70000,hpL:0,dmg:112,dmgL:0,spd:66,rng:230,ranged:true,proj:1,light:'#ffc070',as:2.3,aggro:260,r:16,col:'#ffc070',n:1,elite:true,boss:true,resp:600,spots:[W(78,15)]});
+}
+/* ====================== v2.89: THE SKYFORGE VAULTS. A level 43–45 dungeon beneath the Riven Peaks ====================== */
+const SF={OX:SFX0+10,OY:OWH2+2,start:{x:0,y:0},rooms:{}};
+(function carveForge(){ const F=(x,y,t)=>setT(SF.OX+x,SF.OY+y,t), rect=(x0,y0,x1,y1,t)=>{ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) F(x,y,t??T.DFLOOR); },
+    circ=(cx,cy,r,t)=>{ for(let y=Math.floor(cy-r);y<=Math.ceil(cy+r);y++)for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) if(Math.hypot(x-cx,y-cy)<=r) F(x,y,t??T.DFLOOR); },
+    line=(x0,y0,x1,y1,w)=>{ const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2); for(let i=0;i<=n;i++) circ(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,w); };
+  rect(2,16,9,22);                                          /* the Vault Door */
+  rect(10,18,30,20);                                        /* the Anvil Road */
+  rect(31,8,53,30); rect(35,13,49,13,T.LAVA); rect(35,25,49,25,T.LAVA); for(const [x,y] of [[38,10],[46,10],[38,28],[46,28]]) F(x,y,T.COLUMN);   /* the Forge Floor */
+  line(53,14,66,9,1.7);
+  circ(72,9,7.5); for(let a=0;a<6;a++) F(Math.round(72+Math.cos(a*1.047)*5),Math.round(9+Math.sin(a*1.047)*5),T.COLUMN);   /* the Storm Gallery */
+  line(75,15,82,22,1.7);
+  circ(86,29,10); circ(86,29,2.2,T.ICE);                    /* the Great Bellows */
+  for(let y=OWH2;y<OWH2+44;y++)for(let x=SFX0;x<SFX0+120;x++){ if(tAt(x,y)!==T.VOID) continue; let open=false;
+    for(let dy=-1;dy<=1&&!open;dy++)for(let dx=-1;dx<=1;dx++){ if(y+dy<OWH2) continue; const n=tAt(x+dx,y+dy); if(n!==T.VOID&&n!==T.DWALL&&n!==T.ROCK&&n!=null){ open=true; break; } }
+    if(open) setT(x,y,T.DWALL); }
+  SF.start={x:(SF.OX+5.5+.5)*TS,y:(SF.OY+19+.5)*TS}; SF.rooms={floor:[SF.OX+42,SF.OY+19],gallery:[SF.OX+72,SF.OY+9],bellows:[SF.OX+86,SF.OY+29]}; })();
+{ const Z='sforge', W=(x,y)=>findOpen(SF.OX+x,SF.OY+y);
+  MOBT.push(
+  {zone:Z,key:'sfwarden',look:'forgeghost',name:'Vault Warden',lv:[43,43],hp:6200,hpL:0,dmg:110,dmgL:0,spd:62,rng:40,as:2.0,aggro:200,r:15,col:'#9ab8e0',n:6,resp:240,spots:[W(33,10),W(33,28),W(51,10),W(51,28),W(42,10),W(42,28)]},
+  {zone:Z,key:'sfwright',look:'stormsinger',name:'Choir Stormwright',lv:[43,43],hp:5600,hpL:0,dmg:114,dmgL:0,spd:70,rng:220,as:2.3,aggro:220,r:14,col:'#a0c8ff',n:4,ranged:true,proj:1,light:'#a0c8ff',resp:240,sp:{k:'poison',cd:8},spots:[W(24,19),W(36,16),W(36,22),W(48,16)]},
+  {zone:Z,key:'anvilheart',look:'stoneling',name:'Anvilheart',lv:[44,44],hp:76000,hpL:0,dmg:132,dmgL:0,spd:58,rng:62,as:2.5,aggro:240,r:26,col:'#b0a090',n:1,elite:true,boss:true,resp:420,spots:[W(42,19)]},
+  {zone:Z,key:'sfharpy',look:'harpy',name:'Vault Harpy',lv:[44,44],hp:6400,hpL:0,dmg:116,dmgL:0,spd:76,rng:40,as:1.8,aggro:200,r:15,col:'#8890a8',n:4,resp:240,sp:{k:'leap',cd:10,r:70,delay:1,mul:1.25},spots:[W(67,6),W(77,6),W(67,12),W(77,12)]},
+  {zone:Z,key:'stormwing',name:'The Stormwing Matriarch',lv:[45,45],hp:86000,hpL:0,dmg:136,dmgL:0,spd:64,rng:66,as:2.3,aggro:240,r:26,col:'#b8c8ff',n:1,elite:true,boss:true,resp:420,spots:[W(72,9)]},
+  {zone:Z,key:'sfconstruct',look:'obsidianbrute',name:'Forge Construct',lv:[44,44],hp:7000,hpL:0,dmg:112,dmgL:0,spd:60,rng:40,as:1.6,aggro:220,r:17,col:'#c87a3a',n:6,resp:240,spots:[W(80,24),W(92,24),W(80,34),W(92,34),W(86,21),W(86,37)]},
+  {zone:Z,key:'forgemaster',name:'Hrothgar, the Last Forgemaster',lv:[45,45],hp:100000,hpL:0,dmg:142,dmgL:0,spd:66,rng:230,ranged:true,proj:1,light:'#ffb060',as:2.3,aggro:260,r:16,col:'#ffb060',n:1,elite:true,boss:true,resp:600,spots:[W(86,29)]});
+}
+/* ====================== v2.89: THE HALL OF FIRST CHAMPIONS. A level 53–55 dungeon beneath the Emberlands ====================== */
+const FC={OX:FCX0+10,OY:OWH2+2,start:{x:0,y:0},rooms:{}};
+(function carveChamp(){ const F=(x,y,t)=>setT(FC.OX+x,FC.OY+y,t), rect=(x0,y0,x1,y1,t)=>{ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) F(x,y,t??T.DFLOOR); },
+    circ=(cx,cy,r,t)=>{ for(let y=Math.floor(cy-r);y<=Math.ceil(cy+r);y++)for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) if(Math.hypot(x-cx,y-cy)<=r) F(x,y,t??T.DFLOOR); },
+    line=(x0,y0,x1,y1,w)=>{ const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2); for(let i=0;i<=n;i++) circ(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,w); };
+  rect(2,16,9,22);                                          /* the Squires' Stair */
+  rect(10,18,15,20);
+  rect(16,5,34,33); for(const x of [19,31]) for(let y=8;y<=30;y+=4) F(x,y,T.COLUMN);   /* the Hall of Oaths */
+  rect(35,18,41,20);
+  circ(52,19,10); circ(52,19,2,T.ICE);                     /* the Lion Court */
+  rect(62,18,68,20);
+  rect(69,15,99,23); rect(80,4,88,34); circ(84,19,2.2,T.ICE);   /* the Last Light */
+  for(let y=OWH2;y<OWH2+44;y++)for(let x=FCX0;x<FCX0+120;x++){ if(tAt(x,y)!==T.VOID) continue; let open=false;
+    for(let dy=-1;dy<=1&&!open;dy++)for(let dx=-1;dx<=1;dx++){ if(y+dy<OWH2) continue; const n=tAt(x+dx,y+dy); if(n!==T.VOID&&n!==T.DWALL&&n!==T.ROCK&&n!=null){ open=true; break; } }
+    if(open) setT(x,y,T.DWALL); }
+  FC.start={x:(FC.OX+5.5+.5)*TS,y:(FC.OY+19+.5)*TS}; FC.rooms={oaths:[FC.OX+25,FC.OY+19],court:[FC.OX+52,FC.OY+19],light:[FC.OX+84,FC.OY+19]}; })();
+{ const Z='fchamp', W=(x,y)=>findOpen(FC.OX+x,FC.OY+y);
+  MOBT.push(
+  {zone:Z,key:'fcfallen',look:'lostkindled',name:'Fallen Champion',lv:[53,53],hp:10000,hpL:0,dmg:138,dmgL:0,spd:62,rng:40,as:2.0,aggro:200,r:15,col:'#e0b860',n:6,resp:240,spots:[W(22,8),W(28,8),W(22,30),W(28,30),W(25,12),W(25,26)]},
+  {zone:Z,key:'fcherald',look:'elchoir',name:'Choir Herald',lv:[53,53],hp:9000,hpL:0,dmg:142,dmgL:0,spd:70,rng:220,as:2.3,aggro:220,r:14,col:'#ffe6a0',n:4,ranged:true,proj:1,light:'#ffe6a0',resp:240,sp:{k:'poison',cd:8},spots:[W(32,10),W(32,28),W(18,10),W(18,28)]},
+  {zone:Z,key:'maddox',name:'Ser Maddox the Oathsworn',lv:[54,54],hp:120000,hpL:0,dmg:160,dmgL:0,spd:58,rng:62,as:2.5,aggro:240,r:26,col:'#e8c070',n:1,elite:true,boss:true,resp:420,spots:[W(25,19)]},
+  {zone:Z,key:'fclion',look:'sunlion',name:'Bastion Lion',lv:[54,54],hp:10500,hpL:0,dmg:144,dmgL:0,spd:76,rng:40,as:1.8,aggro:200,r:15,col:'#f0b040',n:4,resp:240,sp:{k:'leap',cd:10,r:70,delay:1,mul:1.25},spots:[W(46,13),W(58,13),W(46,25),W(58,25)]},
+  {zone:Z,key:'gildedlion',look:'sunlion',name:'The Gilded Lion',lv:[55,55],hp:135000,hpL:0,dmg:166,dmgL:0,spd:64,rng:66,as:2.3,aggro:240,r:26,col:'#ffd060',n:1,elite:true,boss:true,resp:420,spots:[W(52,15)]},
+  {zone:Z,key:'fcspark',look:'cinderwisp',name:'Oath Spark',lv:[54,54],hp:8500,hpL:0,dmg:138,dmgL:0,spd:80,rng:40,as:1.6,aggro:220,r:17,col:'#ffe080',n:6,resp:240,sp:{k:'poison',cd:9},spots:[W(72,17),W(72,21),W(96,17),W(96,21),W(84,6),W(84,32)]},
+  {zone:Z,key:'seraphine',name:'Lady Seraphine, the Last Light',lv:[55,55],hp:160000,hpL:0,dmg:172,dmgL:0,spd:66,rng:230,ranged:true,proj:1,light:'#fff0c0',as:2.3,aggro:260,r:16,col:'#fff0c0',n:1,elite:true,boss:true,resp:600,spots:[W(84,19)]});
 }
 /* v2.72: rebalance every monster above level 20 (the road to 60, the Hall of the Unsung and the world boss) so a fight takes about as long as it does at level 20:
    their health had been growing about three times faster than a hero's damage. Measured with rec/ttk.js. */
@@ -2056,7 +2146,7 @@ function takeDamage(amt,mob,vis){ if(me&&amt>0){ me.hurtT=now(); me.hurtK=clamp(
 function healMe(amt,from){ if(me.dead) return; const before=me.hp; me.hp=Math.min(me.mhp,me.hp+amt); const h=Math.round(me.hp-before);
   if(h>0) fct(me.x,me.y-30,'+'+h,'#6dff7a'); sparkle(me.x,me.y,'#9dffb0'); }
 function die(){ try{ snd('die'); }catch(e){} if(me&&me.pvpBy&&now()-me.pvpBy.t<10&&(inArena(me.x,me.y)||inBG(me.x,me.y))){ const P=me.c.pvp=me.c.pvp||{k:0,d:0,best:0,st:0}; P.d++; P.st=0; pushAct(14,me.pvpBy.u,0,0); sysMsg(`⚔ ${me.pvpBy.n} defeated you. Release to return to a shrine.`,'c-err'); } if(me) me.pvpBy=null; if(me){ me.song=0; me.banner=null; me.encoreU=0; } stat('deaths',1); me.dead=true; me.cast=null; me.mounted=0; me.emote=null; me.auto=false; me.hots=[]; me.dots=[]; me.dash=null; me.absorb=0; me.absorbU=0; me.cp=0; me.rootU=0; me.shoutU=me.rapidU=me.markU=me.avatarU=me.evasionU=me.stepU=me.stepHide=me.faceLockU=me.encoreU=me.bulwark=0; me.sanct=null; me.leap=null; try{ if(me.stealth) breakStealth(); }catch(e){} me.stealth=false; me.diedAt=now(); document.getElementById('deathWin').classList.remove('hidden'); sysMsg('You have died.','c-err'); sendPresence(true); }
-function release(){ setTimeout(()=>{ try{ const [X,Y,Z]=ph3(me.x,me.y,.2); burst3(X,Y,Z,'#ffb04a',30,2.2,{glow:true,up:2}); }catch(e){} },80); if(!release.kt){ release.kt=1; setTimeout(()=>sysMsg('Warmth floods back into you. The Ember will not let you stay dead: you are Kindled.','c-xp'),600); } me.dead=false; if(inBG(me.x,me.y)){ const q=bgSpawnPt(me.bgTeam||1); me.x=q[0]; me.y=q[1]; } else if(inArena(me.x,me.y)){ const [sx,sy]=AR.shr[Math.random()*2|0]; me.x=(sx+(Math.random()-.5)*2)*TS; me.y=(sy+(Math.random()-.5)*2)*TS; me.hp=me.mhp; } else if(inRaid(me.x,me.y)){ const q=raidCheckpoint(); me.x=q[0]; me.y=q[1]; } else if(inSpire(me.x,me.y)){ me.x=SS.start.x; me.y=SS.start.y; } else if(inChoir(me.x,me.y)){ me.x=CH.start.x; me.y=CH.start.y; } else if(inTomb(me.x,me.y)){ me.x=GT.start.x; me.y=GT.start.y; } else if(inCroft(me.x,me.y)){ me.x=UC.start.x; me.y=UC.start.y; } else if(inDepth(me.x,me.y)){ me.x=HD.start.x; me.y=HD.start.y; } else if(inCradle(me.x,me.y)){ me.x=TCR.start.x; me.y=TCR.start.y; } else if(me.y>=OWH*TS){ me.x=VAULT.start.x; me.y=VAULT.start.y; } else { const g=restPoint(me.x,me.y); me.x=g.x; me.y=g.y; } me.rootU=0; me.dots=[]; me.hots=[]; me.absorb=0; me.absorbU=0; me.cp=0; me.hp=(inArena(me.x,me.y)||inBG(me.x,me.y))?me.mhp:Math.round(me.mhp*.7); me.res=CLS[me.c.cls].res==='rage'?0:me.mres*.7; document.getElementById('deathWin').classList.add('hidden'); me.target=null; sparkle(me.x,me.y,'#fff3b0'); sendPresence(true); }
+function release(){ setTimeout(()=>{ try{ const [X,Y,Z]=ph3(me.x,me.y,.2); burst3(X,Y,Z,'#ffb04a',30,2.2,{glow:true,up:2}); }catch(e){} },80); if(!release.kt){ release.kt=1; setTimeout(()=>sysMsg('Warmth floods back into you. The Ember will not let you stay dead: you are Kindled.','c-xp'),600); } me.dead=false; if(inBG(me.x,me.y)){ const q=bgSpawnPt(me.bgTeam||1); me.x=q[0]; me.y=q[1]; } else if(inArena(me.x,me.y)){ const [sx,sy]=AR.shr[Math.random()*2|0]; me.x=(sx+(Math.random()-.5)*2)*TS; me.y=(sy+(Math.random()-.5)*2)*TS; me.hp=me.mhp; } else if(inRaid(me.x,me.y)){ const q=raidCheckpoint(); me.x=q[0]; me.y=q[1]; } else if(inWarren(me.x,me.y)){ me.x=RW.start.x; me.y=RW.start.y; } else if(inForge(me.x,me.y)){ me.x=SF.start.x; me.y=SF.start.y; } else if(inChamp(me.x,me.y)){ me.x=FC.start.x; me.y=FC.start.y; } else if(inSpire(me.x,me.y)){ me.x=SS.start.x; me.y=SS.start.y; } else if(inChoir(me.x,me.y)){ me.x=CH.start.x; me.y=CH.start.y; } else if(inTomb(me.x,me.y)){ me.x=GT.start.x; me.y=GT.start.y; } else if(inCroft(me.x,me.y)){ me.x=UC.start.x; me.y=UC.start.y; } else if(inDepth(me.x,me.y)){ me.x=HD.start.x; me.y=HD.start.y; } else if(inCradle(me.x,me.y)){ me.x=TCR.start.x; me.y=TCR.start.y; } else if(me.y>=OWH*TS){ me.x=VAULT.start.x; me.y=VAULT.start.y; } else { const g=restPoint(me.x,me.y); me.x=g.x; me.y=g.y; } me.rootU=0; me.dots=[]; me.hots=[]; me.absorb=0; me.absorbU=0; me.cp=0; me.hp=(inArena(me.x,me.y)||inBG(me.x,me.y))?me.mhp:Math.round(me.mhp*.7); me.res=CLS[me.c.cls].res==='rage'?0:me.mres*.7; document.getElementById('deathWin').classList.add('hidden'); me.target=null; sparkle(me.x,me.y,'#fff3b0'); sendPresence(true); }
 function gainXp(n){ EV.emit('xp',n);
   const c=me.c; if(c.lvl>=MAXLVL){ return; }
   c.xp+=n; chatLine(`You gain ${n} experience.`,'c-xp');
@@ -3878,7 +3968,7 @@ function cellType(wx,wy){
 (function buildHeights(){
   const TT=new Float32Array(MW*MH);
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){ const i=ty*MW+tx, t=map[i], z=zmap[i]; const n=fbm(tx*.08,ty*.08,301), n2=fbm(tx*.22,ty*.22,302);
-    let h; switch(z){ case 'town':h=.55;break; case 'meadow':h=.4+n*2.6;break; case 'forest':h=.6+n*3.2+n2*.7;break; case 'swamp':h=.2+n*.35;break; case 'ruins':h=.7+n*1.7;break; case 'lake':h=.35+n*.9;break; case 'isles':h=.3+n*1.5+n2*.4;break; case 'vale':h=.6+n*2.4+n2*.6;break; case 'scorch':h=LAVA_Y+.2+n*2+n2*.5;break; case 'desert':h=.4+n*2.8+n2*.3;break; case 'peaks':h=1.4+n*4.4+n2*1.1;break; case 'vaelb':h=LAVA_Y+.35+n*1.3+n2*.35;break; case 'emberl':h=LAVA_Y+.3+n*2.2+n2*.5;break; case 'heart':h=LAVA_Y+.35+n*1.8+n2*.5;break; case 'frost':h=1.2+n*3.8+n2*.9;break; case 'crypt':h=2.2;break; case 'vault': case 'raid': case 'choir': case 'gtomb': case 'ucroft': case 'hdepth': case 'tcradle': case 'sspire':h=t===T.VOID?6.5:.3;break; case 'arena':h=t===T.VOID?7.5:t===T.DWALL?.3:.3+n*.18;break; case 'bg':h=t===T.VOID?7.5:.3+n*.6;break; case 'ash':h=3.1+n*1.5+n2*.6;break; case 'coast':h=coastH(tx,ty,n,n2);break; case 'port':h=.55;break; default:h=.5; }
+    let h; switch(z){ case 'town':h=.55;break; case 'meadow':h=.4+n*2.6;break; case 'forest':h=.6+n*3.2+n2*.7;break; case 'swamp':h=.2+n*.35;break; case 'ruins':h=.7+n*1.7;break; case 'lake':h=.35+n*.9;break; case 'isles':h=.3+n*1.5+n2*.4;break; case 'vale':h=.6+n*2.4+n2*.6;break; case 'scorch':h=LAVA_Y+.2+n*2+n2*.5;break; case 'desert':h=.4+n*2.8+n2*.3;break; case 'peaks':h=1.4+n*4.4+n2*1.1;break; case 'vaelb':h=LAVA_Y+.35+n*1.3+n2*.35;break; case 'emberl':h=LAVA_Y+.3+n*2.2+n2*.5;break; case 'heart':h=LAVA_Y+.35+n*1.8+n2*.5;break; case 'frost':h=1.2+n*3.8+n2*.9;break; case 'crypt':h=2.2;break; case 'vault': case 'raid': case 'choir': case 'gtomb': case 'ucroft': case 'hdepth': case 'tcradle': case 'sspire': case 'rwarren': case 'sforge': case 'fchamp':h=t===T.VOID?6.5:.3;break; case 'arena':h=t===T.VOID?7.5:t===T.DWALL?.3:.3+n*.18;break; case 'bg':h=t===T.VOID?7.5:.3+n*.6;break; case 'ash':h=3.1+n*1.5+n2*.6;break; case 'coast':h=coastH(tx,ty,n,n2);break; case 'port':h=.55;break; default:h=.5; }
     const edge=edgeOf(tx,ty);
     const RZ=z==='vaelb'||z==='scorch'||z==='emberl'||z==='heart'; /* v2.52: zones raised above the lava keep flat stone and glass at their own level */
     if(t===T.ICE) h=RZ?LAVA_Y+.3:.22; else if(t===T.WATER) h=-1.5; else if(t===T.LAVA) h=z==='raid'?-1.1:1.4; else if(t===T.BRIDGE) h=(z==='ash'||RZ)?3.0:.4;
@@ -5464,7 +5554,7 @@ function ambient(dt){
   if(z==='ash'){ if(rate(45)){ const [X,Y,Z]=rp(20); P3(X,Y,Z,(Math.random()-.5)*.6,1.5+Math.random()*1.5,(Math.random()-.5)*.6,3.5,.06,Math.random()<.5?'#ff7a1a':'#ffb03a',{glow:true,drag:1}); }
     if(rate(25)){ const [X,Y,Z]=rp(20); P3(X,Y+8,Z,.3,-.6,.2,9,.05,'#9a908a',{drag:1,shrink:false}); } }
   if((z==='frost')&&rate(46)){ const [X,Y,Z]=rp(20); P3(X,Y+7,Z,.25+Math.sin(t*.3)*.25,-.9,.12,9,.05,'#ffffff',{drag:1,shrink:false}); }
-  if(z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'){ if(rate(34)){ const [X,Y,Z]=rp(18); P3(X,Y+.2,Z,(Math.random()-.5)*.4,.8+Math.random()*1.2,(Math.random()-.5)*.4,4,.05,Math.random()<.5?'#ff7a1a':'#ffc04a',{glow:true,drag:1}); } if(rate(4)){ const [X,Y,Z]=rp(14); P3(X,Y+.2,Z,.1,.03,.1,6,1.3,'#3a2a26',{big:true,drag:1,shrink:false}); } }
+  if(z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'||z==='rwarren'||z==='sforge'||z==='fchamp'){ if(rate(34)){ const [X,Y,Z]=rp(18); P3(X,Y+.2,Z,(Math.random()-.5)*.4,.8+Math.random()*1.2,(Math.random()-.5)*.4,4,.05,Math.random()<.5?'#ff7a1a':'#ffc04a',{glow:true,drag:1}); } if(rate(4)){ const [X,Y,Z]=rp(14); P3(X,Y+.2,Z,.1,.03,.1,6,1.3,'#3a2a26',{big:true,drag:1,shrink:false}); } }
   if((z==='crypt'||z==='vault')&&rate(6)){ const [X,Y,Z]=rp(14); P3(X,Y+.2,Z,.1,.03,.1,6,1.3,'#5a6a8a',{big:true,drag:1,shrink:false}); }
   if(z==='swamp'&&rate(9)){ const [X,Y,Z]=rp(20); P3(X,Y+.3,Z,.2,.02,.1,7,1.4+Math.random(),'#a6b89a',{big:true,drag:1,shrink:false}); }
   if(z==='ruins'&&rate(5)){ const [X,Y,Z]=rp(18); P3(X,Y+.3,Z,.1,.02,.1,7,1.2,'#9a9ab8',{big:true,drag:1,shrink:false}); }
@@ -5508,10 +5598,10 @@ function computeSky(dt){ dt=dt||.016;
   SKY.fog=SKY.fog.map((v,i)=>lerp(v,[.42,.45,.5][i]*(.3+.7*dayK),wet*.6)); SKY.hor=SKY.fog; SKY.fogD+=.012*wet;
   if(flash>0){ SKY.sky=SKY.sky.map(v=>v+flash*.55); SKY.fog=SKY.fog.map(v=>v+flash*.16); SKY.hor=SKY.fog; }
   if(zn==='crypt'){ SKY.sunCol=SKY.sunCol.map(v=>v*.3); SKY.sky=SKY.sky.map(v=>v*.42); SKY.gnd=SKY.gnd.map(v=>v*.45); }
-  if(zn==='raid'||zn==='choir'||zn==='gtomb'||zn==='ucroft'||zn==='hdepth'||zn==='tcradle'||zn==='sspire'){ SKY.sunCol=[.24,.13,.08]; SKY.sky=[.13,.05,.03]; SKY.gnd=[.08,.04,.03]; SKY.zen=[.012,.004,.002]; SKY.fog=[.07,.026,.014]; SKY.hor=SKY.fog; SKY.fogD=.034; SKY.cloud=0; SKY.storm=0; SKY.night=0; }
+  if(zn==='raid'||zn==='choir'||zn==='gtomb'||zn==='ucroft'||zn==='hdepth'||zn==='tcradle'||zn==='sspire'||zn==='rwarren'||zn==='sforge'||zn==='fchamp'){ SKY.sunCol=[.24,.13,.08]; SKY.sky=[.13,.05,.03]; SKY.gnd=[.08,.04,.03]; SKY.zen=[.012,.004,.002]; SKY.fog=[.07,.026,.014]; SKY.hor=SKY.fog; SKY.fogD=.034; SKY.cloud=0; SKY.storm=0; SKY.night=0; }
   if(zn==='vault'){ SKY.sunCol=[.15,.18,.2]; SKY.sky=[.07,.09,.1]; SKY.gnd=[.05,.055,.06]; SKY.zen=[.004,.008,.012]; SKY.fog=[.018,.03,.034]; SKY.hor=SKY.fog; SKY.fogD=.042; SKY.cloud=0; SKY.storm=0; SKY.night=0; }
   SKY.aurora=(zn==='frost'||zn==='crypt')?(1-dayK):0; SKY.hfog=({swamp:.7,lake:.4,forest:.28,frost:.18,crypt:.5,vault:.3,raid:.38}[zn]||.15)+duskK*.25+wet*.3;
-  curDark=(zn==='vault'||zn==='raid'||zn==='choir'||zn==='gtomb'||zn==='ucroft'||zn==='hdepth'||zn==='tcradle'||zn==='sspire')?1:1-dayK;
+  curDark=(zn==='vault'||zn==='raid'||zn==='choir'||zn==='gtomb'||zn==='ucroft'||zn==='hdepth'||zn==='tcradle'||zn==='sspire'||zn==='rwarren'||zn==='sforge'||zn==='fchamp')?1:1-dayK;
 }
 
 /* =====================================================================
@@ -6792,7 +6882,7 @@ function addLandmarks(d){ const box=(x,y,z,sx,sy,sz,col,ry,e)=>gAdd(d,RB,x,y,z,r
 }
 /* ---------- mount ---------- */
 /* ---------- v17: mounts rebuilt with real anatomy and a four-beat gallop ---------- */
-function steedMotion(walk,mv,cel,g,m){ g=g??1; const t=now(), ph=walk*.45, b=.35+.65*g, _dr=(m&&typeof SRIG==='object'&&SRIG[m]&&SRIG[m].plant)?rigDrop(m,mv,g):(m&&typeof SKSTEED==='object'&&!SKSTEED[m]&&!cel?.03*mv*b:0); return {ph, y:-_dr+.1*mv*b*(.5+.5*Math.sin((g<.5?ph*2:ph)+1.0))+(cel?.1+Math.sin(t*2)*.05:0), p:.065*mv*b*Math.sin(ph+2.6)}; }
+function steedMotion(walk,mv,cel,g,m){ g=g??1; const t=now(), ph=walk*.45, b=.35+.65*g, _dr=(m&&typeof SRIG==='object'&&SRIG[m]&&SRIG[m].plant)?rigDrop(m,mv,g):(m&&typeof SKSTEED==='object'&&!SKSTEED[m]&&!cel?.03*mv*b:0); return {ph, y:-_dr+.1*mv*b*(.5+.5*((1-g)*Math.sin(ph*2+1.0)+g*Math.sin(ph+1.0)))+(cel?.1+Math.sin(t*2)*.05:0), p:.065*mv*b*Math.sin(ph+2.6)}; }
 function drawCelestial(o){ return drawHorse(o); }
 const STEED_LEATHER=[.3,.17,.08], STEED_METAL=[.56,.6,.68]; LEATHERS.add(STEED_LEATHER); METALS.add(STEED_METAL);
 /* v84: the Black Stallion (formerly the Chestnut Steed) and Celestara, the Celestial Steed, are sculpted models with their own legs,
@@ -7224,7 +7314,7 @@ function openSmith(n){ const c=me.c;
   document.querySelectorAll('#dlg [data-u]').forEach(b=>b.onclick=()=>{ const it=c.eq[b.dataset.u]; const cost=upCost(it); if(!cost) return; { const why=upAfford(c,cost,true); if(why!==true) return err(why); } upPay(c,cost); it.up=(it.up||0)+1;
     chatLine(`${n&&n.id==='garrick'?'Garrick':'Doran'} hammers your ${it.name} to rank ${it.up}: ${'★'.repeat(it.up)}`,'c-loot'); const [X,Y,Z]=ph3(n.x,n.y,1); burst3(X,Y,Z,'#ffb03a',30,3,{glow:true}); recalc(); persist(); renderInv(); openSmith(n); }); }
 function openStable(n){ const c=me.c;
-  dlg(`<h2>${n.id==='hilde'?"Hilde's Stable":n.name+' — Mounts'}</h2><p>"Press R to call your mount, and R again to hop off. They don't like fighting or deep water."</p>${MOUNTS.slice(1).map((m,i)=>{ const id=i+1, own=c.mounts.includes(id); if(m.ashborn&&!own&&!raidIsOpen()) return ''; if(m.seller==='ember'&&!own&&n.id!=='ignis') return '';
+  dlg(`<h2>${n.id==='hilde'?"Hilde's Stable":n.name+' — Mounts'}</h2><p>"Press R to call your mount, and R again to hop off. They don't like fighting or deep water."</p>${MOUNTS.map((m,id)=>[m,id]).filter(x=>x[0]).sort((a,b)=>a[0].lvl-b[0].lvl||a[0].cost-b[0].cost).map(([m,id])=>{ const own=c.mounts.includes(id); if(m.ashborn&&!own&&!raidIsOpen()) return ''; if(m.seller==='ember'&&!own&&n.id!=='ignis') return '';
     return `<div class="shoprow"><span><b>${m.name}</b><br><span style="font-size:13px;color:var(--dim)">+${Math.round((m.speed-1)*100)}% speed · requires level ${m.lvl}${m.credit?'<br><span style="font-size:11px">'+m.credit+'</span>':''}</span></span>${own?`<button data-sel="${id}" ${c.mount===id?'disabled':''}>${c.mount===id?'Riding':'Choose'}</button>`:(m.drop?`<span style="font-size:12px;color:var(--gold);max-width:150px;text-align:right">Rare drop from ${m.drop}</span>`:`<button data-buy="${id}" ${c.gold>=m.cost&&c.lvl>=m.lvl?'':'disabled'}>Buy · ${m.cost} gold</button>`)}</div>`; }).join('')}
     <div style="margin-top:10px;color:var(--gold)">Your gold: ${c.gold}</div><div class="btns" style="margin-top:10px"><button id="bk">Back</button></div>`);
   $('bk').onclick=()=>talk(n);
@@ -9921,7 +10011,7 @@ function zoneTick(t,z){ const L=ZONE_ALBUM[z]; if(!L) return; let S=AUD.inn;
 function musicZone(z,t){ if(z!==AUD.zCand){ AUD.zCand=z; AUD.zCandT=t; } if(!AUD.zCur||t-AUD.zCandT>3) AUD.zCur=AUD.zCand; return AUD.zCur; }
 
 function audTick(){ if(!AUD.on||!me) return; const c=AUD.ctx, t=c.currentTime; const z=zoneAtPx(me.x,me.y); const night=curDark>.55;
-  let tr=z==='vault'||z==='crypt'||z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'?'eerie':'tavern'; if(tr==='tavern'&&gateAreaAt(me.x,me.y)) tr='eerie'; if(tr==='tavern'){ const mz=musicZone(gZone(me.x,me.y),t); if(ZONE_ALBUM[mz]) tr='zone:'+mz; } const inFight=mobs.some(m=>!m.dead&&!m.evade&&m.tgt===MY_U&&dist(m.rx,m.ry,me.x,me.y)<700)||(me.pvpBy&&now()-me.pvpBy.t<6&&!me.dead);
+  let tr=z==='vault'||z==='crypt'||z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'||z==='rwarren'||z==='sforge'||z==='fchamp'?'eerie':'tavern'; if(tr==='tavern'&&gateAreaAt(me.x,me.y)) tr='eerie'; if(tr==='tavern'){ const mz=musicZone(gZone(me.x,me.y),t); if(ZONE_ALBUM[mz]) tr='zone:'+mz; } const inFight=mobs.some(m=>!m.dead&&!m.evade&&m.tgt===MY_U&&dist(m.rx,m.ry,me.x,me.y)<700)||(me.pvpBy&&now()-me.pvpBy.t<6&&!me.dead);
   if(inFight&&!me.dead) tr='combat'; if(bossEng&&!bossEng.m.dead&&!bossEng.m.evade) tr='battle';
   if(tr===AUD.track&&AUD.want!==tr){ AUD.want=tr; AUD.mbus.gain.setTargetAtTime(1,t,.4); }
   if(tr!==AUD.track){ if(AUD.want!==tr){ const fast=AUD.track==='combat'||AUD.track==='battle'||tr==='combat'; AUD.want=tr; AUD.mbus.gain.setTargetAtTime(0.0001,t,fast?.35:.5); AUD.switchAt=t+(fast?1.1:1.4); } if(t>=AUD.switchAt){ AUD.track=tr; AUD.step=0; AUD.inn=null; AUD.bar=0; AUD.nextNote=t+.1; AUD.mbus.gain.setTargetAtTime(1,t,.6); } }
@@ -9930,7 +10020,7 @@ function audTick(){ if(!AUD.on||!me) return; const c=AUD.ctx, t=c.currentTime; c
   // ambience levels per zone
   const T0={wind:0,leaves:0,water:0,rumble:0,insects:0,frost:0,cave:0,town:0}; const set=o=>Object.assign(T0,o);
   if(z==='town') set({wind:.025,town:.05}); if(z==='meadow') set({wind:.16,leaves:.03}); if(z==='forest') set({wind:.12,leaves:.07}); if(z==='lake') set({wind:.1,water:.3}); if(z==='coast') set({wind:.2,water:.32}); if(z==='port') set({wind:.08,water:.22,town:.04}); if(z==='swamp') set({insects:.025,water:.12,wind:.05});
-  if(z==='ruins') set({wind:.22}); if(z==='ash'||z==='lair') set({rumble:.55,wind:.05}); if(z==='frost') set({frost:.06,wind:.18}); if(z==='crypt'||z==='vault') set({cave:.45}); if(z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire') set({cave:.3,rumble:.45}); if(z==='isles') set({wind:.22,water:.34}); if(z==='vale') set({wind:.12,leaves:.06,insects:.04}); if(z==='scorch') set({rumble:.3,wind:.08,leaves:.02}); if(z==='desert') set({wind:.26}); if(z==='peaks') set({frost:.07,wind:.24}); if(z==='vaelb') set({rumble:.4,wind:.08,cave:.12}); if(z==='emberl') set({wind:.1,leaves:.04,insects:.03}); if(z==='heart') set({rumble:.6,wind:.06});
+  if(z==='ruins') set({wind:.22}); if(z==='ash'||z==='lair') set({rumble:.55,wind:.05}); if(z==='frost') set({frost:.06,wind:.18}); if(z==='crypt'||z==='vault') set({cave:.45}); if(z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'||z==='rwarren'||z==='sforge'||z==='fchamp') set({cave:.3,rumble:.45}); if(z==='isles') set({wind:.22,water:.34}); if(z==='vale') set({wind:.12,leaves:.06,insects:.04}); if(z==='scorch') set({rumble:.3,wind:.08,leaves:.02}); if(z==='desert') set({wind:.26}); if(z==='peaks') set({frost:.07,wind:.24}); if(z==='vaelb') set({rumble:.4,wind:.08,cave:.12}); if(z==='emberl') set({wind:.1,leaves:.04,insects:.03}); if(z==='heart') set({rumble:.6,wind:.06});
   if(isWaterAt(me.x,me.y)) T0.water=.4; if(me.inLava) T0.rumble=.8;
   for(const k in T0) AUD.layers[k].g.gain.setTargetAtTime(T0[k],t,1.2);
   // random events
@@ -10055,7 +10145,7 @@ function footSnd(){ if(!me||me.mounted||!cdOk('step',.18)) return; if(isWaterAt(
 /* wildlife and distant life, mixed into the ambience bus */
 function wildTick(){ if(!AUD.on||!me||me.dead) return; const z=zoneAtPx(me.x,me.y), night=curDark>.55, R=Math.random, amb=AUD.vol.amb/.45;
   const at=(k,v)=>{ const a=R()*6.283, d=180+R()*420; snd(k,me.x+Math.cos(a)*d,me.y+Math.sin(a)*d,v*Math.min(1.6,amb)); };
-  if(z==='vault'||z==='crypt'||z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire') return;
+  if(z==='vault'||z==='crypt'||z==='raid'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'||z==='rwarren'||z==='sforge'||z==='fchamp') return;
   if(!night&&(z==='meadow'||z==='forest'||z==='town'||z==='lake')&&R()<.35) at('bird',z==='forest'?.9:.7);
   if(night&&(z==='forest'||z==='meadow')&&R()<.05) at('owl',.8);
   if(night&&(z==='forest'||z==='frost')&&R()<.015) at('howl',.7);
@@ -10366,7 +10456,7 @@ function unstuck(){ if(!me||me.dead) return; const t=now(); if(t-(unstuck.t||-99
   if(blocked(me.x,me.y,8)){ const [x,y]=findOpen(tx,ty); me.x=x*TS+16; me.y=y*TS+16; sendPresence(true); return chatLine('You wriggle free.','c-sys'); }
   let free=0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]) if(!blocked(me.x+dx*26,me.y+dy*26,8)) free++;
   if(free>=2) { const [x,y]=findOpen(tx+(Math.random()<.5?2:-2),ty+(Math.random()<.5?2:-2)); me.x=x*TS+16; me.y=y*TS+16; sendPresence(true); return chatLine('You scramble to open ground. Still stuck? Type /stuck again in 20 seconds or use /hearth.','c-sys'); }
-  if(inBG(me.x,me.y)){ const q=bgSpawnPt(me.bgTeam||1); me.x=q[0]; me.y=q[1]; } else if(inRaid(me.x,me.y)){ const q=raidCheckpoint(); me.x=q[0]; me.y=q[1]; } else if(inSpire(me.x,me.y)){ me.x=SS.start.x; me.y=SS.start.y; } else if(inChoir(me.x,me.y)){ me.x=CH.start.x; me.y=CH.start.y; } else if(inTomb(me.x,me.y)){ me.x=GT.start.x; me.y=GT.start.y; } else if(inCroft(me.x,me.y)){ me.x=UC.start.x; me.y=UC.start.y; } else if(inDepth(me.x,me.y)){ me.x=HD.start.x; me.y=HD.start.y; } else if(inCradle(me.x,me.y)){ me.x=TCR.start.x; me.y=TCR.start.y; } else if(me.y>=OWH*TS){ me.x=VAULT.start.x; me.y=VAULT.start.y; } else { me.x=SPAWN.x; me.y=SPAWN.y; }
+  if(inBG(me.x,me.y)){ const q=bgSpawnPt(me.bgTeam||1); me.x=q[0]; me.y=q[1]; } else if(inRaid(me.x,me.y)){ const q=raidCheckpoint(); me.x=q[0]; me.y=q[1]; } else if(inWarren(me.x,me.y)){ me.x=RW.start.x; me.y=RW.start.y; } else if(inForge(me.x,me.y)){ me.x=SF.start.x; me.y=SF.start.y; } else if(inChamp(me.x,me.y)){ me.x=FC.start.x; me.y=FC.start.y; } else if(inSpire(me.x,me.y)){ me.x=SS.start.x; me.y=SS.start.y; } else if(inChoir(me.x,me.y)){ me.x=CH.start.x; me.y=CH.start.y; } else if(inTomb(me.x,me.y)){ me.x=GT.start.x; me.y=GT.start.y; } else if(inCroft(me.x,me.y)){ me.x=UC.start.x; me.y=UC.start.y; } else if(inDepth(me.x,me.y)){ me.x=HD.start.x; me.y=HD.start.y; } else if(inCradle(me.x,me.y)){ me.x=TCR.start.x; me.y=TCR.start.y; } else if(me.y>=OWH*TS){ me.x=VAULT.start.x; me.y=VAULT.start.y; } else { me.x=SPAWN.x; me.y=SPAWN.y; }
   sendPresence(true); chatLine('You were boxed in, so the realm carried you to safety.','c-sys'); }
 /* ---------- party damage meter ---------- */
 const DMET={dmg:0,heal:0,t0:0,last:-99,on:false};
@@ -10416,7 +10506,7 @@ function raidName(u){ return u===MY_U?(me?me.c.name:'You'):((othersByU.get(u)||{
 
 /* ---------- warnings every raider sees (sent by the world host) ---------- */
 let RWLAST={};
-const inDung=(x,y)=>{ try{ const z=zoneOf(x/TS|0,y/TS|0); return z==='vault'||z==='crypt'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'; }catch(e){ return false; } };
+const inDung=(x,y)=>{ try{ const z=zoneOf(x/TS|0,y/TS|0); return z==='vault'||z==='crypt'||z==='choir'||z==='gtomb'||z==='ucroft'||z==='hdepth'||z==='tcradle'||z==='sspire'||z==='rwarren'||z==='sforge'||z==='fchamp'; }catch(e){ return false; } };
 function dWarn(txt){ rWarn(txt); if(me&&inDung(me.x,me.y)&&!inRaid(me.x,me.y)) raidWarnShow(txt); }
 function rWarn(txt){ const T0=now(); if(RWLAST[txt]&&T0-RWLAST[txt]<3) return; RWLAST[txt]=T0; myChat.push([++chSeq,4,txt]); if(myChat.length>3) myChat.shift(); if(me&&inRaid(me.x,me.y)) raidWarnShow(txt); }
 function raidWarnShow(txt){ let el=$('raidWarn'); if(!el){ el=document.createElement('div'); el.id='raidWarn'; document.body.appendChild(el); }
@@ -11925,7 +12015,7 @@ POIS.push({id:'qadir',name:'Oasis of Qadir',x:DESERT.camp.x,y:DESERT.camp.y,r:7}
 Object.assign(NPCGREET,{
   rashid:'"Welcome to Qadir, the last water for a hundred leagues. The Ashfall turned this desert to glass three hundred years ago. Now the Choir walks across it, singing, and the glass sings back."',
   mina:'"Water, dates, salve for glass cuts. Do not walk barefoot out there, friend."',
-  saber:'"You will want something faster than a horse out here. My Glasswind Coursers run like the wind over the glass. Level 40, and the price is steep."'});
+  saber:'"You will want something faster than a horse out here. A true Black Stallion runs like the wind over the glass. Level 40, and the price is steep."'});
 Object.assign(RSVC,{mina:[['shop','Browse goods']],saber:[['stable','🐎 Browse mounts']]});
 QUESTS.push(
   {id:'sand0',giver:'hakons',pre:'scorch10',title:'Across the Glass',type:'explore',pois:['qadir'],n:1,xp:46000,gold:150,lvl:35,text:'The fire walked east, out of the forest and onto the glass. There is an oasis out there, Qadir, where the desert folk still live. Find it, Kindled. Sigrun and I will follow when the firebreak is safe.'},
@@ -12312,7 +12402,7 @@ setTimeout(()=>{ const B=(S,k)=>((S.bosses||{})[k]||0)>=1, ZB8=['sunkenqueen','v
   {id:'unsung',n:'Sing Them Home',d:'Defeat the Unsung in the Hall of the Unsung',ic:'🎶',f:(c,S)=>B(S,'unsung')},
   {id:'regalia',n:'Regalia of the Unsung',d:'Wear all three pieces of the Regalia of the Unsung',ic:'🛡️',f:c=>SLOTS.every(sl=>c.eq&&c.eq[sl]&&c.eq[sl].set==='unsung')},
   {id:'hforged',n:'Heartforged',d:'Own a Heartforged legendary',ic:'⚔️',f:c=>SLOTS.some(sl=>c.eq&&c.eq[sl]&&c.eq[sl].hf)||(c.inv||[]).some(it=>it&&it.hf)},
-  {id:'charger',n:'Heartflame Rider',d:'Own the Heartflame Charger',ic:'🐎',f:c=>(c.mounts||[]).includes(9)},
+  {id:'charger',n:'Night Rider',d:'Own the Black Stallion',ic:'🐎',f:c=>(c.mounts||[]).includes(1)},
   {id:'ways',n:'Every Road Home',d:'Unlock every waystone camp',ic:'✦',f:c=>{ try{ return WAYS.every(w=>{ if(w.lvl) return c.lvl>=w.lvl; const st=c.qs&&c.qs[w.q]; return !!st&&(st.st==='done'||st.st==='complete'); }); }catch(e){ return false; } }});
 },0);
 /* v2.63: level-60 dailies at the Last Camp, and Ignis trades Tyrant's Embers for level-60 Heartfire gear */
@@ -12542,6 +12632,123 @@ function openDungeonJournal(n){ const S=cstats(), done=k=>((S.bosses||{})[k]||0)
 for(const w of WAYS) RSVC[w.npc]=[...(RSVC[w.npc]||[]),['djournal','📜 Dungeon journal']];
 { const _ra=raidActs; raidActs=function(n){ return {..._ra(n),djournal:()=>openDungeonJournal(n)}; }; }
 setTimeout(()=>{ try{ const mb=document.getElementById('menuBtns'); if(mb&&!document.getElementById('djBtn')){ const b=document.createElement('button'); b.id='djBtn'; b.textContent='Dungeons'; b.onclick=()=>{ document.body.classList.remove('menuOpen'); if(me) openDungeonJournal(null); }; mb.appendChild(b); } }catch(e){} },1500);
+/* v2.89: three more dungeons: the Rootfire Warrens, the Skyforge Vaults and the Hall of First Champions */
+LOOK.gnarlroot={...LOOK.colossus,scale:1.25,eyes:[1,.55,.15]};
+LOOK.orsk={...LOOK.pyrebrute,scale:1.45,eyes:[1,.7,.2]};
+LOOK.ashe={...LOOK.flamecaller,scale:1.4,eyes:[1,.85,.4]};
+Object.assign(MOBH,{rwhound:1.6,rwacolyte:2.1,gnarlroot:5.6,rwbrute:2.6,orsk:3.6,rwspark:1.2,ashe:2.9});
+Object.assign(MOBMAT,{rwhound:'flesh',rwacolyte:'flesh',gnarlroot:'wood',rwbrute:'metal',orsk:'metal',rwspark:'spirit',ashe:'flesh'});
+Object.assign(BOSSY,{gnarlroot:{title:'Oldest of the Burning Grove',pull:'*The roots under your feet begin to glow.*',die:'*Gnarlroot splits down the middle, and the fire inside goes out.*'},
+  orsk:{title:'Kilnmaster of the Choir',pull:'"More fuel for the kiln! Feed it! FEED IT!"',die:'"The fire... was supposed... to make us strong..."'},
+  ashe:{title:'Voice of Cinders',pull:'"Ironbark was only a tree. I am the song that set it burning."',p50:'"Burn with me! Sing with me!"',die:'"The Hymn-Mother... will hear of this..."'}});
+{ const Z6={gnarlroot:{r:150,w:['Gnarlroot drives a root up under you: move!','Gnarlroot slams the ground: get clear!','Burning roots circle the hall. Get in close!','Embers fall from the roof.']},
+    orsk:{r:160,w:['Orsk swings his kiln-hammer at you: move!','The kiln vents fire: get away from Orsk!','Flame walls rise round the Kiln. Get in close!','Molten slag rains down.']},
+    ashe:{r:170,drain:1,w:['Cantor Ashe sings fire under your feet: move!','Ashe screams a verse of cinders: get away from her!','A ring of song circles her. Stand close!','Ashe drinks the heat from your blood and heals.']}};
+  for(const k in Z6){ const mt=MOBT.find(t=>t.key===k); if(mt) mt.sp={k:'zb',cd:6,...Z6[k]}; } }
+Object.assign(BOSSLOOT,{gnarlroot:{n:2,p:[0,5,50,45,0]},orsk:{n:2,p:[0,0,45,55,0]},ashe:{n:2,p:[0,0,40,60,0]}});
+GSETS.warren={name:'Rootfire set',lv:35,b2:{dmg:.04,heal:.04},b3:{hp:.06,mit:.03,crit:.02},pieces:{trinket:["Gnarlroot's Heartwood",'gnarlroot'],armor:["Kilnmaster's Apron",'orsk'],weapon:["Cinderhymn Staff",'ashe']},desc:'Set: Rootfire (3 pieces, level 35). 2 pieces: +4% damage and healing. 3 pieces: also +6% health, 3% less damage taken and +2% critical strike chance.'};
+{ const [x,y]=findOpen(RW.OX+4,RW.OY+16); NPCS.push({id:'thessa',name:'Thessa Ashroot',title:"A Legion scout who mapped the warrens",x:x*TS+16,y:y*TS+16,col:'#8a4a2a',face:0}); }
+LOOK.thessa={torso:[.45,.28,.18],legs:[.3,.22,.15],arms:[.45,.28,.18],boots:[.2,.15,.1],trim:[.85,.5,.2],head:'hair',hair:[.55,.2,.1],pack:true};
+NPCGREET.thessa='"Mind the roots. They are still burning on the inside. When you want out, I know the way up to the camp."';
+function warrenGo(inside){ if(!me||me.dead) return; if(inside&&me.c.lvl<32) return err("The Rootfire Warrens is for Kindled of level 32 and above"); if(inCombat()) return err('You are in combat');
+  closeDlg(); if(me.mounted) dismount(); const f=document.createElement('div'); f.style.cssText='position:fixed;inset:0;background:#1a0803;opacity:0;transition:opacity .8s;z-index:80;pointer-events:none;display:flex;align-items:center;justify-content:center;color:#ffb060;font:700 24px Cinzel,serif;letter-spacing:2px';
+  f.textContent=inside?'🔥  Down into the Rootfire Warrens…':'🔥  Back up to the Scorchwood camp…'; document.body.appendChild(f); requestAnimationFrame(()=>{ f.style.opacity='1'; });
+  setTimeout(()=>{ let x,y; if(inside){ x=RW.start.x+(Math.random()-.5)*40; y=RW.start.y+(Math.random()-.5)*40; } else { const N=NPCS.find(q=>q.id==='ysoldes'); const q=findOpen(Math.round(N.x/TS)+2,Math.round(N.y/TS)+1); x=q[0]*TS+16; y=q[1]*TS+16; }
+    me.x=x; me.y=y; me.target=null; me.auto=false; if(typeof CAM!=='undefined'){ CAM.tx=me.x/TS; CAM.tz=me.y/TS; } sendPresence(true); persist();
+    chatLine(inside?"The Rootfire Warrens · Level 33–35 dungeon for 2–5 heroes. Three bosses: Gnarlroot, Kilnmaster Orsk, Cantor Ashe.":'You climb out into the smoke of the Scorchwood.','c-sys');
+    setTimeout(()=>{ f.style.opacity='0'; setTimeout(()=>f.remove(),800); },700); },1300); }
+RSVC.ysoldes=[...(RSVC.ysoldes||[]),['rwarrenin',"🔥 Enter The Rootfire Warrens (dungeon, level 33–35)"]]; RSVC.thessa=[['rwarrenout',"Leave The Rootfire Warrens"]];
+{ const _ra=raidActs; raidActs=function(n){ return {..._ra(n),rwarrenin:()=>warrenGo(true),rwarrenout:()=>warrenGo(false)}; }; }
+QUESTS.push(
+  {id:'rw1',giver:'ysoldes',pre:'scorch0',title:"The Burning Roots",type:'kill',mob:'gnarlroot',n:1,xp:60000,gold:250,lvl:33,item:3,text:"Ironbark's roots run deep, and under the Scorchwood they are still burning. The Choir has dug into them and calls the warrens a temple. Go down and put out the oldest of the roots, Gnarlroot."},
+  {id:'rw2',giver:'thessa',pre:'rw1',title:"The Kiln",type:'kill',mob:'orsk',n:1,xp:70000,gold:300,lvl:34,item:3,text:"Past the Root Hall the Choir has built a kiln out of living wood. Kilnmaster Orsk keeps it fed, and every load he burns is a tree we will never get back. Shut him down."},
+  {id:'rw3',giver:'thessa',pre:'rw2',title:"Voice of Cinders",type:'kill',mob:'ashe',n:1,xp:90000,gold:400,lvl:35,item:3,epic:true,text:"The one who taught the Choir to burn the forest sits on a throne of embers at the very end of the warrens. Cantor Ashe. Silence her, and the Scorchwood might grow back."});
+MOUNTS[16]={name:"Cinderstride Elk",col:[.45,.22,.12],mane:[1,.6,.2],cost:0,speed:2.5,lvl:33,armor:true,drop:"Cantor Ashe (Rootfire Warrens)"};
+{ const _lf=lootFor; lootFor=function(m){ const r=_lf.apply(this,arguments); try{ const c=me&&me.c; if(m&&m.t&&m.t.key==='ashe'&&c&&!c.mounts.includes(16)&&Math.random()<.03){ c.mounts.push(16); setTimeout(()=>{ banner('RARE MOUNT!',"Cinderstride Elk",'win'); sfx('legend'); },1200); chatLine("A rare mount drops: the Cinderstride Elk! Choose it at any stable or press R.",'c-loot t4'); persist(); } }catch(e){} return r; }; }
+for(const mt of MOBT) if(mt.zone==='rwarren') mt.resp=Math.max(mt.resp||0,mt.boss?900:600);
+for(const [x,y] of [[3,16],[3,22],[9,19],[20,9],[32,9],[26,20],[38,25],[56,25],[38,35],[56,35],[47,25],[47,35],[70,9],[70,21],[86,9],[86,21],[78,4],[78,26]])STAT_LIGHTS.push({x:RW.OX+x+.5,y:2.1,z:RW.OY+y+.5,r:9,c:[1.5,.6,.22],fire:true});
+STAT_LIGHTS.push({x:RW.OX+78.5,y:1.8,z:RW.OY+15.5,r:13,c:[1.8,.55,.15]});
+DJ.push({n:"The Rootfire Warrens",lv:'33–35',grp:'2–5 heroes',npc:'ysoldes',camp:'ysoldes',who:"Commander Ysolde at The Scorchwood camp (the Scorchwood)",b:[['gnarlroot',"Gnarlroot, the Smouldering Elder"],['orsk',"Kilnmaster Orsk"],['ashe',"Cantor Ashe, Voice of Cinders"]],set:'Rootfire set',mount:"Cinderstride Elk"});
+ZHINTS[30][1]+=" At 33, Commander Ysolde at The Scorchwood camp can take you into The Rootfire Warrens dungeon.";
+LOOK.stormwing={...LOOK.harpy,scale:1.5,eyes:[.7,.85,1]};
+LOOK.forgemaster={...LOOK.forgeghost,scale:1.45,eyes:[1,.7,.3]};
+Object.assign(MOBH,{sfwarden:2.1,sfwright:2.1,anvilheart:5.5,sfharpy:2.1,stormwing:3.1,sfconstruct:3.9,forgemaster:3.0});
+Object.assign(MOBMAT,{sfwarden:'spirit',sfwright:'flesh',anvilheart:'rock',sfharpy:'flesh',stormwing:'flesh',sfconstruct:'rock',forgemaster:'spirit'});
+Object.assign(BOSSY,{anvilheart:{title:'The Living Anvil',pull:'*Anvilheart lifts its fists. Each one is the size of a forge.*',die:'*It cracks like cooling iron and falls still.*'},
+  stormwing:{title:'Mother of the Vault Harpies',pull:'*A scream like tearing metal fills the gallery.*',die:'*The Matriarch drops out of the air in a burst of feathers.*'},
+  forgemaster:{title:'The Last Forgemaster',pull:'"Vorr took my storm and the Skyforger took my forge. You will not take my vault."',p50:'"Strike while the iron is hot!"',die:'"Let the fires... go out... at last..."'}});
+{ const Z6={anvilheart:{r:160,w:['Anvilheart raises a fist over you: move!','Anvilheart pounds the floor: get clear!','Molten iron runs round the Forge Floor. Get in close!','Sparks rain from the roof.']},
+    stormwing:{r:160,w:['The Matriarch dives at you: move!','A storm of feathers bursts out: get away from her!','Wind spins round the gallery. Stand close!','Lightning forks through the roof.']},
+    forgemaster:{r:170,drain:1,w:['Hrothgar hurls a white-hot ingot at you: move!','The Great Bellows blow: get away from Hrothgar!','Fire rings the bellows. Stand close!','Hrothgar draws heat from your armour and heals.']}};
+  for(const k in Z6){ const mt=MOBT.find(t=>t.key===k); if(mt) mt.sp={k:'zb',cd:6,...Z6[k]}; } }
+Object.assign(BOSSLOOT,{anvilheart:{n:2,p:[0,0,35,64,1]},stormwing:{n:2,p:[0,0,30,69,1]},forgemaster:{n:2,p:[0,0,20,79,1]}});
+GSETS.skyforge={name:'Skyforge set',lv:45,b2:{dmg:.04,heal:.04},b3:{hp:.06,mit:.03,crit:.02},pieces:{trinket:["Heart of the Anvil",'anvilheart'],armor:["Stormwing Mantle",'stormwing'],weapon:["Hrothgar's Hammer",'forgemaster']},desc:'Set: Skyforge (3 pieces, level 45). 2 pieces: +4% damage and healing. 3 pieces: also +6% health, 3% less damage taken and +2% critical strike chance.'};
+{ const [x,y]=findOpen(SF.OX+4,SF.OY+16); NPCS.push({id:'dunmar',name:'Forgehand Dunmar',title:"The last smith of the Skyforge",x:x*TS+16,y:y*TS+16,col:'#5a6a8a',face:0}); }
+LOOK.dunmar={torso:[.35,.32,.3],legs:[.28,.25,.22],arms:[.35,.32,.3],boots:[.2,.18,.15],trim:[.85,.65,.3],head:'hair',hair:[.35,.3,.28],beard:[.4,.32,.28],pack:true};
+NPCGREET.dunmar='"Every anvil down here still remembers the storm that struck it. Tread soft. When you are done, I will see you up to Skyhold."';
+function forgeGo(inside){ if(!me||me.dead) return; if(inside&&me.c.lvl<42) return err("The Skyforge Vaults is for Kindled of level 42 and above"); if(inCombat()) return err('You are in combat');
+  closeDlg(); if(me.mounted) dismount(); const f=document.createElement('div'); f.style.cssText='position:fixed;inset:0;background:#060a14;opacity:0;transition:opacity .8s;z-index:80;pointer-events:none;display:flex;align-items:center;justify-content:center;color:#a8c8ff;font:700 24px Cinzel,serif;letter-spacing:2px';
+  f.textContent=inside?'⚡  Down into the Skyforge Vaults…':'⚡  Back up to Skyhold…'; document.body.appendChild(f); requestAnimationFrame(()=>{ f.style.opacity='1'; });
+  setTimeout(()=>{ let x,y; if(inside){ x=SF.start.x+(Math.random()-.5)*40; y=SF.start.y+(Math.random()-.5)*40; } else { const N=NPCS.find(q=>q.id==='bryn'); const q=findOpen(Math.round(N.x/TS)+2,Math.round(N.y/TS)+1); x=q[0]*TS+16; y=q[1]*TS+16; }
+    me.x=x; me.y=y; me.target=null; me.auto=false; if(typeof CAM!=='undefined'){ CAM.tx=me.x/TS; CAM.tz=me.y/TS; } sendPresence(true); persist();
+    chatLine(inside?"The Skyforge Vaults · Level 43–45 dungeon for 2–5 heroes. Three bosses: Anvilheart, The Stormwing Matriarch, Hrothgar.":'You climb back up into the thin mountain air.','c-sys');
+    setTimeout(()=>{ f.style.opacity='0'; setTimeout(()=>f.remove(),800); },700); },1300); }
+RSVC.bryn=[...(RSVC.bryn||[]),['sforgein',"⚡ Enter The Skyforge Vaults (dungeon, level 43–45)"]]; RSVC.dunmar=[['sforgeout',"Leave The Skyforge Vaults"]];
+{ const _ra=raidActs; raidActs=function(n){ return {..._ra(n),sforgein:()=>forgeGo(true),sforgeout:()=>forgeGo(false)}; }; }
+QUESTS.push(
+  {id:'sf1',giver:'bryn',pre:'peak0',title:"The Living Anvil",type:'kill',mob:'anvilheart',n:1,xp:140000,gold:500,lvl:43,item:3,text:"Under Skyhold lie the vaults of the old Skyforge. The Choir woke something in them: an anvil that walks. My griffons will not fly over the vents any more. Go down and stop it."},
+  {id:'sf2',giver:'dunmar',pre:'sf1',title:"The Stormwing Matriarch",type:'kill',mob:'stormwing',n:1,xp:160000,gold:600,lvl:44,item:3,text:"The harpies nest in the Storm Gallery now, and their matriarch is as big as a griffon. She keeps the storm alive down here. Bring her down."},
+  {id:'sf3',giver:'dunmar',pre:'sf2',title:"The Last Forgemaster",type:'kill',mob:'forgemaster',n:1,xp:200000,gold:800,lvl:45,item:3,epic:true,text:"Hrothgar was the greatest smith the Skyforge ever had. He never left. His ghost still works the Great Bellows, and every blade he makes goes to the Choir. Put him to rest."});
+MOUNTS[17]={name:"Stormforged Ram",col:[.42,.45,.52],mane:[.75,.85,1],cost:0,speed:2.5,lvl:43,armor:true,drop:"Hrothgar (Skyforge Vaults)"};
+{ const _lf=lootFor; lootFor=function(m){ const r=_lf.apply(this,arguments); try{ const c=me&&me.c; if(m&&m.t&&m.t.key==='forgemaster'&&c&&!c.mounts.includes(17)&&Math.random()<.03){ c.mounts.push(17); setTimeout(()=>{ banner('RARE MOUNT!',"Stormforged Ram",'win'); sfx('legend'); },1200); chatLine("A rare mount drops: the Stormforged Ram! Choose it at any stable or press R.",'c-loot t4'); persist(); } }catch(e){} return r; }; }
+for(const mt of MOBT) if(mt.zone==='sforge') mt.resp=Math.max(mt.resp||0,mt.boss?900:600);
+for(const [x,y] of [[3,16],[3,22],[9,16],[9,22],[16,19],[24,19],[32,9],[52,9],[32,29],[52,29],[42,16],[42,22],[66,4],[78,4],[66,14],[78,14],[80,22],[92,22],[80,36],[92,36]])STAT_LIGHTS.push({x:SF.OX+x+.5,y:2.1,z:SF.OY+y+.5,r:9,c:[1.4,.6,.25],fire:true});
+STAT_LIGHTS.push({x:SF.OX+86.5,y:1.8,z:SF.OY+29.5,r:13,c:[1.6,.7,.3]});
+DJ.push({n:"The Skyforge Vaults",lv:'43–45',grp:'2–5 heroes',npc:'bryn',camp:'bryn',who:"Captain Bryn at Skyhold (the Riven Peaks)",b:[['anvilheart',"Anvilheart"],['stormwing',"The Stormwing Matriarch"],['forgemaster',"Hrothgar, the Last Forgemaster"]],set:'Skyforge set',mount:"Stormforged Ram"});
+ZHINTS[40][1]+=" At 43, Captain Bryn at Skyhold can take you into The Skyforge Vaults dungeon.";
+LOOK.maddox={...LOOK.lostkindled,scale:1.4,eyes:[1,.8,.3]};
+LOOK.seraphine={...LOOK.elchoir,scale:1.4,eyes:[1,.95,.7]};
+Object.assign(MOBH,{fcfallen:2.1,fcherald:2.1,maddox:3.0,fclion:1.7,gildedlion:2.9,fcspark:1.2,seraphine:2.9});
+Object.assign(MOBMAT,{fcfallen:'metal',fcherald:'flesh',maddox:'metal',fclion:'flesh',gildedlion:'flesh',fcspark:'spirit',seraphine:'flesh'});
+Object.assign(BOSSY,{maddox:{title:'First of the Oathsworn',pull:'"I swore to hold this hall until Aldric came back. He never came back."',die:'"Tell Aldric... I held..."'},
+  gildedlion:{title:'Pride of the Champions',pull:'*The Gilded Lion shakes its burning mane and roars.*',die:'*The great lion lies down, and its mane fades to ash.*'},
+  seraphine:{title:'The Last Light',pull:'"I lit the way for the First Champions. I will light the way for you, too. Into the dark."',p50:'"Look into the light!"',die:'"The light... was always... yours..."'}});
+{ const Z6={maddox:{r:160,w:['Ser Maddox lifts his blade over you: move!','Maddox spins with his oath-sword: get clear!','The Oathsworn ring the hall. Get in close!','Ash falls from the old banners.']},
+    gildedlion:{r:170,w:['The Gilded Lion pounces at you: move!','Its roar shakes the court: get away!','Fire runs round the court. Get in close!','Burning sparks fall from its mane.']},
+    seraphine:{r:180,drain:1,w:['Lady Seraphine calls the light down on you: move!','She flares like the sun: get away from her!','A ring of light circles her. Stand close!','Seraphine drinks the light from your eyes and heals.']}};
+  for(const k in Z6){ const mt=MOBT.find(t=>t.key===k); if(mt) mt.sp={k:'zb',cd:6,...Z6[k]}; } }
+Object.assign(BOSSLOOT,{maddox:{n:2,p:[0,0,15,82,3]},gildedlion:{n:2,p:[0,0,10,86,4]},seraphine:{n:2,p:[0,0,5,89,6]}});
+GSETS.champion={name:'First Champion set',lv:55,b2:{dmg:.04,heal:.04},b3:{hp:.06,mit:.03,crit:.02},pieces:{trinket:["Maddox's Oath-Ring",'maddox'],armor:["Gilded Mane Mantle",'gildedlion'],weapon:["Lightbringer",'seraphine']},desc:'Set: First Champion (3 pieces, level 55). 2 pieces: +4% damage and healing. 3 pieces: also +6% health, 3% less damage taken and +2% critical strike chance.'};
+{ const [x,y]=findOpen(FC.OX+4,FC.OY+16); NPCS.push({id:'hallen',name:'Squire Hallen',title:"Ser Aldric's last squire",x:x*TS+16,y:y*TS+16,col:'#c8a050',face:0}); }
+LOOK.hallen={torso:[.75,.62,.3],legs:[.4,.32,.2],arms:[.75,.62,.3],boots:[.3,.22,.15],trim:[1,.85,.4],head:'hair',hair:[.75,.55,.25],pack:true};
+NPCGREET.hallen='"These were the bravest of us once. Do not hate them for what the Ember made of them. When you are ready, I will walk you back to Sunset Camp."';
+function champGo(inside){ if(!me||me.dead) return; if(inside&&me.c.lvl<52) return err("The Hall of First Champions is for Kindled of level 52 and above"); if(inCombat()) return err('You are in combat');
+  closeDlg(); if(me.mounted) dismount(); const f=document.createElement('div'); f.style.cssText='position:fixed;inset:0;background:#140c04;opacity:0;transition:opacity .8s;z-index:80;pointer-events:none;display:flex;align-items:center;justify-content:center;color:#ffe0a0;font:700 24px Cinzel,serif;letter-spacing:2px';
+  f.textContent=inside?'☀  Down into the Hall of First Champions…':'☀  Back up to Sunset Camp…'; document.body.appendChild(f); requestAnimationFrame(()=>{ f.style.opacity='1'; });
+  setTimeout(()=>{ let x,y; if(inside){ x=FC.start.x+(Math.random()-.5)*40; y=FC.start.y+(Math.random()-.5)*40; } else { const N=NPCS.find(q=>q.id==='sigrune'); const q=findOpen(Math.round(N.x/TS)+2,Math.round(N.y/TS)+1); x=q[0]*TS+16; y=q[1]*TS+16; }
+    me.x=x; me.y=y; me.target=null; me.auto=false; if(typeof CAM!=='undefined'){ CAM.tx=me.x/TS; CAM.tz=me.y/TS; } sendPresence(true); persist();
+    chatLine(inside?"The Hall of First Champions · Level 53–55 dungeon for 2–5 heroes. Three bosses: Ser Maddox the Oathsworn, The Gilded Lion, Lady Seraphine.":'You climb back up into the red evening of the Emberlands.','c-sys');
+    setTimeout(()=>{ f.style.opacity='0'; setTimeout(()=>f.remove(),800); },700); },1300); }
+RSVC.sigrune=[...(RSVC.sigrune||[]),['fchampin',"☀ Enter The Hall of First Champions (dungeon, level 53–55)"]]; RSVC.hallen=[['fchampout',"Leave The Hall of First Champions"]];
+{ const _ra=raidActs; raidActs=function(n){ return {..._ra(n),fchampin:()=>champGo(true),fchampout:()=>champGo(false)}; }; }
+QUESTS.push(
+  {id:'fc1',giver:'sigrune',pre:'el0',title:"The Oathsworn",type:'kill',mob:'maddox',n:1,xp:200000,gold:700,lvl:53,item:3,text:"Ser Aldric's First Champions were buried in a hall beneath the Emberlands. The Ember has raised them, and they think the war never ended. The first of them, Ser Maddox, holds the door. Let him rest."},
+  {id:'fc2',giver:'hallen',pre:'fc1',title:"The Gilded Lion",type:'kill',mob:'gildedlion',n:1,xp:230000,gold:850,lvl:54,item:3,text:"The champions kept a lion, the pride of the hall. The Ember got into it too, and now it is as big as a wagon and burns like a forge. Bring it down."},
+  {id:'fc3',giver:'hallen',pre:'fc2',title:"The Last Light",type:'kill',mob:'seraphine',n:1,xp:280000,gold:1100,lvl:55,item:3,epic:true,text:"Lady Seraphine was the champions' priest. She lit their way into every battle. Now she lights the Choir's way, and she is the one holding the dead to their oaths. End it."});
+MOUNTS[18]={name:"Gilded Sunmane",col:[.85,.62,.25],mane:[1,.9,.5],cost:0,speed:2.5,lvl:53,armor:true,drop:"Lady Seraphine (Hall of First Champions)"};
+{ const _lf=lootFor; lootFor=function(m){ const r=_lf.apply(this,arguments); try{ const c=me&&me.c; if(m&&m.t&&m.t.key==='seraphine'&&c&&!c.mounts.includes(18)&&Math.random()<.03){ c.mounts.push(18); setTimeout(()=>{ banner('RARE MOUNT!',"Gilded Sunmane",'win'); sfx('legend'); },1200); chatLine("A rare mount drops: the Gilded Sunmane! Choose it at any stable or press R.",'c-loot t4'); persist(); } }catch(e){} return r; }; }
+for(const mt of MOBT) if(mt.zone==='fchamp') mt.resp=Math.max(mt.resp||0,mt.boss?900:600);
+for(const [x,y] of [[3,16],[3,22],[9,16],[9,22],[19,6],[31,6],[19,32],[31,32],[25,19],[44,12],[60,12],[44,26],[60,26],[70,16],[70,22],[98,16],[98,22],[81,5],[87,5],[81,33],[87,33]])STAT_LIGHTS.push({x:FC.OX+x+.5,y:2.1,z:FC.OY+y+.5,r:9,c:[1.5,1.05,.45],fire:true});
+STAT_LIGHTS.push({x:FC.OX+84.5,y:1.8,z:FC.OY+19.5,r:13,c:[1.8,1.4,.7]});
+DJ.push({n:"The Hall of First Champions",lv:'53–55',grp:'2–5 heroes',npc:'sigrune',camp:'sigrune',who:"Sigrun at Sunset Camp (the Emberlands)",b:[['maddox',"Ser Maddox the Oathsworn"],['gildedlion',"The Gilded Lion"],['seraphine',"Lady Seraphine, the Last Light"]],set:'First Champion set',mount:"Gilded Sunmane"});
+ZHINTS[50][1]+=" At 53, Sigrun at Sunset Camp can take you into The Hall of First Champions dungeon.";
+{ const K=d=>d.n.startsWith('Rare')?999:d.n.startsWith('Raid')?61:parseInt(d.lv); DJ.sort((a,b)=>K(a)-K(b)); }
+setTimeout(()=>{ try{ const B=(S,k)=>((S.bosses||{})[k]||0)>=1; ACH.push(
+  {id:'sspire',n:'Low Tide',d:'Defeat Mother Tide in the Drowned Spires',ic:'🌊',f:(c,S)=>B(S,'tidemother')},
+  {id:'rwarren',n:"Root and Branch",d:"Defeat Cantor Ashe in the Rootfire Warrens",ic:'🌲',f:(c,S)=>B(S,'ashe')},
+  {id:'sforge',n:"Quench the Forge",d:"Defeat Hrothgar in the Skyforge Vaults",ic:'⚒️',f:(c,S)=>B(S,'forgemaster')},
+  {id:'fchamp',n:"Oathbreaker",d:"Defeat Lady Seraphine in the Hall of First Champions",ic:'☀️',f:(c,S)=>B(S,'seraphine')},
+  {id:'alldung8',n:'Master of the Deep',d:'Defeat the final boss of all eight dungeons',ic:'👑',f:(c,S)=>['tidemother','ysolt','ashe','broodmother','forgemaster','magister','seraphine','unsung'].every(k=>B(S,k))}); }catch(e){} },0);
 /* v2.88: the Drowned Spires: bosses, the way in and out, quests, loot and lights */
 LOOK.brine={...LOOK.reaver,scale:1.5,eyes:[.5,1,.9]};
 LOOK.coralcol={...LOOK.glassgolem,torso:[.85,.42,.38],arms:[.9,.48,.42],legs:[.75,.36,.32],boots:[.6,.3,.28],skin:[.92,.55,.48],core:[.6,1,.95],eyes:[.6,1,.95],scale:2.3};
