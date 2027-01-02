@@ -5,6 +5,8 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
 const SERVER_VERSION='v1.31';
+/* v3.41: the game build number (VERSION in game.js), so open tabs and home-screen copies can see when an update has been deployed */
+let GAMEVER = { t: 0, v: 0 }; function gameVersion() { try { const st = fs.statSync(path.join(__dirname, 'game.js')); if (st.mtimeMs !== GAMEVER.t) { const fd = fs.openSync(path.join(__dirname, 'game.js'), 'r'), b = Buffer.alloc(4096); fs.readSync(fd, b, 0, 4096, 0); fs.closeSync(fd); const m = /const VERSION\s*=\s*(\d+)/.exec(b.toString('utf8')); GAMEVER = { t: st.mtimeMs, v: m ? +m[1] : 0 }; } } catch (e) {} return GAMEVER.v; }
 // The newest desktop app (launcher) build. Raise it when a new app is released and the app tells players to download it.
 const LAUNCHER_VERSION = 2;
 const STARTED = Date.now();
@@ -119,6 +121,7 @@ function storeArmory(c, a) {
     mounts: (Array.isArray(a.mounts) ? a.mounts : []).slice(0, 32).map(n => n | 0), mount: a.mount | 0,
     stats: { kills: S.kills | 0, deaths: S.deaths | 0, gathered: S.gathered | 0, goldEarned: S.goldEarned | 0, legendary: S.legendary | 0, bosses }, ach,
     cos: { title: cleanStr(a.cos && a.cos.title, 20), wings: !!(a.cos && a.cos.wings), aura: !!(a.cos && a.cos.aura) },
+    pvp: (() => { const P = a.pvp && typeof a.pvp === 'object' ? a.pvp : {}, n = (v, m) => Math.max(0, Math.min(m, v | 0)); return { k: n(P.k, 1e7), d: n(P.d, 1e7), best: n(P.best, 1e5), bgw: n(P.bgw, 1e6), bgl: n(P.bgl, 1e6), dw: n(P.dw, 1e6), dl: n(P.dl, 1e6), bestD: n(P.bestD, 1e8), bestH: n(P.bestH, 1e8), trials: n(P.trials, 8) }; })(),
     created: +a.created || 0, seen: Date.now(), online: true };
   c.armKey = key; armDirty = true;
 }
@@ -233,13 +236,17 @@ const server = http.createServer((req, res) => {
   if (name.startsWith('api/world/preview/')) { const p = PREVIEWS.get(name.slice(18)); if (!p) return json(res, 404, { ok: false }); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(p.data); }
   if (name === 'api/world/publish' && req.method === 'POST') return publishWorld(req, res);
   if (name === 'api/world/info') return json(res, 200, { publish: !!GM_PASSWORD, github: !!WORLD_TOKEN, repo: WORLD_REPO, branch: WORLD_BRANCH, live: fs.existsSync(WORLD_FILE), backup: { on: backup.on, at: backup.at, err: backup.err, branch: DATA_BRANCH } });
-  if (name === 'api/version') { MUSIC_CACHE = null; const music = allMusic().map(f => path.relative(ROOT, f).split(path.sep).join('/')); return json(res, 200, { server: SERVER_VERSION, launcher: LAUNCHER_VERSION, music, musicFound: music.length > 0, online: [...clients.values()].filter(c => c.p && c.p.v).length, connections: clients.size, uptimeMin: Math.round((Date.now() - STARTED) / 60000), memoryMB: Math.round(process.memoryUsage().rss / 1048576), slowClients: [...clients.values()].filter(c => c.slow).length, raidOpen }); }
+  if (name === 'api/version') { MUSIC_CACHE = null; const music = allMusic().map(f => path.relative(ROOT, f).split(path.sep).join('/')); return json(res, 200, { server: SERVER_VERSION, launcher: LAUNCHER_VERSION, game: gameVersion(), music, musicFound: music.length > 0, online: [...clients.values()].filter(c => c.p && c.p.v).length, connections: clients.size, uptimeMin: Math.round((Date.now() - STARTED) / 60000), memoryMB: Math.round(process.memoryUsage().rss / 1048576), slowClients: [...clients.values()].filter(c => c.slow).length, raidOpen }); }
   if (name === 'health' || name === 'api/status') return json(res, 200, { ok: true, online: [...clients.values()].filter(c => c.p && c.p.u && !c.p.iv).length, players: [...clients.values()].filter(c => c.p && c.p.u && !c.p.iv).map(c => ({ name: c.p.n, level: c.p.l, class: c.p.c, zone: c.p.z })), uptime: Math.round(process.uptime()) });
   if (name === 'api/armory') { const q = String(url.searchParams.get('name') || '').toLowerCase().trim(); if (!q) return json(res, 200, []);
     const all = armoryList(); const exact = all.filter(a => a.name.toLowerCase() === q); const part = all.filter(a => a.name.toLowerCase() !== q && a.name.toLowerCase().includes(q));
     return json(res, 200, [...exact, ...part].sort((a, b) => b.lvl - a.lvl || b.seen - a.seen).slice(0, 12)); }
   if (name === 'api/top') { const all = armoryList().sort((a, b) => b.lvl - a.lvl || b.xp - a.xp || Object.keys(b.ach).length - Object.keys(a.ach).length).slice(0, 25);
     return json(res, 200, all.map(a => ({ name: a.name, cls: a.cls, lvl: a.lvl, ach: Object.keys(a.ach).length, kills: a.stats.kills, title: a.cos.title, online: a.online, seen: a.seen }))); }
+  /* v3.43: realm PvP rankings from the armory snapshots. by = k (kills), bgw (battles won), best (kill streak), dw (duels won) */
+  if (name === 'api/pvptop') { const by = ['k', 'bgw', 'best', 'dw'].includes(url.searchParams.get('by')) ? url.searchParams.get('by') : 'k';
+    const seen = new Set(); const all = armoryList().filter(a => a.pvp && (a.pvp.k || a.pvp.bgw || a.pvp.dw || a.pvp.best)).sort((a, b) => (b.pvp[by] - a.pvp[by]) || (b.pvp.k - a.pvp.k) || (b.lvl - a.lvl) || (b.seen - a.seen)).filter(a => { const n = a.name.toLowerCase(); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 25); /* one row per hero name, even if it was played from two devices */
+    return json(res, 200, { by, list: all.map(a => ({ name: a.name, cls: a.cls, lvl: a.lvl, title: a.cos.title, online: a.online, k: a.pvp.k, d: a.pvp.d, best: a.pvp.best, bgw: a.pvp.bgw, bgl: a.pvp.bgl, dw: a.pvp.dw, dl: a.pvp.dl, trials: a.pvp.trials })) }); }
   // ---- downloads ----
   if (name === 'download' || name === 'download/') { res.writeHead(302, { Location: '/#download' }); return res.end(); }
   if ((name.startsWith('downloads/') || /^Emberfall-[\w-]+\.zip$/i.test(name)) && /\.zip$/i.test(name)) { const base = path.basename(name);

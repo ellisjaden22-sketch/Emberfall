@@ -1,9 +1,9 @@
 {
- "version": "v2.91",
- "title": "v2.91 — Gear that grows with you, the Twin Crescents, and a water mount",
- "date": "31 Dec 2026",
- "text": "Gear now looks clearly better every 10 levels from 20 to 60:\n• Levels 20–29: polished trim and shoulder studs.\n• 30s: a gorget and a glowing chest crest, and a cape.\n• 40s: winged pauldrons with glowing edges, shoulder spikes, a back sigil and rune glow.\n• 50s: dark endgame plate or leather in royal colours, flame horns on the shoulders and runes orbiting you.\n• Level 60: crimson heartfire armour, wings of fire and a crown of flame.\nWeapons glow brighter every tier and throw embers at 60.\n\nNew mythic legendary for the Shade: the Twin Crescents of the Blood Moon. Its name shows in red. Two burning crescent blades, +10% damage and +10% critical strike chance. Bring a Heartforged Nightfang and 3000 gold to Ignis at level 60, or hope it drops from Vyrathos, the Tyrant Reborn.\n\nNew water mount: the Tidebreaker Turtle (level 20, 150 gold, at any stable, or from Corwin and Wenna). It swims through deep water about three times faster than swimming. If you own one, it takes over by itself when your mount reaches deep water and hands back when you reach shore. You can also call it while swimming.",
+ "version": "v3.49",
+ "title": "v3.49 — Grotto signpost, clearer battle release",
+ "date": "2 Jan 2027",
+ "text": "• At level 15, heroes get a signpost in chat: Harbourmaster Corwin in Brinehaven can send you into the Wreckers' Grotto (levels 15–17).\n• In battlegrounds and the arena, the death window's button now reads \"⚔️ Back to the fight\". It's red and bigger on tablets, and the line above it says where you'll rise (your team's camp, or an arena shrine) instead of Hearthmere.",
  "url": "https://emberfall-sb6p.onrender.com/#news",
  "play": "https://emberfall-sb6p.onrender.com/play/",
- "time": "2026-12-31T09:03:53Z"
+ "time": "2027-01-02T02:39:49Z"
 }
